@@ -14,6 +14,8 @@ import icy.betterhorses.net.feature.breed.PegaCompanion;
 import icy.betterhorses.net.feature.breed.DrownedLungs;
 import icy.betterhorses.net.feature.breed.FrostCharge;
 import icy.betterhorses.net.feature.breed.SculkHush;
+import icy.betterhorses.net.feature.breed.Fury;
+import icy.betterhorses.net.feature.breed.Sidestep;
 import icy.betterhorses.net.feature.breed.SlowBlockImmunity;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.BhBreedHorse;
@@ -60,11 +62,19 @@ public abstract class LivingEntityMixin extends Entity {
     @Shadow
     protected abstract float getDamageAfterMagicAbsorb(DamageSource source, float amount);
 
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void bh_sidestep(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (Sidestep.dodges((LivingEntity) (Object) this, source)) {
+            cir.setReturnValue(false);
+        }
+    }
+
     @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
     private float bh_scaleIncoming(float amount, ServerLevel level, DamageSource source) {
         LivingEntity self = (LivingEntity) (Object) this;
-        return amount * ThickHide.damageScale(self, source) * MammothWorker.resistanceScale(self)
+        float scaled = amount * ThickHide.damageScale(self, source) * MammothWorker.resistanceScale(self)
                 * RottenRations.damageScale(self, source);
+        return Fury.hurt(self, source, scaled);
     }
 
     @Inject(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At("HEAD"), cancellable = true)
@@ -149,7 +159,7 @@ public abstract class LivingEntityMixin extends Entity {
 
         float damageToHealth = this.bh_calculateHealthDamage(self, source, amount);
         float healthAfterDamage = self.getHealth() - damageToHealth;
-        if (healthAfterDamage < self.getMaxHealth() * BH_MEDKIT_HEALTH_THRESHOLD_FRACTION) {
+        if (healthAfterDamage < self.getMaxHealth() * ArchetypePerks.MEDKIT_THRESHOLD.get()) {
             this.bh_triggerHorseMedkitAfterDamage = true;
         }
     }

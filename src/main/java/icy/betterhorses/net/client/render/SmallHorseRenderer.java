@@ -17,6 +17,7 @@ public class SmallHorseRenderer<T extends SmallHorse>
                 BhModelLayers.SMALL_ARMOR, BhModelLayers.SMALL_ARMOR_BABY,
                 BhModelLayers.SMALL_CHEST, BhModelLayers.SMALL_CHEST_BABY,
                 BhTackTextures.SMALL);
+        addHorseshoes(BhModelLayers.SMALL_HORSE);
     }
 
     @Override

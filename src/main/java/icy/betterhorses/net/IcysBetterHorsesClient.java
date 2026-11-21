@@ -21,6 +21,9 @@ import icy.betterhorses.net.client.render.UndeadHorseRenderer;
 import icy.betterhorses.net.client.render.FriesianHorseRenderer;
 import icy.betterhorses.net.client.render.PercheronHorseRenderer;
 import icy.betterhorses.net.client.render.BelgianHorseRenderer;
+import icy.betterhorses.net.client.render.GiganteusHorseRenderer;
+import icy.betterhorses.net.client.render.PrzewalskiHorseRenderer;
+import icy.betterhorses.net.client.render.TarpanHorseRenderer;
 import icy.betterhorses.net.client.render.ClydesdaleHorseRenderer;
 import icy.betterhorses.net.client.render.ShireHorseRenderer;
 import icy.betterhorses.net.client.render.HorseCartRenderer;
@@ -81,7 +84,8 @@ import net.minecraft.server.packs.PackType;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import com.klikli_dev.modonomicon.data.BookDataManager;
-import icy.betterhorses.net.registry.ArchetypeType;
+import icy.betterhorses.net.network.TuningPayload;
+import icy.betterhorses.net.tuning.Tuning;
 import icy.betterhorses.net.book.BhBreedCoatsPage;
 import icy.betterhorses.net.book.BhCartModelsPage;
 import icy.betterhorses.net.book.BhChargeMeterPage;
@@ -229,6 +233,11 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
                         BhModelLayers.FRIESIAN_HORSE_BABY));
 
         EntityRendererRegistry.register(ModEntities.HAFLINGER_HORSE, HaflingerHorseRenderer::new);
+        EntityRendererRegistry.register(ModEntities.PRZEWALSKI_HORSE, PrzewalskiHorseRenderer::new);
+        EntityRendererRegistry.register(ModEntities.TARPAN_HORSE, TarpanHorseRenderer::new);
+        EntityRendererRegistry.register(ModEntities.GIGANTEUS_HORSE, context ->
+                new GiganteusHorseRenderer(context,
+                        BhModelLayers.GIGANTEUS_HORSE, BhModelLayers.GIGANTEUS_HORSE_BABY));
 
         EntityRendererRegistry.register(ModEntities.ANDALUSIAN_DONKEY, context -> new DonkeyRenderer(context,
                 BhModelLayers.ANDALUSIAN_DONKEY, BhModelLayers.ANDALUSIAN_DONKEY_BABY,
@@ -276,7 +285,8 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
                 BhModelLayers.ZAMORANO_DONKEY_CHEST, BhModelLayers.ZAMORANO_DONKEY_CHEST_BABY,
                 BhTackTextures.ZAMORANO_DONKEY));
 
-        EntityRendererRegistry.register(ModEntities.APPALOOSA_HORSE, MediumHorseRenderer::new);
+        EntityRendererRegistry.register(ModEntities.APPALOOSA_HORSE, context ->
+                new MediumHorseRenderer<>(context, BhModelLayers.APPALOOSA_HORSE));
         EntityRendererRegistry.register(ModEntities.THOROUGHBRED_HORSE, MediumHorseRenderer::new);
         EntityRendererRegistry.register(ModEntities.AMERICAN_PAINT_HORSE, MediumHorseRenderer::new);
         EntityRendererRegistry.register(ModEntities.ANDALUSIAN_HORSE, MediumHorseRenderer::new);
@@ -379,13 +389,24 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
                             payload.breedAbilities(), payload.disabledAbilities(), payload.tuning(), payload.breedingFoods());
                 }));
 
+        ClientPlayNetworking.registerGlobalReceiver(TuningPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> {
+                    if (context.client().hasSingleplayerServer()) {
+                        return;
+                    }
+                    int warned = Tuning.apply(payload.files(), msg -> IcysBetterHorses.LOGGER.debug("[tuning] server {}", msg));
+                    if (warned > 0) {
+                        IcysBetterHorses.LOGGER.info("[tuning] server tuning had {} warnings", warned);
+                    }
+                    tookServerBreeds = true;
+                }));
+
         ClientPlayNetworking.registerGlobalReceiver(BreedDataPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> {
                     if (context.client().hasSingleplayerServer()) {
                         return;
                     }
                     BhBreedData.replaceAll(payload.toMap());
-                    payload.applyClassSpeeds();
                     tookServerBreeds = true;
                 }));
 
@@ -395,7 +416,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
             BhConfig.dropServer();
             if (tookServerBreeds) {
                 BhBreedData.resetToBuiltIn();
-                ArchetypeType.resetSpeeds();
+                Tuning.reset();
                 tookServerBreeds = false;
             }
             BhClientCaches.resetAll();

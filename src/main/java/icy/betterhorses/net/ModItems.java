@@ -59,6 +59,18 @@ public final class ModItems {
             new SpawnEggItem(itemProperties("friesian_horse_spawn_egg")
                     .spawnEgg(ModEntities.FRIESIAN_HORSE)));
 
+    public static final Item GIGANTEUS_HORSE_SPAWN_EGG = register("giganteus_horse_spawn_egg",
+            new SpawnEggItem(itemProperties("giganteus_horse_spawn_egg")
+                    .spawnEgg(ModEntities.GIGANTEUS_HORSE)));
+
+    public static final Item PRZEWALSKI_HORSE_SPAWN_EGG = register("przewalski_horse_spawn_egg",
+            new SpawnEggItem(itemProperties("przewalski_horse_spawn_egg")
+                    .spawnEgg(ModEntities.PRZEWALSKI_HORSE)));
+
+    public static final Item TARPAN_HORSE_SPAWN_EGG = register("tarpan_horse_spawn_egg",
+            new SpawnEggItem(itemProperties("tarpan_horse_spawn_egg")
+                    .spawnEgg(ModEntities.TARPAN_HORSE)));
+
     public static final Item HAFLINGER_HORSE_SPAWN_EGG = register("haflinger_horse_spawn_egg",
             new SpawnEggItem(itemProperties("haflinger_horse_spawn_egg")
                     .spawnEgg(ModEntities.HAFLINGER_HORSE)));
@@ -184,6 +196,9 @@ public final class ModItems {
             SHIRE_HORSE_SPAWN_EGG,
             BELGIAN_HORSE_SPAWN_EGG,
             CLYDESDALE_HORSE_SPAWN_EGG,
+            GIGANTEUS_HORSE_SPAWN_EGG,
+            PRZEWALSKI_HORSE_SPAWN_EGG,
+            TARPAN_HORSE_SPAWN_EGG,
             HAFLINGER_HORSE_SPAWN_EGG,
             ANDALUSIAN_DONKEY_SPAWN_EGG,
             ASINARA_DONKEY_SPAWN_EGG,

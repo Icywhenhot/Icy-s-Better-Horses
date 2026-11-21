@@ -46,6 +46,36 @@ public final class BhModelLayers {
     public static final ModelLayerLocation SMALL_CHEST = layer("small_horse", "chest");
     public static final ModelLayerLocation SMALL_CHEST_BABY = layer("small_horse", "chest_baby");
 
+    public static final ModelLayerLocation GIGANTEUS_HORSE = layer("giganteus_horse", "main");
+    public static final ModelLayerLocation GIGANTEUS_HORSE_BABY = layer("giganteus_horse", "baby");
+    public static final ModelLayerLocation GIGANTEUS_SADDLE = layer("giganteus_horse", "saddle");
+    public static final ModelLayerLocation GIGANTEUS_SADDLE_BABY = layer("giganteus_horse", "saddle_baby");
+    public static final ModelLayerLocation GIGANTEUS_CARPET = layer("giganteus_horse", "carpet");
+    public static final ModelLayerLocation GIGANTEUS_CARPET_BABY = layer("giganteus_horse", "carpet_baby");
+    public static final ModelLayerLocation GIGANTEUS_ARMOR = layer("giganteus_horse", "armor");
+    public static final ModelLayerLocation GIGANTEUS_ARMOR_BABY = layer("giganteus_horse", "armor_baby");
+    public static final ModelLayerLocation GIGANTEUS_CHEST = layer("giganteus_horse", "chest");
+    public static final ModelLayerLocation GIGANTEUS_CHEST_BABY = layer("giganteus_horse", "chest_baby");
+    public static final ModelLayerLocation PRZEWALSKI_HORSE = layer("przewalski_horse", "main");
+    public static final ModelLayerLocation PRZEWALSKI_HORSE_BABY = layer("przewalski_horse", "baby");
+    public static final ModelLayerLocation PRZEWALSKI_SADDLE = layer("przewalski_horse", "saddle");
+    public static final ModelLayerLocation PRZEWALSKI_SADDLE_BABY = layer("przewalski_horse", "saddle_baby");
+    public static final ModelLayerLocation PRZEWALSKI_CARPET = layer("przewalski_horse", "carpet");
+    public static final ModelLayerLocation PRZEWALSKI_CARPET_BABY = layer("przewalski_horse", "carpet_baby");
+    public static final ModelLayerLocation PRZEWALSKI_ARMOR = layer("przewalski_horse", "armor");
+    public static final ModelLayerLocation PRZEWALSKI_ARMOR_BABY = layer("przewalski_horse", "armor_baby");
+    public static final ModelLayerLocation PRZEWALSKI_CHEST = layer("przewalski_horse", "chest");
+    public static final ModelLayerLocation PRZEWALSKI_CHEST_BABY = layer("przewalski_horse", "chest_baby");
+    public static final ModelLayerLocation TARPAN_HORSE = layer("tarpan_horse", "main");
+    public static final ModelLayerLocation TARPAN_HORSE_BABY = layer("tarpan_horse", "baby");
+    public static final ModelLayerLocation TARPAN_SADDLE = layer("tarpan_horse", "saddle");
+    public static final ModelLayerLocation TARPAN_SADDLE_BABY = layer("tarpan_horse", "saddle_baby");
+    public static final ModelLayerLocation TARPAN_CARPET = layer("tarpan_horse", "carpet");
+    public static final ModelLayerLocation TARPAN_CARPET_BABY = layer("tarpan_horse", "carpet_baby");
+    public static final ModelLayerLocation TARPAN_ARMOR = layer("tarpan_horse", "armor");
+    public static final ModelLayerLocation TARPAN_ARMOR_BABY = layer("tarpan_horse", "armor_baby");
+    public static final ModelLayerLocation TARPAN_CHEST = layer("tarpan_horse", "chest");
+    public static final ModelLayerLocation TARPAN_CHEST_BABY = layer("tarpan_horse", "chest_baby");
     public static final ModelLayerLocation HAFLINGER_HORSE = layer("haflinger_horse", "main");
     public static final ModelLayerLocation HAFLINGER_HORSE_BABY = layer("haflinger_horse", "baby");
     public static final ModelLayerLocation HAFLINGER_SADDLE = layer("haflinger_horse", "saddle");
@@ -59,6 +89,7 @@ public final class BhModelLayers {
 
     public static final ModelLayerLocation MEDIUM_HORSE = layer("medium_horse", "main");
     public static final ModelLayerLocation MEDIUM_HORSE_BABY = layer("medium_horse", "baby");
+    public static final ModelLayerLocation APPALOOSA_HORSE = layer("appaloosa_horse", "main");
     public static final ModelLayerLocation MEDIUM_SADDLE = layer("medium_horse", "saddle");
     public static final ModelLayerLocation MEDIUM_SADDLE_BABY = layer("medium_horse", "saddle_baby");
     public static final ModelLayerLocation MEDIUM_CARPET = layer("medium_horse", "carpet");
@@ -209,6 +240,7 @@ public final class BhModelLayers {
     public static final ModelLayerLocation LARGE_MULE_CHEST_BABY = layer("large_mule", "chest_baby");
 
     public static void register() {
+        BhHorseshoes.register();
         ModelLayerRegistry.registerModelLayer(LARGE_UNDEAD_HORSE, LargeUndeadHorseGeometry::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(MEDIUM_UNDEAD_HORSE, MediumUndeadHorseGeometry::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(SMALL_UNDEAD_HORSE, SmallUndeadHorseGeometry::createBodyLayer);
@@ -277,6 +309,66 @@ public final class BhModelLayers {
                 SMALL_CHEST_BABY, SmallChestGeometry::createBodyLayer);
 
         ModelLayerRegistry.registerModelLayer(
+                GIGANTEUS_HORSE, GiganteusHorseGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                GIGANTEUS_HORSE_BABY, PercheronFoalGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                GIGANTEUS_SADDLE, GiganteusSaddleGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                GIGANTEUS_SADDLE_BABY, GiganteusSaddleGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                GIGANTEUS_CARPET, GiganteusCarpetGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                GIGANTEUS_CARPET_BABY, GiganteusCarpetGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                GIGANTEUS_ARMOR, GiganteusArmorGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                GIGANTEUS_ARMOR_BABY, GiganteusArmorGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                GIGANTEUS_CHEST, GiganteusChestGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                GIGANTEUS_CHEST_BABY, GiganteusChestGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                PRZEWALSKI_HORSE, PrzewalskiHorseGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                PRZEWALSKI_HORSE_BABY, SmallFoalGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                PRZEWALSKI_SADDLE, PrzewalskiSaddleGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                PRZEWALSKI_SADDLE_BABY, PrzewalskiSaddleGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                PRZEWALSKI_CARPET, PrzewalskiCarpetGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                PRZEWALSKI_CARPET_BABY, PrzewalskiCarpetGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                PRZEWALSKI_ARMOR, PrzewalskiArmorGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                PRZEWALSKI_ARMOR_BABY, PrzewalskiArmorGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                PRZEWALSKI_CHEST, PrzewalskiChestGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                PRZEWALSKI_CHEST_BABY, PrzewalskiChestGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                TARPAN_HORSE, TarpanHorseGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                TARPAN_HORSE_BABY, SmallFoalGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                TARPAN_SADDLE, TarpanSaddleGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                TARPAN_SADDLE_BABY, TarpanSaddleGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                TARPAN_CARPET, TarpanCarpetGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                TARPAN_CARPET_BABY, TarpanCarpetGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                TARPAN_ARMOR, TarpanArmorGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                TARPAN_ARMOR_BABY, TarpanArmorGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                TARPAN_CHEST, TarpanChestGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                TARPAN_CHEST_BABY, TarpanChestGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
                 HAFLINGER_HORSE, HaflingerHorseGeometry::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(
                 HAFLINGER_HORSE_BABY, SmallFoalGeometry::createBodyLayer);
@@ -299,6 +391,8 @@ public final class BhModelLayers {
 
         ModelLayerRegistry.registerModelLayer(
                 MEDIUM_HORSE, MediumHorseGeometry::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(
+                APPALOOSA_HORSE, AppaloosaHorseGeometry::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(
                 MEDIUM_HORSE_BABY, MediumFoalGeometry::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(
@@ -492,6 +586,9 @@ public final class BhModelLayers {
         registerPlates(FRIESIAN_ARMOR, FriesianArmorGeometry::createBodyLayer);
         registerPlates(SMALL_ARMOR, SmallArmorGeometry::createBodyLayer);
         registerPlates(HAFLINGER_ARMOR, HaflingerArmorGeometry::createBodyLayer);
+        registerPlates(GIGANTEUS_ARMOR, GiganteusArmorGeometry::createBodyLayer);
+        registerPlates(PRZEWALSKI_ARMOR, PrzewalskiArmorGeometry::createBodyLayer);
+        registerPlates(TARPAN_ARMOR, TarpanArmorGeometry::createBodyLayer);
         registerPlates(MEDIUM_ARMOR, MediumArmorGeometry::createBodyLayer);
         registerPlates(PERCHERON_ARMOR, PercheronArmorGeometry::createBodyLayer);
         registerPlates(SHIRE_ARMOR, ShireArmorGeometry::createBodyLayer);

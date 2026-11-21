@@ -22,6 +22,7 @@ public class IcelandicHorseRenderer
                 BhModelLayers.ICELANDIC_ARMOR, BhModelLayers.ICELANDIC_ARMOR_BABY,
                 BhModelLayers.ICELANDIC_CHEST, BhModelLayers.ICELANDIC_CHEST_BABY,
                 BhTackTextures.ICELANDIC);
+        addHorseshoes(adultLayer);
     }
 
     @Override

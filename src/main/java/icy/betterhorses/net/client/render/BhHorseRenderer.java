@@ -1,7 +1,9 @@
 package icy.betterhorses.net.client.render;
 
+import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.BhBreedHorse;
+import icy.betterhorses.net.inventory.GearSlot;
 import icy.betterhorses.net.registry.BhContent;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.AbstractHorseRenderer;
@@ -12,6 +14,8 @@ import net.minecraft.util.Mth;
 import java.util.function.Function;
 
 public class BhHorseRenderer<T extends BhBreedHorse> extends AbstractHorseRenderer<T, BhHorseRenderState, BhHorseModel> {
+
+    private final Function<ModelLayerLocation, BhHorseModel> tackModels;
 
     protected BhHorseRenderer(EntityRendererProvider.Context context,
                               BhHorseModel adultModel,
@@ -27,6 +31,7 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends AbstractHorseRender
                               ModelLayerLocation chestBaby,
                               BhTackTextures textures) {
         super(context, adultModel, babyModel);
+        this.tackModels = models;
 
         this.addLayer(new HoofDustLayer<>(this));
 
@@ -54,6 +59,12 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends AbstractHorseRender
                 }));
     }
 
+    protected void addHorseshoes(ModelLayerLocation body) {
+        BhHorseshoes shoes = BhHorseshoes.of(body);
+        BhHorseModel model = tackModels.apply(shoes.layer());
+        this.addLayer(new BhTackLayer<>(this, model, model, state -> state.horseshoes ? shoes.texture() : null));
+    }
+
     @Override
     public BhHorseRenderState createRenderState() {
         return new BhHorseRenderState();
@@ -64,6 +75,8 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends AbstractHorseRender
         super.extractRenderState(entity, state, partialTick);
 
         state.onGround = entity.onGround();
+        state.horseshoes = !entity.isBaby() && BhConfig.hoovesEnabled()
+                && IHorseData.of(entity).bh_hasGear(GearSlot.HOOVES);
         state.isPassenger = entity.isPassenger();
         state.coatTexture = BhNamedCoats.coat(entity);
         state.hurt = entity.hurtTime > 0 ? entity.hurtTime / 10.0F : 0.0F;

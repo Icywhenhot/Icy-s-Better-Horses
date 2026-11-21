@@ -20,6 +20,7 @@ public class ShireHorseRenderer
                 BhModelLayers.SHIRE_ARMOR, BhModelLayers.SHIRE_ARMOR_BABY,
                 BhModelLayers.SHIRE_CHEST, BhModelLayers.SHIRE_CHEST_BABY,
                 BhTackTextures.SHIRE);
+        addHorseshoes(adultLayer);
     }
 
     @Override

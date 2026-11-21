@@ -17,6 +17,7 @@ public class HaflingerHorseRenderer
                 BhModelLayers.HAFLINGER_ARMOR, BhModelLayers.HAFLINGER_ARMOR_BABY,
                 BhModelLayers.HAFLINGER_CHEST, BhModelLayers.HAFLINGER_CHEST_BABY,
                 BhTackTextures.HAFLINGER);
+        addHorseshoes(BhModelLayers.HAFLINGER_HORSE);
     }
 
     @Override

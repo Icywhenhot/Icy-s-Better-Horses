@@ -82,6 +82,7 @@ public final class HorseManagement {
                 if (summary != null && known != null) {
                     roster.add(new HorseRosterEntry(horseId, summary.getStringOr("name", ""),
                             bh_summaryBreed(summary), summary.getStringOr("gender", ""),
+                            summary.getBooleanOr("gelded", false),
                             summary.getBooleanOr("mixed", false), summary.getIntOr("bond", 0), false,
                             summary.getBooleanOr("home", false), horseId.equals(activeHorseId),
                             known.dimension().identifier().toString(), known.pos(), summary.getStringOr("type", "minecraft:horse"),
@@ -107,6 +108,7 @@ public final class HorseManagement {
                     horse.hasCustomName() ? horse.getCustomName().getString() : "",
                     data.bh_getBreedKey() != null ? data.bh_getBreedKey().identifier().toString() : data.bh_getBreed().id(),
                     data.bh_getGender().identifier().toString(),
+                    data.bh_isGelded(),
                     data.bh_isMixedBreed(),
                     data.bh_getBond(),
                     loaded != null,
@@ -147,6 +149,7 @@ public final class HorseManagement {
                                                 String dimension, BlockPos pos, boolean dead) {
         return new HorseRosterEntry(horseId, summary.getStringOr("name", ""),
                 bh_summaryBreed(summary), summary.getStringOr("gender", ""),
+                summary.getBooleanOr("gelded", false),
                 summary.getBooleanOr("mixed", false), summary.getIntOr("bond", 0), false,
                 summary.getBooleanOr("home", false), active, dimension, pos, summary.getStringOr("type", ""),
                 summary.contains("variant") ? summary.getIntOr("variant", 0) : -1,

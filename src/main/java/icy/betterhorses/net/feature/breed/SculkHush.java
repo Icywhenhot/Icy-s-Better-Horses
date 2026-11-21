@@ -1,5 +1,6 @@
 package icy.betterhorses.net.feature.breed;
 
+import icy.betterhorses.net.tuning.Tune;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.BhHorseTraits;
 import icy.betterhorses.net.BhSurge;
@@ -17,9 +18,9 @@ import net.minecraft.world.entity.player.Player;
 
 public final class SculkHush implements BreedAbility {
 
-    private static final double LULL_RANGE = 48.0D;
     private static final int LULL_EVERY = 40;
-    private static final int BROKEN_TICKS = 600;
+    private static final Tune LULL_RANGE = Tune.of("sculk_hush", "warden_range", 48.0D).within(0.0D, 256.0D);
+    private static final Tune BROKEN_TICKS = Tune.of("sculk_hush", "broken_ticks", 600.0D).within(0.0D, 72000.0D);
 
     private long brokenUntil;
 
@@ -33,7 +34,7 @@ public final class SculkHush implements BreedAbility {
             BhSurge.set(data, BhContent.SCULK_HUSH.key(), 0);
             return;
         }
-        boolean near = !horse.level().getEntitiesOfClass(Warden.class, horse.getBoundingBox().inflate(LULL_RANGE)).isEmpty();
+        boolean near = !horse.level().getEntitiesOfClass(Warden.class, horse.getBoundingBox().inflate(LULL_RANGE.get())).isEmpty();
         BhSurge.set(data, BhContent.SCULK_HUSH.key(), near ? BhSurge.pack(BhSurge.ACTIVE, 0, 0, 0, 1) : 0);
     }
 
@@ -78,7 +79,7 @@ public final class SculkHush implements BreedAbility {
                 : attacker instanceof Player p && p.getVehicle() instanceof AbstractHorse h ? h : null;
         SculkHush hush = horse == null ? null : of(horse);
         if (hush != null) {
-            hush.brokenUntil = horse.level().getGameTime() + BROKEN_TICKS;
+            hush.brokenUntil = horse.level().getGameTime() + BROKEN_TICKS.ticks();
         }
     }
 

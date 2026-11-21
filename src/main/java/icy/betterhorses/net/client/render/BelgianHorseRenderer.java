@@ -20,6 +20,7 @@ public class BelgianHorseRenderer
                 BhModelLayers.BELGIAN_ARMOR, BhModelLayers.BELGIAN_ARMOR_BABY,
                 BhModelLayers.BELGIAN_CHEST, BhModelLayers.BELGIAN_CHEST_BABY,
                 BhTackTextures.BELGIAN);
+        addHorseshoes(adultLayer);
     }
 
     @Override

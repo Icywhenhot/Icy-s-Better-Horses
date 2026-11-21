@@ -26,6 +26,8 @@ import icy.betterhorses.net.network.HorseRosterSyncPayload;
 import icy.betterhorses.net.network.OpenHorseRosterPayload;
 import icy.betterhorses.net.network.RadialCommandPayload;
 import icy.betterhorses.net.network.BreedDataPayload;
+import icy.betterhorses.net.network.TuningPayload;
+import icy.betterhorses.net.tuning.Tuning;
 import icy.betterhorses.net.network.ConfigSyncPayload;
 import icy.betterhorses.net.network.TrustSyncPayload;
 import net.fabricmc.api.ModInitializer;
@@ -91,8 +93,8 @@ public class IcysBetterHorses implements ModInitializer {
         BhContent.init();
         BhContent.logSummary();
         BhBiomeSpawns.register();
+        Tuning.register();
         BhBreedLoader.register();
-        BhClassLoader.register();
         BhHorseSpawnRules.installSpawnPlacementOverride();
         BhCriteria.init();
         BhBookPages.init();
@@ -157,6 +159,7 @@ public class IcysBetterHorses implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(HorseManageResultPayload.TYPE, new HorseManageResultPayload.StreamCodec());
         PayloadTypeRegistry.clientboundPlay().register(TrustSyncPayload.TYPE, new TrustSyncPayload.StreamCodec());
         PayloadTypeRegistry.clientboundPlay().register(ConfigSyncPayload.TYPE, new ConfigSyncPayload.StreamCodec());
+        PayloadTypeRegistry.clientboundPlay().register(TuningPayload.TYPE, new TuningPayload.StreamCodec());
         PayloadTypeRegistry.clientboundPlay().register(BreedDataPayload.TYPE, new BreedDataPayload.StreamCodec());
         PayloadTypeRegistry.clientboundPlay().register(HorseChargeShakePayload.TYPE, new HorseChargeShakePayload.StreamCodec());
         PayloadTypeRegistry.clientboundPlay().register(HorseJumpPayload.TYPE, new HorseJumpPayload.StreamCodec());
@@ -380,6 +383,7 @@ public class IcysBetterHorses implements ModInitializer {
                             BhConfig.breedAbilitiesEnabled(),
                             BhConfig.disabledAbilities(),
                             BhConfig.tuning(), BhConfig.breedingFoods()));
+                    ServerPlayNetworking.send(handler.getPlayer(), TuningPayload.current());
                     ServerPlayNetworking.send(handler.getPlayer(), BreedDataPayload.current());
                 });
     }
@@ -421,8 +425,10 @@ public class IcysBetterHorses implements ModInitializer {
         });
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
             if (!success) return;
+            TuningPayload tuning = TuningPayload.current();
             BreedDataPayload breeds = BreedDataPayload.current();
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                ServerPlayNetworking.send(player, tuning);
                 ServerPlayNetworking.send(player, breeds);
             }
         });

@@ -61,6 +61,12 @@ public final class HorseStabilizerLayer<S extends EquineRenderState, M extends E
             StabilizerBody.BELGIAN, BELGIAN));
 
     static {
+        BY_BODY.put(StabilizerBody.GIGANTEUS, new Variant(
+                new HorseStabilizerGeoRenderer(new GiganteusStabilizerGeoModel()), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.PRZEWALSKI, new Variant(
+                new HorseStabilizerGeoRenderer(new PrzewalskiStabilizerGeoModel()), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.TARPAN, new Variant(
+                new HorseStabilizerGeoRenderer(new TarpanStabilizerGeoModel()), 24.0D / 16.0D, 0.0D));
         BY_BODY.put(StabilizerBody.ANDALUSIAN_DONKEY, new Variant(
                 new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("andalusian_donkey")), 24.0D / 16.0D, 0.0D));
         BY_BODY.put(StabilizerBody.ASINARA_DONKEY, new Variant(

@@ -5,6 +5,9 @@ import icy.betterhorses.net.BhJumpHeight;
 import icy.betterhorses.net.feature.breed.DrownedRider;
 import icy.betterhorses.net.feature.breed.RottenRations;
 import icy.betterhorses.net.feature.breed.DrownedLungs;
+import icy.betterhorses.net.feature.breed.Earthshaker;
+import icy.betterhorses.net.feature.breed.Fury;
+import icy.betterhorses.net.feature.breed.Sidestep;
 import icy.betterhorses.net.feature.breed.FrostCharge;
 import icy.betterhorses.net.feature.breed.SunBaked;
 import icy.betterhorses.net.feature.breed.SculkHush;
@@ -80,7 +83,7 @@ public final class BhContent {
             .speed(0.1852D, 0.2778D).health(35.0D, 50.0D).jump(0.545D, 0.803D)
             .bashDamage(1.5D).bashKnockback(1.0D)
             .defaultChestRows(4).allowsChestAndRiders(false)
-            .baseSpookChance(0.0D).stepHeight(2.0D).allowsLargeCart(true)
+            .baseSpookChance(0.0D).stepHeight(2.0D).allowsLargeCart(true).armor(-0.25D)
             .build());
 
     public static final Holder.Reference<ArchetypeType> MULE = register(BhRegistries.archetypeTypeRegistry(), "mule", ArchetypeType.builder()
@@ -109,6 +112,13 @@ public final class BhContent {
             .bashDamage(1.5D).bashKnockback(1.0D).defaultChestRows(3)
             .baseSpookChance(0.0D).build());
 
+    public static final Holder.Reference<ArchetypeType> WILD = register(BhRegistries.archetypeTypeRegistry(), "wild", ArchetypeType.builder()
+            .speed(7.0D / 43.2D, 14.0D / 43.2D).health(25.0D, 50.0D).jump(0.45D, 0.90D)
+            .bashDamage(1.5D).bashKnockback(1.2D)
+            .defaultChestRows(3).allowsChestAndRiders(false)
+            .baseSpookChance(0.20D)
+            .build());
+
     public static final Holder.Reference<AbilityType> TOP_END =
             register(BhRegistries.abilityTypeRegistry(), "top_end", new AbilityType(TopEnd::new, true));
     public static final Holder.Reference<AbilityType> ENDURANCE =
@@ -129,6 +139,12 @@ public final class BhContent {
             register(BhRegistries.abilityTypeRegistry(), "brick_break", new AbilityType(BrickBreak::new, true));
     public static final Holder.Reference<AbilityType> HARDY_NORTHERN =
             register(BhRegistries.abilityTypeRegistry(), "hardy_northern", new AbilityType(HardyNorthern::new, true));
+    public static final Holder.Reference<AbilityType> EARTHSHAKER =
+            register(BhRegistries.abilityTypeRegistry(), "earthshaker", new AbilityType(Earthshaker::new, true));
+    public static final Holder.Reference<AbilityType> SIDESTEP =
+            register(BhRegistries.abilityTypeRegistry(), "sidestep", new AbilityType(Sidestep::new, true));
+    public static final Holder.Reference<AbilityType> FURY =
+            register(BhRegistries.abilityTypeRegistry(), "fury", new AbilityType(Fury::new, true));
     public static final Holder.Reference<AbilityType> WILD_INSTINCTS =
             register(BhRegistries.abilityTypeRegistry(), "wild_instincts", new AbilityType(WildInstincts::new, true));
     public static final Holder.Reference<AbilityType> HEARTHLIGHT =
@@ -298,6 +314,33 @@ public final class BhContent {
                     .chestRows(3).bondedChestRows(3)
                     .ability(STOCK_HORSE.key())
                     .stabilizerBody(StabilizerBody.MEDIUM)
+                    .build());
+
+    public static final Holder.Reference<BreedType> GIGANTEUS = register(BhRegistries.breedTypeRegistry(), "giganteus",
+            BreedType.builder(WILD.key()).large()
+                    .coats(IcysBetterHorses.MOD_ID, BhBreedCoats.GIGANTEUS.folder(), BhBreedCoats.GIGANTEUS.coatIds(), BhBreedCoats.GIGANTEUS.hasFoalVariant())
+                    .entityType(entity("giganteus_horse"))
+                    .chestRows(4).bondedChestRows(6)
+                    .ability(EARTHSHAKER.key())
+                    .stabilizerBody(StabilizerBody.GIGANTEUS)
+                    .build());
+
+    public static final Holder.Reference<BreedType> PRZEWALSKI = register(BhRegistries.breedTypeRegistry(), "przewalski",
+            BreedType.builder(WILD.key()).small()
+                    .coats(IcysBetterHorses.MOD_ID, BhBreedCoats.PRZEWALSKI.folder(), BhBreedCoats.PRZEWALSKI.coatIds(), BhBreedCoats.PRZEWALSKI.hasFoalVariant())
+                    .entityType(entity("przewalski_horse"))
+                    .chestRows(3).bondedChestRows(4)
+                    .ability(SIDESTEP.key())
+                    .stabilizerBody(StabilizerBody.PRZEWALSKI)
+                    .build());
+
+    public static final Holder.Reference<BreedType> TARPAN = register(BhRegistries.breedTypeRegistry(), "tarpan",
+            BreedType.builder(WILD.key()).small()
+                    .coats(IcysBetterHorses.MOD_ID, BhBreedCoats.TARPAN.folder(), BhBreedCoats.TARPAN.coatIds(), BhBreedCoats.TARPAN.hasFoalVariant())
+                    .entityType(entity("tarpan_horse"))
+                    .chestRows(3).bondedChestRows(4)
+                    .ability(FURY.key())
+                    .stabilizerBody(StabilizerBody.TARPAN)
                     .build());
 
     public static final Holder.Reference<BreedType> ANDALUSIAN_DONKEY = register(BhRegistries.breedTypeRegistry(), "andalusian_donkey",

@@ -20,6 +20,7 @@ public class PercheronHorseRenderer
                 BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_ARMOR_BABY,
                 BhModelLayers.PERCHERON_CHEST, BhModelLayers.PERCHERON_CHEST_BABY,
                 BhTackTextures.PERCHERON);
+        addHorseshoes(adultLayer);
     }
 
     @Override

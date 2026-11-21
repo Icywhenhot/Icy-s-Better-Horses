@@ -178,6 +178,7 @@ public class HorseTrackerState extends SavedData {
         ResourceKey<BreedType> breedKey = data.bh_getBreedKey();
         summary.putString("breedId", breedKey != null ? breedKey.identifier().toString() : data.bh_getBreed().id());
         summary.putString("gender", data.bh_getGender().identifier().toString());
+        summary.putBoolean("gelded", data.bh_isGelded());
         summary.putBoolean("mixed", data.bh_isMixedBreed());
         summary.putInt("bond", data.bh_getBond());
         summary.putBoolean("home", data.bh_getHome() != null);

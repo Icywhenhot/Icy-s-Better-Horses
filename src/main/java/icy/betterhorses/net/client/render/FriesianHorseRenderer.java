@@ -19,5 +19,6 @@ public class FriesianHorseRenderer
                 BhModelLayers.FRIESIAN_ARMOR, BhModelLayers.FRIESIAN_ARMOR_BABY,
                 BhModelLayers.FRIESIAN_CHEST, BhModelLayers.FRIESIAN_CHEST_BABY,
                 BhTackTextures.FRIESIAN);
+        addHorseshoes(adultLayer);
     }
 }
