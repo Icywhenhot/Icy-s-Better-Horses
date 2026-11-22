@@ -14,6 +14,8 @@ import icy.betterhorses.net.registry.ArchetypeType;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.registry.BreedType;
 import icy.betterhorses.net.network.HorseChargeShakePayload;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -72,6 +74,8 @@ public final class HorseCombat implements HorseFeature {
 
     private int cooldown;
     private int straight;
+    private int minWind = MIN_WIND;
+    private int fullWind = FULL_WIND;
     private int slowed;
     private int neighing;
     private float lastYaw = Float.NaN;
@@ -93,6 +97,9 @@ public final class HorseCombat implements HorseFeature {
             return;
         }
         ResourceKey<BreedType> breedKey = data.bh_getBreedKey();
+        int rush = HoofEnchants.level(data, HoofEnchants.MOMENTUM);
+        minWind = Math.round(MIN_WIND / (1.0F + 0.25F * rush));
+        fullWind = Math.round(FULL_WIND / (1.0F + 0.25F * rush));
         trackStraightLine(horse);
         int kicking = data.bh_getKickTicks();
         if (kicking > 0) {
@@ -111,6 +118,11 @@ public final class HorseCombat implements HorseFeature {
         Vec3 motion = horse.getKnownMovement();
         Vec3 flat = new Vec3(motion.x, 0.0D, motion.z);
         publishCharge(horse, data, flat.length());
+        if (data.bh_getCharge() != BhSurge.HIDDEN && horse.onGround() && horse.tickCount % 2 == 0
+                && HoofEnchants.level(data, Enchantments.FIRE_ASPECT) > 0) {
+            level.sendParticles(ParticleTypes.FLAME, horse.getX(), horse.getY() + 0.1D, horse.getZ(),
+                    2, horse.getBbWidth() * 0.3D, 0.02D, horse.getBbWidth() * 0.3D, 0.01D);
+        }
 
         if (cooldown > 0) {
             cooldown--;
@@ -122,7 +134,7 @@ public final class HorseCombat implements HorseFeature {
         if (!(horse.getControllingPassenger() instanceof Player rider) || !charging(rider)) {
             return;
         }
-        if (!galloping(data, flat.length()) || straight < MIN_WIND) {
+        if (!galloping(data, flat.length()) || straight < minWind) {
             return;
         }
 
@@ -137,10 +149,13 @@ public final class HorseCombat implements HorseFeature {
         DamageSource src = level.damageSources().source(BhDamageTypes.HORSE_BASH, horse, rider);
         Vec3 dir = flat.normalize();
 
+        int fire = HoofEnchants.level(data, Enchantments.FIRE_ASPECT);
+        int kb = HoofEnchants.level(data, Enchantments.KNOCKBACK);
         boolean killed = false;
         for (LivingEntity target : hit) {
             target.hurtServer(level, src, dmg);
-            shove(target, dir, arch.bashKnockback());
+            if (fire > 0) target.igniteForSeconds(4.0F * fire);
+            shove(target, dir, arch.bashKnockback(), kb);
             killed |= target.isDeadOrDying();
         }
         horse.playSound(ModSounds.HORSE_CHARGE_THUD, 0.5F, 1.0F);
@@ -170,7 +185,7 @@ public final class HorseCombat implements HorseFeature {
         }
         double ready = cooldown > 0
                 ? 1.0D - (double) cooldown / COOLDOWN
-                : (double) straight / MIN_WIND;
+                : (double) straight / minWind;
         data.bh_setCharge((int) Math.round(Mth.clamp(ready, 0.0D, 1.0D) * 100.0D));
     }
 
@@ -203,7 +218,7 @@ public final class HorseCombat implements HorseFeature {
     }
 
     private double wind() {
-        return WIND_FLOOR + WIND_GAIN * (double) straight / FULL_WIND;
+        return WIND_FLOOR + WIND_GAIN * (double) straight / fullWind;
     }
 
 
@@ -213,14 +228,14 @@ public final class HorseCombat implements HorseFeature {
                 && Math.abs(Mth.degreesDifference(lastYaw, yaw)) < TURN_TOLERANCE
                 && horse.getKnownMovement().horizontalDistanceSqr() > 0.001D;
         lastYaw = yaw;
-        straight = rolling ? Math.min(FULL_WIND, straight + 1) : 0;
+        straight = rolling ? Math.min(fullWind, straight + 1) : 0;
     }
 
     private double momentum(ResourceKey<BreedType> breedKey, IHorseData data) {
         if (BhAbility.PERCHERON_MOMENTUM.tier(data, BhContent.PERCHERON.key()) < 1) {
             return 1.0D;
         }
-        return 1.0D + 0.5D * (double) straight / FULL_WIND;
+        return 1.0D + 0.5D * (double) straight / fullWind;
     }
 
     private static boolean chains(ResourceKey<BreedType> breedKey, IHorseData data) {
@@ -305,14 +320,14 @@ public final class HorseCombat implements HorseFeature {
                               LivingEntity target) {
         ArchetypeType arch = BhBreedData.of(data.bh_getBreedKey()).archetype();
         data.bh_setKickTicks(KICK_TICKS);
-        hit(level, horse, target, BhDamageTypes.HORSE_KICK,
+        hit(level, horse, data, target, BhDamageTypes.HORSE_KICK,
                 damage(horse, arch.kickDamage(), 1.0D), arch.bashKnockback() * 0.5D);
     }
 
     public static void chargeStrike(ServerLevel level, AbstractHorse horse, IHorseData data,
                                     LivingEntity target) {
         ArchetypeType arch = BhBreedData.of(data.bh_getBreedKey()).archetype();
-        hit(level, horse, target, BhDamageTypes.HORSE_BASH,
+        hit(level, horse, data, target, BhDamageTypes.HORSE_BASH,
                 damage(horse, arch.bashDamage(), LOOSE_CHARGE), arch.bashKnockback());
     }
 
@@ -320,18 +335,23 @@ public final class HorseCombat implements HorseFeature {
         return (float) Math.min(DAMAGE_CAP, (BASE_DAMAGE * mult + barding(horse)) * scale);
     }
 
-    private static void hit(ServerLevel level, AbstractHorse horse, LivingEntity target,
+    private static void hit(ServerLevel level, AbstractHorse horse, IHorseData data, LivingEntity target,
                             ResourceKey<DamageType> type, float damage, double knockback) {
         target.hurtServer(level, level.damageSources().source(type, horse, horse), damage);
+        int fire = HoofEnchants.level(data, Enchantments.FIRE_ASPECT);
+        if (fire > 0) {
+            target.igniteForSeconds(4.0F * fire);
+        }
         Vec3 away = target.position().subtract(horse.position());
         if (away.lengthSqr() > 1.0E-4D) {
-            shove(target, new Vec3(away.x, 0.0D, away.z).normalize(), knockback);
+            shove(target, new Vec3(away.x, 0.0D, away.z).normalize(), knockback,
+                    HoofEnchants.level(data, Enchantments.KNOCKBACK));
         }
     }
 
-    private static void shove(LivingEntity target, Vec3 dir, double strength) {
-        Vec3 push = dir.scale(strength * 0.5D);
-        target.setDeltaMovement(target.getDeltaMovement().add(push.x, 0.15D, push.z));
+    private static void shove(LivingEntity target, Vec3 dir, double strength, int kb) {
+        Vec3 push = dir.scale((strength + 0.6D * kb) * 0.5D);
+        target.setDeltaMovement(target.getDeltaMovement().add(push.x, kb >= 2 ? 0.55D : 0.15D, push.z));
         target.hurtMarked = true;
     }
 }

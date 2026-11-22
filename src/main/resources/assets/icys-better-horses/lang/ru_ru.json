@@ -1125,5 +1125,6 @@
   "book.icys-better-horses.stable_handbook.classes.breed_tarpan.ability.title": "Ярость",
   "book.icys-better-horses.stable_handbook.classes.breed_tarpan.ability.text": "**С доверием 0:** 5 секунд после ранения лягание и таран бьют **вдвое сильнее**. Удачный таран даёт **Скорость I** на 5 секунд.   \n    \n**С доверием 40:** Прибавка становится **Скоростью II**.   \n    \n**С доверием 100:** **Исчезновение**: когда здоровье ниже четверти, лошадь и всадник на 5 секунд становятся невидимыми, а преследователи теряют интерес. Раз в минуту.",
   "book.icys-better-horses.stable_handbook.classes.breed_tarpan.spawns.title": "Встречается в",
-  "book.icys-better-horses.stable_handbook.classes.breed_tarpan.spawns.text": "Табунами по 2-4 обитает в:   \n    \n- Лесу.   \n- Березняке.   \n- Цветочном лесу.   \n- Лугу.   \n- Равнинах."
+  "book.icys-better-horses.stable_handbook.classes.breed_tarpan.spawns.text": "Табунами по 2-4 обитает в:   \n    \n- Лесу.   \n- Березняке.   \n- Цветочном лесу.   \n- Лугу.   \n- Равнинах.",
+  "enchantment.icys-better-horses.momentum": "Разгон"
 }
