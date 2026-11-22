@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:wheat",
+    "minecraft:carrot",
+    "minecraft:potato",
+    "minecraft:beetroot",
+    "minecraft:nether_wart",
+    {
+      "id": "#c:crops",
+      "required": false
+    }
+  ]
+}
