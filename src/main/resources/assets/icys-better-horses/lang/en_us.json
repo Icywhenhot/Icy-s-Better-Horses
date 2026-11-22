@@ -1593,5 +1593,6 @@
   "book.icys-better-horses.stable_handbook.classes.breed_tarpan.ability.title": "Fury",
   "book.icys-better-horses.stable_handbook.classes.breed_tarpan.ability.text": "**At bond 0:** For 5 seconds after it is hurt, its kicks and charges hit **twice as hard**. A charge that lands gives it **Speed I** for 5 seconds.   \n    \n**At bond 40:** That boost becomes **Speed II**.   \n    \n**At bond 100:** **Vanish**: below a quarter health, horse and rider turn invisible for 5 seconds and everything chasing you loses interest. Once a minute.",
   "book.icys-better-horses.stable_handbook.classes.breed_tarpan.spawns.title": "Found In",
-  "book.icys-better-horses.stable_handbook.classes.breed_tarpan.spawns.text": "Spawns in herds of 2-4 in:   \n    \n- Forest.   \n- Birch Forest.   \n- Flower Forest.   \n- Meadow.   \n- Plains."
+  "book.icys-better-horses.stable_handbook.classes.breed_tarpan.spawns.text": "Spawns in herds of 2-4 in:   \n    \n- Forest.   \n- Birch Forest.   \n- Flower Forest.   \n- Meadow.   \n- Plains.",
+  "enchantment.icys-better-horses.momentum": "Momentum"
 }
