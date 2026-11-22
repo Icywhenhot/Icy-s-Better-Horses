@@ -1,6 +1,7 @@
 package icy.betterhorses.net.network;
 
 import icy.betterhorses.net.BhTuning;
+import icy.betterhorses.net.tuning.Ranges;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -181,6 +182,7 @@ class PayloadCodecTest {
                 "arabian",
                 "icys_better_horses:female",
                 true,
+                true,
                 250,
                 true,
                 false,
@@ -199,6 +201,7 @@ class PayloadCodecTest {
                 "clydesdale",
                 "icys_better_horses:male",
                 false,
+                false,
                 0,
                 false,
                 true,
@@ -216,6 +219,7 @@ class PayloadCodecTest {
                 "Bucephalus",
                 "mustang",
                 "",
+                false,
                 true,
                 999,
                 false,
@@ -317,10 +321,9 @@ class PayloadCodecTest {
     @Test
     void breedDataPayloadRoundTripsWithEntries() {
         BreedDataPayload original = new BreedDataPayload(List.of(
-                new BreedDataPayload.Entry("arabian", "fast", 2, 4, 15),
-                new BreedDataPayload.Entry("clydesdale", "draft", 5, 1, 30)),
-                List.of(new BreedDataPayload.ClassSpeed("icys_better_horses:race", 0.25D, 0.35D),
-                        new BreedDataPayload.ClassSpeed("icys_better_horses:draft", 0.16D, 0.23D)));
+                new BreedDataPayload.Entry("arabian", "fast", 2, 3, 4, 15,
+                        new Ranges(0.25D, 0.35D, 20.0D, 30.0D, 0.5D, 0.9D)),
+                new BreedDataPayload.Entry("clydesdale", "draft", 5, 3, 1, 30, Ranges.NONE)));
         FriendlyByteBuf buf = buf();
         BreedDataPayload.encode(original, buf);
         assertEquals(original, BreedDataPayload.decode(buf));
@@ -329,7 +332,7 @@ class PayloadCodecTest {
 
     @Test
     void breedDataPayloadRoundTripsWhenEmpty() {
-        BreedDataPayload original = new BreedDataPayload(List.of(), List.of());
+        BreedDataPayload original = new BreedDataPayload(List.of());
         FriendlyByteBuf buf = buf();
         BreedDataPayload.encode(original, buf);
         assertEquals(original, BreedDataPayload.decode(buf));
@@ -340,9 +343,9 @@ class PayloadCodecTest {
     void breedDataPayloadTruncatesEntriesOverMaxEntriesCap() {
         List<BreedDataPayload.Entry> tooManyEntries = new ArrayList<>();
         for (int i = 0; i < 150; i++) {
-            tooManyEntries.add(new BreedDataPayload.Entry("breed-" + i, "archetype-" + i, i, i + 1, i + 2));
+            tooManyEntries.add(new BreedDataPayload.Entry("breed-" + i, "archetype-" + i, i % 4, (i + 1) % 4, (i + 2) % 4, i + 3, Ranges.NONE));
         }
-        BreedDataPayload original = new BreedDataPayload(tooManyEntries, List.of());
+        BreedDataPayload original = new BreedDataPayload(tooManyEntries);
         FriendlyByteBuf buf = buf();
         BreedDataPayload.encode(original, buf);
         BreedDataPayload decoded = BreedDataPayload.decode(buf);

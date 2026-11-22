@@ -12,6 +12,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 
+import java.util.List;
 import java.util.function.Predicate;
 
 public final class BhBiomeSpawns {
@@ -21,9 +22,36 @@ public final class BhBiomeSpawns {
     private static final TagKey<Biome> MODDED_SPAWNS = TagKey.create(Registries.BIOME,
             new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "spawns_horses_modded"));
 
+    private static final TagKey<Biome> DONKEY_SPAWNS = TagKey.create(Registries.BIOME,
+            new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "spawns_donkeys"));
+
+    private record WildSpawn(TagKey<Biome> biomes, EntityType<?> type, int weight, int min, int max) {}
+
+    private static final List<WildSpawn> WILD = List.of(
+            new WildSpawn(wildTag("giganteus"), ModEntities.GIGANTEUS_HORSE, 1, 1, 1),
+            new WildSpawn(wildTag("przewalski"), ModEntities.PRZEWALSKI_HORSE, 2, 2, 4),
+            new WildSpawn(wildTag("tarpan"), ModEntities.TARPAN_HORSE, 2, 2, 4));
+
+    private static TagKey<Biome> wildTag(String breed) {
+        return TagKey.create(Registries.BIOME, new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "spawns_wild/" + breed));
+    }
+
     private BhBiomeSpawns() {}
 
     public static void register() {
+        for (WildSpawn wild : WILD) {
+            BiomeModifications.addSpawn(BiomeSelectors.tag(wild.biomes()), MobCategory.CREATURE,
+                    wild.type(), wild.weight(), wild.min(), wild.max());
+        }
+        BiomeModifications
+                .create(new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "donkey_biome_spawns"))
+                .add(ModificationPhase.ADDITIONS, BiomeSelectors.tag(DONKEY_SPAWNS), (selection, modification) -> {
+                    if (selection.getBiome().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
+                            .noneMatch(spawn -> spawn.type == EntityType.DONKEY)) {
+                        modification.getSpawnSettings().addSpawn(MobCategory.CREATURE,
+                                new MobSpawnSettings.SpawnerData(EntityType.DONKEY, 1, 1, 3));
+                    }
+                });
         Predicate<BiomeSelectionContext> modded = BiomeSelectors.foundInOverworld()
                 .and(ctx -> !ctx.getBiomeKey().location().getNamespace().equals("minecraft"))
                 .and(BiomeSelectors.tag(MODDED_SPAWNS));

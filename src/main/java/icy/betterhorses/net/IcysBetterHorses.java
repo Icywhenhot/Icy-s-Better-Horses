@@ -6,6 +6,8 @@ import icy.betterhorses.net.feature.Bonding;
 import net.minecraft.world.item.ItemStack;
 import icy.betterhorses.net.feature.breed.Ironclad;
 import icy.betterhorses.net.network.BreedDataPayload;
+import icy.betterhorses.net.network.TuningPayload;
+import icy.betterhorses.net.tuning.Tuning;
 import icy.betterhorses.net.network.ConfigSyncPayload;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.network.HorseManageResultPayload;
@@ -80,6 +82,7 @@ public final class IcysBetterHorses implements ModInitializer {
         ModBlocks.register();
         ModEntities.register();
         ModItems.register();
+        ModEnchantments.register();
         ModMenus.register();
         ModSounds.register();
         BhAttributes.register();
@@ -102,9 +105,10 @@ public final class IcysBetterHorses implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onPlayerJoin(handler.getPlayer()));
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register(this::onDatapackSync);
         CommandRegistrationCallback.EVENT.register(BhCommands::register);
+        Tuning.register();
         BhBreedLoader.register();
-        BhClassLoader.register();
         ServerLivingEntityEvents.AFTER_DEATH.register(IcysBetterHorses::onLivingDeath);
+        icy.betterhorses.net.hook.BhLivingEvents.register();
         bh_registerSpawnEggDispensers();
 
         LOGGER.info("Icy's Better Horses initialized.");
@@ -209,11 +213,13 @@ public final class IcysBetterHorses implements ModInitializer {
                 BhConfig.disabledAbilities(),
                 BhConfig.tuning(),
                 BhConfig.breedingFoods()));
+        BhNetworking.sendToPlayer(player, TuningPayload.current());
         BhNetworking.sendToPlayer(player, BreedDataPayload.current());
     }
 
     private void onDatapackSync(ServerPlayer player, boolean joined) {
         if (joined) return;
+        BhNetworking.sendToPlayer(player, TuningPayload.current());
         BhNetworking.sendToPlayer(player, BreedDataPayload.current());
     }
 
@@ -280,6 +286,7 @@ public final class IcysBetterHorses implements ModInitializer {
         }
         HorseTracker.tick(server.getTickCount());
         BhTwinWatch.tick(server, server.getTickCount());
+        BhUndeadSpawns.tick(server);
         discardStaleHorses();
         applyPendingReleases();
     }

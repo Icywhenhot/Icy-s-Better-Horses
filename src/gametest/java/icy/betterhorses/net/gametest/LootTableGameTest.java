@@ -18,9 +18,12 @@ public class LootTableGameTest implements FabricGameTest {
         for (HorseBreed breed : HorseBreed.values()) {
             if (!breed.isRealBreed()) continue;
             EntityType<?> type = ModEntities.forBreed(BhBreeds.keyOf(breed));
-            LootTable table = lootData.getLootTable(type.getDefaultLootTable());
+            net.minecraft.world.entity.Entity made = type.create(helper.getLevel());
+            net.minecraft.resources.ResourceLocation id = made instanceof net.minecraft.world.entity.LivingEntity living
+                    ? living.getLootTable() : type.getDefaultLootTable();
+            LootTable table = lootData.getLootTable(id);
             helper.assertTrue(table != LootTable.EMPTY,
-                    "expected " + breed + " (" + type.getDefaultLootTable() + ") to have a loot table, got the empty one");
+                    "expected " + breed + " (" + id + ") to have a loot table, got the empty one");
         }
         helper.succeed();
     }

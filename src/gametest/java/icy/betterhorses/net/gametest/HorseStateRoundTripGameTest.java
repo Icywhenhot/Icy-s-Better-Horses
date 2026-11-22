@@ -129,9 +129,9 @@ public class HorseStateRoundTripGameTest implements FabricGameTest {
                 ctx + "cart chest last slot should survive");
         helper.assertTrue(loadedData.bh_hasCartPlough() && loadedData.bh_getCartPlough().is(Items.IRON_HOE),
                 ctx + "cart plough should survive");
-        boolean expectLarge = breed.archetype() == BhContent.DRAFT.value();
+        boolean expectLarge = loadedData.bh_mayUseLargeCart();
         helper.assertTrue(loadedData.bh_getCartType().isLarge() == expectLarge,
-                ctx + "cart type should default by class after load (draft breeds get the wagon)");
+                ctx + "cart type should default by class after load (wagon classes get the wagon)");
     }
 
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20)

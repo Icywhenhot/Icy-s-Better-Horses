@@ -20,7 +20,9 @@ import icy.betterhorses.net.registry.SpeciesType;
 
 import java.util.UUID;
 import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 
 public interface IHorseData {
     @Nullable UUID bh_getOwner();
@@ -51,6 +53,9 @@ public interface IHorseData {
     ResourceKey<GenderType> bh_getGender();
     void bh_setGender(ResourceKey<GenderType> gender);
 
+    boolean bh_isGelded();
+    void bh_setGelded(boolean gelded);
+
     HorseBreed bh_getBreed();
     void bh_setBreed(HorseBreed breed);
 
@@ -65,6 +70,15 @@ public interface IHorseData {
     HorseStabilizerState bh_getStabilizerState();
     void bh_setStabilizerState(HorseStabilizerState state);
     int bh_getGearFlags();
+
+    int bh_eatCount();
+
+    net.minecraft.nbt.CompoundTag bh_persistentData();
+
+    InteractionResult bh_afterOtherFeed(Player player, Item food, int eatsBefore, InteractionResult res);
+
+    int bh_getDepthStrider();
+    void bh_setDepthStrider(int lvl);
 
     default boolean bh_isOwned() {
         return bh_getOwner() != null;
@@ -109,7 +123,12 @@ public interface IHorseData {
         if (bh_hasEnderChestGear()) {
             return 3;
         }
-        return BhBreedData.of(bh_getBreedKey()).rowsAt(BhHorseTraits.bondTier(bh_getBond()));
+        BhBreedData breed = BhBreedData.of(bh_getBreedKey());
+        int rows = breed.rowsAt(BhHorseTraits.bondTier(bh_getBond()));
+        if (BhAbility.GIGANTEUS_BROAD_BACK.tier(this, icy.betterhorses.net.registry.BhContent.GIGANTEUS.key()) >= 1) {
+            rows = Math.max(rows, breed.chestRows() + 1);
+        }
+        return rows;
     }
 
     int bh_getGaitGear();
@@ -123,6 +142,7 @@ public interface IHorseData {
 
     int bh_getSurge();
     void bh_setSurge(int packed);
+    void bh_setSurgeChannel(int slot);
 
     int bh_getAbilitySurge(int slot);
     void bh_setAbilitySurge(int slot, int packed);
@@ -183,9 +203,16 @@ public interface IHorseData {
 
     void bh_bindCartEntity(HorseCartEntity cart);
 
+    default boolean bh_mayPullCart() {
+        ResourceKey<BreedType> key = bh_getBreedKey();
+        BreedType type = key == null ? null : icy.betterhorses.net.registry.BhRegistries.breedTypeRegistry().get(key.location());
+        return type == null || type.pullsCarts();
+    }
+
     default boolean bh_mayUseLargeCart() {
         ResourceKey<BreedType> breedKey = bh_getBreedKey();
-        return breedKey != null && BhBreedData.of(breedKey).archetype().allowsLargeCart();
+        return breedKey != null && (BhBreedData.of(breedKey).archetype().allowsLargeCart()
+                || BhAbility.GIGANTEUS_CART.tier(this, icy.betterhorses.net.registry.BhContent.GIGANTEUS.key()) >= 0);
     }
 
     CartType bh_getCartType();
