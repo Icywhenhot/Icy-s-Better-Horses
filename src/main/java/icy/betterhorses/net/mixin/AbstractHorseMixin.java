@@ -39,6 +39,7 @@ import icy.betterhorses.net.feature.CartRig;
 import icy.betterhorses.net.feature.breed.ArchetypePerks;
 import icy.betterhorses.net.feature.HorseCombat;
 import icy.betterhorses.net.feature.FrostHooves;
+import icy.betterhorses.net.feature.HearthShoes;
 import icy.betterhorses.net.feature.HorseFeature;
 import icy.betterhorses.net.api.HorseFeaturesEvent;
 import icy.betterhorses.net.registry.AbilityType;
@@ -230,6 +231,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             bh_cartRig,
             new SwimBoost(),
             new FrostHooves(),
+            new HearthShoes(),
             bh_combat,
             bh_abilities,
             bh_bonding,
@@ -1362,6 +1364,13 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             CallbackInfoReturnable<Float> cir) {
         if (!bh_ours()) return;
         cir.setReturnValue(BhGears.riddenSpeed(bh_gear, cir.getReturnValueF()));
+    }
+
+    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
+    private void bh_hearthShoeHurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (HearthShoes.shrugsOff(this, source)) {
+            cir.setReturnValue(false);
+        }
     }
 
     @Inject(method = "hurt", at = @At("RETURN"))
