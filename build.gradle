@@ -158,6 +158,9 @@ dependencies {
     compileOnly "maven.modrinth:modern-companions:Tm7MSuJT"
     compileOnly "maven.modrinth:streams-reflowing:vbJ5meb8"
 
+    localRuntime "maven.modrinth:farmers-delight:XTVZDOol"
+    localRuntime "maven.modrinth:hearth-and-harvest:hOEbGYD8"
+
     testImplementation "org.junit.jupiter:junit-jupiter-api:5.10.0"
     testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:5.10.0"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.0"

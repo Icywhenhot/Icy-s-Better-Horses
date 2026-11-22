@@ -2,6 +2,7 @@ package icy.betterhorses.net;
 
 import icy.betterhorses.net.entity.BhBreedMule;
 import icy.betterhorses.net.entity.BhUndeadHorse;
+import icy.betterhorses.net.feature.HearthShoes;
 import icy.betterhorses.net.feature.Stabilizer;
 import icy.betterhorses.net.inventory.GearSlot;
 import icy.betterhorses.net.registry.GenderType;
@@ -86,6 +87,9 @@ public final class BhHorseInteraction {
     public static @Nullable InteractionResult equipGearFromHand(
             AbstractHorse horse, IHorseData data, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        if (HearthShoes.isShoe(held)) {
+            return shoeFromHand(horse, data, player, held);
+        }
         boolean cart = held.is(ModItems.HORSE_CART);
         boolean stabilizer = held.is(ModItems.HORSE_STABILIZER);
         if ((!cart && !stabilizer) || player.isSecondaryUseActive()) {
@@ -116,6 +120,32 @@ public final class BhHorseInteraction {
         data.bh_getGearContainer().setItem(GearSlot.STABILIZER.ordinal(), held.copyWithCount(1));
         held.consume(1, player);
         horse.playSound(SoundEvents.HORSE_SADDLE, 1.0F, 1.0F);
+        return InteractionResult.CONSUME;
+    }
+
+    private static @Nullable InteractionResult shoeFromHand(
+            AbstractHorse horse, IHorseData data, Player player, ItemStack held) {
+        if (!horse.isTamed() || horse.isBaby() || !GearSlot.HOOVES.enabled()) {
+            return null;
+        }
+        if (player.isSecondaryUseActive()) {
+            return null;
+        }
+        if (horse.level().isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!data.bh_getGearContainer().getItem(GearSlot.HOOVES.ordinal()).isEmpty()) {
+            return InteractionResult.CONSUME;
+        }
+        if (BhConfig.horseExclusivityEnabled() && !data.bh_mayHandle(player.getUUID())) {
+            horse.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
+            return InteractionResult.CONSUME;
+        }
+        data.bh_getGearContainer().setItem(GearSlot.HOOVES.ordinal(), held.copyWithCount(1));
+        if (!player.getAbilities().instabuild) {
+            held.shrink(1);
+        }
+        horse.level().playSound(null, horse, SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 1.0F, 1.2F);
         return InteractionResult.CONSUME;
     }
 
