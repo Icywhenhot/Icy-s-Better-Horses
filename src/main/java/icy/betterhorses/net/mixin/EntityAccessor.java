@@ -1,5 +1,6 @@
 package icy.betterhorses.net.mixin;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,4 +14,7 @@ public interface EntityAccessor {
 
     @Invoker("unsetRemoved")
     void bh_unsetRemoved();
+
+    @Invoker("getBlockPosBelowThatAffectsMyMovement")
+    BlockPos bh_movementBlock();
 }

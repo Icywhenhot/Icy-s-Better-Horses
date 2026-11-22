@@ -1,5 +1,7 @@
 package icy.betterhorses.net.mixin;
 
+import icy.betterhorses.net.ModEnchantments;
+import net.minecraft.world.item.Items;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhHorseTraits;
@@ -34,10 +36,10 @@ public abstract class EnchantmentHelperMixin {
             return;
         }
         IHorseData d = IHorseData.of(horse);
-        if (!Objects.equals(d.bh_getBreedKey(), BhContent.AMERICAN_PAINT.key()) || !BhAbility.PAINT_LOOTING.on()) {
-            return;
+        int tier = BhAbility.PAINT_LOOTING.tier(d, BhContent.AMERICAN_PAINT.key());
+        if (tier >= 0) {
+            cir.setReturnValue(Math.max(cir.getReturnValueI(), tier + 1));
         }
-        cir.setReturnValue(Math.max(cir.getReturnValueI(), BhHorseTraits.bondTier(d.bh_getBond()) + 1));
     }
 
     @Redirect(method = "getAvailableEnchantmentResults", at = @At(value = "INVOKE",
@@ -51,6 +53,9 @@ public abstract class EnchantmentHelperMixin {
                                            CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
         if (stack.getItem() instanceof HorseArmorItem) {
             cir.getReturnValue().removeIf(entry -> !ArmorEnchants.accepts(entry.enchantment));
+        }
+        if (!stack.is(Items.BOOK)) {
+            cir.getReturnValue().removeIf(entry -> entry.enchantment == ModEnchantments.MOMENTUM);
         }
     }
 }

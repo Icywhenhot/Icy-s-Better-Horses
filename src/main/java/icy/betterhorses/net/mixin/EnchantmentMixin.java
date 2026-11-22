@@ -24,9 +24,18 @@ public abstract class EnchantmentMixin {
         if (stack.getItem() instanceof HorseArmorItem) {
             cir.setReturnValue(ArmorEnchants.accepts((Enchantment) (Object) this));
         }
-        if (!cir.getReturnValueZ() && stack.is(ModItems.HORSE_HOOVES) && (Object) this == Enchantments.FROST_WALKER) {
+        if (!cir.getReturnValueZ() && stack.is(ModItems.HORSE_HOOVES) && bh_shoeEnchant((Enchantment) (Object) this)) {
             cir.setReturnValue(true);
         }
+    }
+
+    private static boolean bh_shoeEnchant(Enchantment ench) {
+        return ench == Enchantments.FROST_WALKER
+                || ench == Enchantments.FALL_PROTECTION
+                || ench == Enchantments.SOUL_SPEED
+                || ench == Enchantments.DEPTH_STRIDER
+                || ench == Enchantments.FIRE_ASPECT
+                || ench == Enchantments.KNOCKBACK;
     }
 
     @Inject(method = "getSlotItems", at = @At("RETURN"))

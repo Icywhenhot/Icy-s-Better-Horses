@@ -2,6 +2,7 @@ package icy.betterhorses.net.mixin;
 
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import icy.betterhorses.net.BhAttributes;
+import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhGears;
@@ -15,6 +16,7 @@ import icy.betterhorses.net.HorseTracker;
 import icy.betterhorses.net.BhHorseInteraction;
 import icy.betterhorses.net.BhHorseStorage;
 import icy.betterhorses.net.BhHorseTraits;
+import icy.betterhorses.net.tuning.Tuning;
 import icy.betterhorses.net.BhVanillaHorseSwap;
 import icy.betterhorses.net.BhHorseSteering;
 import icy.betterhorses.net.BhBreedData;
@@ -38,9 +40,10 @@ import icy.betterhorses.net.feature.Bonding;
 import icy.betterhorses.net.feature.breed.BreedAbility;
 import icy.betterhorses.net.feature.CartRig;
 import icy.betterhorses.net.feature.breed.ArchetypePerks;
-import icy.betterhorses.net.feature.breed.Ironclad;
 import icy.betterhorses.net.feature.HorseCombat;
 import icy.betterhorses.net.feature.FrostHooves;
+import icy.betterhorses.net.feature.HearthShoes;
+import icy.betterhorses.net.feature.HoofEnchants;
 import icy.betterhorses.net.feature.HorseFeature;
 import icy.betterhorses.net.api.HorseFeaturesEvent;
 import icy.betterhorses.net.registry.AbilityType;
@@ -88,7 +91,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -118,10 +120,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import icy.betterhorses.net.BhRiderSeat;
 import icy.betterhorses.net.entity.BhBreedEntity;
@@ -129,11 +128,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ServerLevelAccessor;
 
 @Mixin(AbstractHorse.class)
@@ -166,6 +163,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Unique private @Nullable ResourceKey<Level> bh_homeDim = null;
     @Unique private @Nullable BlockPos bh_wanderCenter = null;
     @Unique private int bh_bond = 0;
+    @Unique private int bh_tuneGen = -1;
     @Unique private boolean bh_nameTagBondReceived = false;
     @Unique private int bh_generation = 0;
     @Unique private @Nullable UUID bh_identity = null;
@@ -193,6 +191,13 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Unique private ItemStack bh_cartChestItem = ItemStack.EMPTY;
     @Unique private boolean bh_fedGoldenAppleThisTick = false;
     @Unique private boolean bh_lovedBeforeEating;
+    @Unique private int bh_eats;
+    @Unique private CompoundTag bh_extra = new CompoundTag();
+
+    @Override
+    public CompoundTag bh_persistentData() {
+        return bh_extra;
+    }
     @Unique private float bh_begTilt;
     @Unique private float bh_begTiltO;
     @Unique private int bh_begLean = 1;
@@ -250,6 +255,8 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             bh_cartRig,
             new SwimBoost(),
             new FrostHooves(),
+            new HearthShoes(),
+            new HoofEnchants(),
             bh_combat,
             bh_abilities,
             bh_bonding,
@@ -273,6 +280,8 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.INT);
     @Unique private static final EntityDataAccessor<Integer> BH_GEAR_FLAGS =
             SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.INT);
+    @Unique private static final EntityDataAccessor<Integer> BH_DEPTH_STRIDER =
+            SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.INT);
     @Unique private static final EntityDataAccessor<String> BH_GENDER_ID =
             SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.STRING);
     @Unique private static final EntityDataAccessor<String> BH_BREED_ID =
@@ -286,6 +295,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Unique private static final EntityDataAccessor<Integer> BH_COMBAT = bh_intKey();
     @Unique private static final EntityDataAccessor<Integer> BH_KICK = bh_intKey();
     @Unique private static final EntityDataAccessor<Integer> BH_STOMP = bh_intKey();
+    @Unique private int bh_channel;
     @Unique private static final EntityDataAccessor<Integer> BH_SURGE = bh_intKey();
     @Unique private static final EntityDataAccessor<Integer> BH_PULSE = bh_intKey();
     @Unique private static final EntityDataAccessor<Integer> BH_PERK = bh_intKey();
@@ -297,6 +307,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Unique private static final EntityDataAccessor<String> BH_COMMAND_ID =
             SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.STRING);
     @Unique private static final EntityDataAccessor<Boolean> BH_FREE_LOOK = bh_boolKey();
+    @Unique private static final EntityDataAccessor<Boolean> BH_GELDED = bh_boolKey();
     @Unique private static final EntityDataAccessor<Boolean> BH_CART = bh_boolKey();
     @Unique private static final EntityDataAccessor<Integer> BH_CARPET = bh_intKey();
     @Unique private static final EntityDataAccessor<Boolean> BH_CART_CHEST = bh_boolKey();
@@ -333,10 +344,12 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         this.entityData.define(BH_BOND, 0);
         this.entityData.define(BH_STABILIZER_STATE, 0);
         this.entityData.define(BH_GEAR_FLAGS, 0);
+        this.entityData.define(BH_DEPTH_STRIDER, 0);
         this.entityData.define(BH_GENDER_ID, "");
         this.entityData.define(BH_BREED_ID, "");
         this.entityData.define(BH_SPECIES_ID, "");
         this.entityData.define(BH_BREED_MIXED, false);
+        this.entityData.define(BH_GELDED, false);
         this.entityData.define(BH_GEAR, 0);
         this.entityData.define(BH_GAIT_GEAR, 0);
         this.entityData.define(BH_COMBAT, 0);
@@ -459,10 +472,11 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Override
     public void bh_setBond(int level) {
         int previous = this.bh_bond;
-        this.bh_bond = Math.max(0, Math.min(100, level));
+        int max = Tuning.bond().maxBond();
+        this.bh_bond = Math.max(0, Math.min(Math.max(max, previous), level));
         bh_push(BH_BOND, this.bh_bond);
         bh_applyBondAttributes();
-        if (previous < 100 && this.bh_bond >= 100) {
+        if (previous < max && this.bh_bond >= max) {
             bh_awardOwner(BhCriteria.BOND_MAX);
         }
     }
@@ -519,11 +533,30 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     }
 
     @Override
+    public boolean bh_isGelded() {
+        return this.entityData.get(BH_GELDED);
+    }
+
+    @Override
+    public void bh_setGelded(boolean gelded) {
+        bh_push(BH_GELDED, gelded);
+        if (gelded) {
+            this.resetLove();
+        }
+    }
+
+    @Inject(method = "canParent", at = @At("HEAD"), cancellable = true)
+    private void bh_geldedCantParent(CallbackInfoReturnable<Boolean> cir) {
+        if (this.entityData.get(BH_GELDED)) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @Override
     public HorseBreed bh_getBreed() {
         ResourceKey<BreedType> key = bh_getBreedKey();
         if (key != null) {
-            HorseBreed mapped = HorseBreed.byId(key.location().getPath());
-            return mapped.isRealBreed() ? mapped : HorseBreed.UNKNOWN_SPECIES;
+            return HorseBreed.byId(key.location().getPath());
         }
         ResourceKey<SpeciesType> species = bh_getSpecies();
         if (species.equals(BhContent.SPECIES_DONKEY.key())) return HorseBreed.DONKEY_SPECIES;
@@ -607,6 +640,16 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     }
 
     @Override
+    public int bh_getDepthStrider() {
+        return this.entityData.get(BH_DEPTH_STRIDER);
+    }
+
+    @Override
+    public void bh_setDepthStrider(int lvl) {
+        bh_push(BH_DEPTH_STRIDER, lvl);
+    }
+
+    @Override
     public boolean bh_hasUpgradedSaddle() {
         AbstractHorse self = (AbstractHorse) (Object) this;
         return self.level().isClientSide()
@@ -647,7 +690,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Unique
     private void bh_syncBanner() {
         if (!((AbstractHorse) (Object) this).level().isClientSide()) {
-            this.entityData.set(BH_BANNER, bh_bannerContainer.getItem(0).copy());
+            this.entityData.set(BH_BANNER, icy.betterhorses.net.BhBanners.renderCopy(bh_bannerContainer.getItem(0)));
         }
     }
 
@@ -843,6 +886,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void bh_onWrite(CompoundTag output, CallbackInfo ci) {
+        if (!bh_extra.isEmpty()) output.put("BH_Extra", bh_extra.copy());
         if (bh_ours()) output.put("BH_Abilities", bh_abilities.write());
         output.put("BH_Bonding", bh_bonding.write());
         if (bh_owner != null) {
@@ -889,10 +933,14 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         }
         output.putString("BH_SpeciesId", this.entityData.get(BH_SPECIES_ID));
         output.putBoolean("BH_BreedMixed", this.entityData.get(BH_BREED_MIXED));
+        if (this.entityData.get(BH_GELDED)) {
+            output.putBoolean("BH_Gelded", true);
+        }
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void bh_onRead(CompoundTag input, CallbackInfo ci) {
+        bh_extra = input.getCompound("BH_Extra").copy();
         bh_owner = input.hasUUID("BH_Owner") ? input.getUUID("BH_Owner") : null;
         bh_cartId = input.hasUUID("BH_CartId") ? input.getUUID("BH_CartId") : null;
         bh_abilityPaused = input.getInt("BH_AbilityPaused") != 0;
@@ -928,7 +976,11 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             bh_homeDim = ((AbstractHorse) (Object) this).level().dimension();
         }
         bh_applyBondAttributes();
+        bh_tuneGen = Tuning.generation();
         AbstractHorse self = (AbstractHorse) (Object) this;
+        if (input.contains("Health", Tag.TAG_ANY_NUMERIC) && input.getFloat("Health") > self.getHealth()) {
+            self.setHealth(input.getFloat("Health"));
+        }
         BhHorseStorage.readContainer(input, "BH_Gear", bh_gearContainer);
         BhHorseStorage.readContainer(input, "BH_Banner", bh_bannerContainer);
         bh_syncBanner();
@@ -949,6 +1001,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         bh_syncGearFlags();
         bh_afterLoad();
 
+        bh_push(BH_GELDED, input.getBoolean("BH_Gelded"));
         if (input.contains("BH_GenderId", Tag.TAG_STRING)) {
             bh_push(BH_GENDER_ID, input.getString("BH_GenderId"));
         } else if (input.contains("BH_Gender", Tag.TAG_INT)) {
@@ -1257,14 +1310,17 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Override
     public int bh_getSurge() {
-        return this.entityData.get(BH_SURGE);
+        return bh_getAbilitySurge(bh_channel);
     }
 
     @Override
     public void bh_setSurge(int packed) {
-        if (this.entityData.get(BH_SURGE) != packed) {
-            bh_push(BH_SURGE, packed);
-        }
+        bh_setAbilitySurge(bh_channel, packed);
+    }
+
+    @Override
+    public void bh_setSurgeChannel(int slot) {
+        bh_channel = slot;
     }
 
     @Unique
@@ -1310,6 +1366,11 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Override
     public void bh_setPulse(int packed) {
+        if (bh_channel > 0) {
+            int phase = BhSurge.phase(bh_getAbilitySurge(bh_channel));
+            if (phase == BhSurge.IDLE || phase == BhSurge.PULSE) bh_setAbilitySurge(bh_channel, packed);
+            return;
+        }
         if (this.entityData.get(BH_PULSE) != packed) {
             bh_push(BH_PULSE, packed);
         }
@@ -1355,6 +1416,13 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             CallbackInfoReturnable<Float> cir) {
         if (!bh_ours()) return;
         cir.setReturnValue(BhGears.riddenSpeed(bh_gear, cir.getReturnValueF()));
+    }
+
+    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
+    private void bh_hearthShoeHurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (HearthShoes.shrugsOff(this, source)) {
+            cir.setReturnValue(false);
+        }
     }
 
     @Inject(method = "hurt", at = @At("RETURN"))
@@ -1447,6 +1515,10 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         if (BhVanillaHorseSwap.trySwap(self) || HorseTracker.discardIfStale(self)) {
             return;
         }
+        if (!self.level().isClientSide() && bh_tuneGen != Tuning.generation()) {
+            bh_tuneGen = Tuning.generation();
+            bh_applyBondAttributes();
+        }
         if (self.level().isClientSide()) {
             int side = this.entityData.get(BH_BEG);
             if (side != 0) this.bh_begLean = side;
@@ -1491,6 +1563,10 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Inject(method = "isFood", at = @At("RETURN"), cancellable = true)
     private void bh_breedingFoodIsFood(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+        if (bh_ours() && this.bh_getBreed().isZombie() && BhAbility.ZOMBIE_RATIONS.on() && stack.is(Items.ROTTEN_FLESH)) {
+            cir.setReturnValue(true);
+            return;
+        }
         if (!cir.getReturnValueZ() && bh_ours() && (BhConfig.breedingFood(stack) || stack.is(BH_SNACKS))) {
             cir.setReturnValue(true);
         }
@@ -1499,15 +1575,44 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Inject(method = "handleEating", at = @At("HEAD"))
     private void bh_noteLoveBeforeEating(Player player, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         this.bh_lovedBeforeEating = this.isInLove();
+        this.bh_eats++;
+    }
+
+    @Override
+    public int bh_eatCount() {
+        return this.bh_eats;
+    }
+
+    @Override
+    public InteractionResult bh_afterOtherFeed(Player player, Item food, int eatsBefore, InteractionResult res) {
+        AbstractHorse self = (AbstractHorse) (Object) this;
+        if (this.bh_eats != eatsBefore || !bh_ours() || self.level().isClientSide()) return res;
+        if (this.bh_getBreed().isUndead() || this.bh_getBreed().isMule()) return res;
+        ItemStack fed = new ItemStack(food);
+        if (!BhConfig.breedingFood(fed) || !self.isTamed() || this.getAge() != 0 || this.isInLove()) return res;
+        this.setInLove(player);
+        if (!this.isInLove() || res.consumesAction()) return res;
+        ItemStack held = player.getMainHandItem().is(food) ? player.getMainHandItem() : player.getOffhandItem();
+        if (held.is(food) && !player.getAbilities().instabuild) {
+            held.shrink(1);
+        }
+        this.eating();
+        this.gameEvent(GameEvent.EAT);
+        return InteractionResult.SUCCESS;
     }
 
     @Inject(method = "handleEating", at = @At("RETURN"), cancellable = true)
     private void bh_eatSnack(Player player, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValueZ() || !bh_ours() || !stack.is(BH_SNACKS)) return;
+        if (!bh_ours()) return;
+        boolean flesh = bh_getBreed().isZombie() && BhAbility.ZOMBIE_RATIONS.on() && stack.is(Items.ROTTEN_FLESH);
+        if (cir.getReturnValueZ() || !flesh && !stack.is(BH_SNACKS)) return;
         AbstractHorse self = (AbstractHorse) (Object) this;
         FoodProperties food = stack.getItem().getFoodProperties();
         int heal = Math.max(2, food == null ? 0 : food.getNutrition());
-        boolean ate = false;
+        boolean ate = flesh;
+        if (flesh && !self.level().isClientSide()) {
+            icy.betterhorses.net.feature.breed.RottenRations.feed(self, this);
+        }
         if (self.getHealth() < self.getMaxHealth()) {
             self.heal(heal);
             ate = true;
@@ -1535,6 +1640,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     private void bh_breedFromConfiguredFood(Player player, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         AbstractHorse self = (AbstractHorse) (Object) this;
         if (!bh_ours() || self.level().isClientSide()) return;
+        if (bh_getBreed().isUndead() || bh_getBreed().isMule()) return;
         if (!BhConfig.breedingFood(stack)) {
             if (!this.bh_lovedBeforeEating && this.isInLove()) {
                 this.resetLove();
@@ -1681,6 +1787,15 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     }
 
     @Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
+    private void bh_geldHorse(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        if (!bh_ours()) return;
+        InteractionResult result = BhHorseInteraction.geld((AbstractHorse) (Object) this, this, player, hand);
+        if (result != null) {
+            cir.setReturnValue(result);
+        }
+    }
+
+    @Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
     private void bh_brushHorse(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
         if (!bh_ours() || !player.getItemInHand(hand).is(Items.BRUSH)) return;
         AbstractHorse self = (AbstractHorse) (Object) this;
@@ -1761,6 +1876,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     private void bh_adjustFallDamage(float distance, float damageMultiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         if (!bh_ours()) return;
         AbstractHorse self = (AbstractHorse) (Object) this;
+        icy.betterhorses.net.feature.breed.Earthshaker.land(self, this, distance);
         BhHorseInteraction.StabilizerLanding landing =
                 BhHorseInteraction.stabilizerLanding(self, this, distance);
         if (landing == BhHorseInteraction.StabilizerLanding.ABSORBED) {
@@ -1792,7 +1908,8 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             self.playSound(SoundEvents.HORSE_LAND, 0.4F, 1.0F);
         }
 
-        int reducedDamage = this.calculateFallDamage(distance, damageMultiplier * BH_HOOVES_FALL_DAMAGE_MULTIPLIER);
+        int reducedDamage = this.calculateFallDamage(distance,
+                damageMultiplier * BH_HOOVES_FALL_DAMAGE_MULTIPLIER * HoofEnchants.fallScale(this));
         if (reducedDamage <= 0) {
             cir.setReturnValue(false);
             return;
@@ -1828,11 +1945,15 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         AbstractHorse self = (AbstractHorse) (Object) this;
         goalSelector.addGoal(1, new HorseEscapeHazardGoal(self));
         goalSelector.addGoal(1, new SpookGoal(self));
+        goalSelector.addGoal(1, icy.betterhorses.net.goal.WildWaryGoal.armed(self));
+        goalSelector.addGoal(2, icy.betterhorses.net.goal.WildWaryGoal.wary(self));
         goalSelector.addGoal(2, new DefendOwnerGoal(self));
         goalSelector.addGoal(3, new HorseStayGoal(self));
         goalSelector.addGoal(3, new HorseFollowOwnerGoal(self));
         goalSelector.addGoal(3, new HorseReturnHomeGoal(self));
         goalSelector.addGoal(3, new HorseWanderBoundsGoal(self));
+        goalSelector.addGoal(4, new icy.betterhorses.net.feature.breed.FieldHand.TendGoal(self));
+        goalSelector.addGoal(4, new icy.betterhorses.net.feature.breed.MiniatureCompanion.FetchGoal(self));
         goalSelector.addGoal(5, new HorseBegGoal(self));
     }
 
