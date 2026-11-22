@@ -45,7 +45,7 @@ public final class GiganteusHorseGeometry {
         PartDefinition p_snout2 = p_head2.addOrReplaceChild(
                 "snout2",
                 CubeListBuilder.create()
-                        .texOffs(106, 72).addBox(-2.0F, -1.0F, -6.0F, 4.0F, 9.0F, 7.0F),
+                        .texOffs(106, 72).addBox(-2.0F, -1.0F, -6.0F, 4.0F, 9.0F, 7.0F, new CubeDeformation(-0.0100F)),
                 PartPose.offset(0.0F, -8.0F, -5.0F));
 
         PartDefinition p_left_ear2 = p_head2.addOrReplaceChild(
