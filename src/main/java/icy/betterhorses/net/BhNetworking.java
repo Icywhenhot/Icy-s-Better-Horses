@@ -3,6 +3,7 @@ package icy.betterhorses.net;
 import icy.betterhorses.net.network.BhFreeLookPayload;
 import icy.betterhorses.net.network.BhRearPayload;
 import icy.betterhorses.net.network.BreedDataPayload;
+import icy.betterhorses.net.network.TuningPayload;
 import icy.betterhorses.net.network.CallHorsePayload;
 import icy.betterhorses.net.network.CartMenuPayload;
 import icy.betterhorses.net.network.BhChargePayload;
@@ -73,6 +74,7 @@ public final class BhNetworking {
         channel(HorseJumpPayload.class, "horse_jump", HorseJumpPayload::encode);
         channel(ConfigSyncPayload.class, "config_sync", ConfigSyncPayload::encode);
         channel(BreedDataPayload.class, "breed_data", BreedDataPayload::encode);
+        channel(TuningPayload.class, "tuning", TuningPayload::encode);
     }
 
     public static void registerServer() {
@@ -119,6 +121,8 @@ public final class BhNetworking {
                 IcysBetterHorsesClient::receiveConfig);
         toClient(BreedDataPayload.class, BreedDataPayload::decode,
                 IcysBetterHorsesClient::receiveBreeds);
+        toClient(TuningPayload.class, TuningPayload::decode,
+                IcysBetterHorsesClient::receiveTuning);
     }
 
     private static <T> void toServer(Class<T> type, Function<FriendlyByteBuf, T> decoder,
