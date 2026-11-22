@@ -95,6 +95,7 @@ public final class IcysBetterHorses {
         ModBlocks.register(modEventBus);
         ModEntities.register(modEventBus);
         ModItems.register(modEventBus);
+        ModEnchantments.register(modEventBus);
         ModMenus.register(modEventBus);
         ModSounds.register(modEventBus);
         BhNetworking.register();

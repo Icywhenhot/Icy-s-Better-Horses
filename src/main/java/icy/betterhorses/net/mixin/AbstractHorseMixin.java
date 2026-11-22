@@ -40,6 +40,7 @@ import icy.betterhorses.net.feature.breed.ArchetypePerks;
 import icy.betterhorses.net.feature.HorseCombat;
 import icy.betterhorses.net.feature.FrostHooves;
 import icy.betterhorses.net.feature.HearthShoes;
+import icy.betterhorses.net.feature.HoofEnchants;
 import icy.betterhorses.net.feature.HorseFeature;
 import icy.betterhorses.net.api.HorseFeaturesEvent;
 import icy.betterhorses.net.registry.AbilityType;
@@ -232,6 +233,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             new SwimBoost(),
             new FrostHooves(),
             new HearthShoes(),
+            new HoofEnchants(),
             bh_combat,
             bh_abilities,
             bh_bonding,
@@ -1827,7 +1829,8 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             self.playSound(SoundEvents.HORSE_LAND, 0.4F, 1.0F);
         }
 
-        int reducedDamage = this.calculateFallDamage(distance, damageMultiplier * BH_HOOVES_FALL_DAMAGE_MULTIPLIER);
+        int reducedDamage = this.calculateFallDamage(distance,
+                damageMultiplier * BH_HOOVES_FALL_DAMAGE_MULTIPLIER * HoofEnchants.fallScale(this));
         if (reducedDamage <= 0) {
             cir.setReturnValue(false);
             return;

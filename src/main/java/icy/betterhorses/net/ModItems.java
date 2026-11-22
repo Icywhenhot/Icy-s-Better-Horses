@@ -33,7 +33,13 @@ public final class ModItems {
             () -> new Item(new Item.Properties().stacksTo(1)) {
                 @Override
                 public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-                    return enchantment == Enchantments.FROST_WALKER;
+                    return enchantment == Enchantments.FROST_WALKER
+                            || enchantment == Enchantments.FALL_PROTECTION
+                            || enchantment == Enchantments.SOUL_SPEED
+                            || enchantment == Enchantments.DEPTH_STRIDER
+                            || enchantment == Enchantments.FIRE_ASPECT
+                            || enchantment == Enchantments.KNOCKBACK
+                            || enchantment == ModEnchantments.MOMENTUM.get();
                 }
             });
     public static final RegistryObject<Item> HORSE_MEDKIT = ITEMS.register(
