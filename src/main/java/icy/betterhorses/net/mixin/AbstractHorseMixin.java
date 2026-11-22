@@ -8,6 +8,7 @@ import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhGears;
 import icy.betterhorses.net.BhSiegeTow;
 import icy.betterhorses.net.BhSurge;
+import icy.betterhorses.net.BhFarmCarts;
 import icy.betterhorses.net.BhWagonHitch;
 import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.BhCriteria;
@@ -198,6 +199,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Unique private ItemStack bh_cartChestItem = ItemStack.EMPTY;
     @Unique private boolean bh_fedGoldenAppleThisTick = false;
     @Unique private boolean bh_lovedBeforeEating;
+    @Unique private int bh_eats;
     @Unique private float bh_begTilt;
     @Unique private float bh_begTiltO;
     @Unique private int bh_begLean = 1;
@@ -238,6 +240,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             bh_saddle,
             (horse, data) -> bh_clearGearWhenUnridden(horse),
             (horse, data) -> BhWagonHitch.tick(horse),
+            BhFarmCarts::tick,
             new SpeedRecord(),
             new RiderGate(),
             new Stabilizer(),
@@ -1409,6 +1412,30 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Inject(method = "handleEating", at = @At("HEAD"))
     private void bh_noteLoveBeforeEating(Player player, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         this.bh_lovedBeforeEating = this.isInLove();
+        this.bh_eats++;
+    }
+
+    @Override
+    public int bh_eatCount() {
+        return this.bh_eats;
+    }
+
+    @Override
+    public InteractionResult bh_afterOtherFeed(Player player, Item food, int eatsBefore, InteractionResult res) {
+        AbstractHorse self = (AbstractHorse) (Object) this;
+        if (this.bh_eats != eatsBefore || !bh_ours() || self.level().isClientSide()) return res;
+        if (this.bh_getBreed().isUndead() || this.bh_getBreed().isMule()) return res;
+        ItemStack fed = new ItemStack(food);
+        if (!BhConfig.breedingFood(fed) || !self.isTamed() || this.getAge() != 0 || this.isInLove()) return res;
+        this.setInLove(player);
+        if (!this.isInLove() || res.consumesAction()) return res;
+        ItemStack held = player.getMainHandItem().is(food) ? player.getMainHandItem() : player.getOffhandItem();
+        if (held.is(food)) {
+            held.consume(1, player);
+        }
+        this.eating();
+        this.gameEvent(GameEvent.EAT);
+        return InteractionResult.SUCCESS;
     }
 
     @Inject(method = "handleEating", at = @At("RETURN"), cancellable = true)

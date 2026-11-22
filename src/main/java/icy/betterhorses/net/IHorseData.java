@@ -21,7 +21,9 @@ import java.util.UUID;
 import icy.betterhorses.net.entity.CartType;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 
 public interface IHorseData {
     @Nullable UUID bh_getOwner();
@@ -248,6 +250,10 @@ public interface IHorseData {
     boolean bh_hasAnyEquipment();
 
     void bh_disown();
+
+    int bh_eatCount();
+
+    InteractionResult bh_afterOtherFeed(Player player, Item food, int eatsBefore, InteractionResult res);
 
     static IHorseData of(AbstractHorse horse) {
         return (IHorseData) horse;

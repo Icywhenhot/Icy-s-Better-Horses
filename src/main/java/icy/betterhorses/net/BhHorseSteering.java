@@ -111,7 +111,7 @@ public final class BhHorseSteering {
     }
 
     public static boolean canAddPassenger(AbstractHorse horse, IHorseData data, Entity passenger) {
-        if (passenger instanceof Player && BhWagonHitch.hitched(horse)) {
+        if (passenger instanceof Player && (BhWagonHitch.hitched(horse) || BhFarmCarts.hitched(horse))) {
             return false;
         }
         List<Entity> passengers = horse.getPassengers();

@@ -160,6 +160,10 @@ dependencies {
 
     localRuntime "maven.modrinth:farmers-delight:XTVZDOol"
     localRuntime "maven.modrinth:hearth-and-harvest:hOEbGYD8"
+    compileOnly "maven.modrinth:lets-do-farm-charm:MHwqmUI6"
+    localRuntime "maven.modrinth:lets-do-farm-charm:MHwqmUI6"
+    localRuntime "maven.modrinth:architectury-api:xGfBrBzj"
+    localRuntime "maven.modrinth:lets-do-foundation:eJNr3phb"
 
     testImplementation "org.junit.jupiter:junit-jupiter-api:5.10.0"
     testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:5.10.0"
