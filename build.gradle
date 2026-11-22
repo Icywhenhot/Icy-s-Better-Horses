@@ -83,6 +83,7 @@ dependencies {
 	modLocalRuntime "maven.modrinth:midnightlib:YXz8kIQl"
 	modLocalRuntime "maven.modrinth:tooltip-overhaul:QCwrs9Ai"
 	modLocalRuntime "maven.modrinth:architectury-api:WbL7MStR"
+	modLocalRuntime "maven.modrinth:lets-do-farm-charm:sMjnKy5B"
 	modLocalRuntime "maven.modrinth:epic-knights-shields-armor-and-weapons:rrDq7apN"
 	modLocalRuntime "maven.modrinth:millager:HgK4xAV1"
 	modLocalRuntime "maven.modrinth:armed-and-varied:crCKODSE"

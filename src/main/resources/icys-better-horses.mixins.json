@@ -47,6 +47,7 @@
 		"PointBlankHitScanMixin",
 		"ShovelItemAccessor",
 		"TrottingWagonsHitchMixin",
+		"FarmCharmTroughMixin",
 		"SpawnPlacementsAccessor",
 		"VehicleStepMixin"
 	],
