@@ -1,0 +1,27 @@
+{
+  "name": "book.icys-better-horses.stable_handbook.classes.wild.name",
+  "category": "icys-better-horses:classes",
+  "icon": "minecraft:lead",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "icys-better-horses:padded_text",
+      "title": "book.icys-better-horses.stable_handbook.classes.wild.about.title",
+      "text": "book.icys-better-horses.stable_handbook.classes.wild.about.text"
+    },
+    {
+      "type": "icys-better-horses:padded_text",
+      "title": "book.icys-better-horses.stable_handbook.classes.wild.perks.title",
+      "text": "book.icys-better-horses.stable_handbook.classes.wild.perks.text"
+    },
+    {
+      "type": "icys-better-horses:padded_text_plain",
+      "text": "book.icys-better-horses.stable_handbook.classes.wild.perks.text2"
+    },
+    {
+      "type": "icys-better-horses:padded_text",
+      "title": "book.icys-better-horses.stable_handbook.classes.wild.stats.title",
+      "text": "book.icys-better-horses.stable_handbook.classes.wild.stats.text"
+    }
+  ]
+}

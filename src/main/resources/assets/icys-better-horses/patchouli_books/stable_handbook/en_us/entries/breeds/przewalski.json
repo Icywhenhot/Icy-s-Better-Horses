@@ -1,0 +1,31 @@
+{
+  "name": "book.icys-better-horses.stable_handbook.classes.breed_przewalski.name",
+  "category": "icys-better-horses:breeds",
+  "icon": "icys-better-horses:przewalski_horse_spawn_egg",
+  "sortnum": 23,
+  "pages": [
+    {
+      "type": "icys-better-horses:padded_text",
+      "title": "book.icys-better-horses.stable_handbook.classes.breed_przewalski.about.title",
+      "text": "book.icys-better-horses.stable_handbook.classes.breed_przewalski.about.text"
+    },
+    {
+      "type": "icys-better-horses:padded_text",
+      "title": "book.icys-better-horses.stable_handbook.classes.breed_przewalski.ability.title",
+      "text": "book.icys-better-horses.stable_handbook.classes.breed_przewalski.ability.text"
+    },
+    {
+      "type": "icys-better-horses:padded_text_plain",
+      "text": "book.icys-better-horses.stable_handbook.classes.breed_przewalski.ability.text2"
+    },
+    {
+      "type": "icys-better-horses:padded_text",
+      "title": "book.icys-better-horses.stable_handbook.classes.breed_przewalski.spawns.title",
+      "text": "book.icys-better-horses.stable_handbook.classes.breed_przewalski.spawns.text"
+    },
+    {
+      "type": "icys-better-horses:breed_coats",
+      "entity": "icys-better-horses:przewalski_horse"
+    }
+  ]
+}
