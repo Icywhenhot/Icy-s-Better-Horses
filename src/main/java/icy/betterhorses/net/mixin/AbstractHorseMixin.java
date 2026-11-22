@@ -186,6 +186,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Unique private ItemStack bh_cartChestItem = ItemStack.EMPTY;
     @Unique private boolean bh_fedGoldenAppleThisTick = false;
     @Unique private boolean bh_lovedBeforeEating;
+    @Unique private int bh_eats;
     @Unique private float bh_begTilt;
     @Unique private float bh_begTiltO;
     @Unique private int bh_begLean = 1;
@@ -257,6 +258,8 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.INT);
     @Unique private static final EntityDataAccessor<Integer> BH_GEAR_FLAGS =
             SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.INT);
+    @Unique private static final EntityDataAccessor<Integer> BH_DEPTH_STRIDER =
+            SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.INT);
     @Unique private static final EntityDataAccessor<String> BH_GENDER_ID =
             SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.STRING);
     @Unique private static final EntityDataAccessor<String> BH_BREED_ID =
@@ -319,6 +322,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         this.entityData.define(BH_BOND, 0);
         this.entityData.define(BH_STABILIZER_STATE, 0);
         this.entityData.define(BH_GEAR_FLAGS, 0);
+        this.entityData.define(BH_DEPTH_STRIDER, 0);
         this.entityData.define(BH_GENDER_ID, "");
         this.entityData.define(BH_BREED_ID, "");
         this.entityData.define(BH_SPECIES_ID, "");
@@ -611,6 +615,16 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Override
     public int bh_getGearFlags() {
         return this.entityData.get(BH_GEAR_FLAGS);
+    }
+
+    @Override
+    public int bh_getDepthStrider() {
+        return this.entityData.get(BH_DEPTH_STRIDER);
+    }
+
+    @Override
+    public void bh_setDepthStrider(int lvl) {
+        bh_push(BH_DEPTH_STRIDER, lvl);
     }
 
     @Override
@@ -1520,6 +1534,30 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Inject(method = "handleEating", at = @At("HEAD"))
     private void bh_noteLoveBeforeEating(Player player, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         this.bh_lovedBeforeEating = this.isInLove();
+        this.bh_eats++;
+    }
+
+    @Override
+    public int bh_eatCount() {
+        return this.bh_eats;
+    }
+
+    @Override
+    public InteractionResult bh_afterOtherFeed(Player player, Item food, int eatsBefore, InteractionResult res) {
+        AbstractHorse self = (AbstractHorse) (Object) this;
+        if (this.bh_eats != eatsBefore || !bh_ours() || self.level().isClientSide()) return res;
+        if (this.bh_getBreed().isUndead() || this.bh_getBreed().isMule()) return res;
+        ItemStack fed = new ItemStack(food);
+        if (!BhConfig.breedingFood(fed) || !self.isTamed() || this.getAge() != 0 || this.isInLove()) return res;
+        this.setInLove(player);
+        if (!this.isInLove() || res.consumesAction()) return res;
+        ItemStack held = player.getMainHandItem().is(food) ? player.getMainHandItem() : player.getOffhandItem();
+        if (held.is(food) && !player.getAbilities().instabuild) {
+            held.shrink(1);
+        }
+        this.eating();
+        this.gameEvent(GameEvent.EAT);
+        return InteractionResult.SUCCESS;
     }
 
     @Inject(method = "handleEating", at = @At("RETURN"), cancellable = true)

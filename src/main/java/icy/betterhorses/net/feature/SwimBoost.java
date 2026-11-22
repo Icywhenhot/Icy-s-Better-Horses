@@ -109,6 +109,7 @@ public final class SwimBoost implements HorseFeature {
                 || IHorseData.of(horse).bh_getBreed().isSkeleton()
                 || sinks(IHorseData.of(horse))
                 || horse.hasEffect(MobEffects.DOLPHINS_GRACE)
+                || IHorseData.of(horse).bh_getDepthStrider() > 0
                 || horse.getAttributeValue(ForgeMod.SWIM_SPEED.get()) > 1.0D + SWIM_BONUS + 1.0E-6D;
     }
 
