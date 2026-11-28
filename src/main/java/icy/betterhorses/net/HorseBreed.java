@@ -15,16 +15,15 @@ import icy.betterhorses.net.feature.breed.WildInstincts;
 import icy.betterhorses.net.feature.breed.Endurance;
 import icy.betterhorses.net.feature.breed.StandstillBurst;
 import icy.betterhorses.net.feature.breed.TopEnd;
+import icy.betterhorses.net.registry.ArchetypeType;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.entity.animal.equine.Donkey;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.equine.Markings;
@@ -35,14 +34,13 @@ import net.minecraft.world.entity.animal.equine.ZombieHorse;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.function.Supplier;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.LinkedHashSet;
-import java.util.Set;
 
 public enum HorseBreed {
     THOROUGHBRED(BreedArchetype.RACE, TopEnd::new),
@@ -65,14 +63,53 @@ public enum HorseBreed {
     MULE_SPECIES(BreedArchetype.NONE),
     SKELETON_SPECIES(BreedArchetype.NONE),
     ZOMBIE_SPECIES(BreedArchetype.NONE),
-    UNKNOWN_SPECIES(BreedArchetype.NONE);
+    UNKNOWN_SPECIES(BreedArchetype.NONE),
+
+    ANDALUSIAN_DONKEY(BreedArchetype.DONKEY),
+    ASINARA_DONKEY(BreedArchetype.DONKEY),
+    MAMMOTH_DONKEY(BreedArchetype.DONKEY),
+    MINIATURE_DONKEY(BreedArchetype.DONKEY),
+    PEGA_DONKEY(BreedArchetype.DONKEY),
+    POITOU_DONKEY(BreedArchetype.DONKEY),
+    ZAMORANO_DONKEY(BreedArchetype.DONKEY),
+    LARGE_SKELETON_HORSE(BreedArchetype.SKELETON),
+    MEDIUM_SKELETON_HORSE(BreedArchetype.SKELETON),
+    SMALL_SKELETON_HORSE(BreedArchetype.SKELETON),
+    LARGE_ZOMBIE_HORSE(BreedArchetype.ZOMBIE),
+    MEDIUM_ZOMBIE_HORSE(BreedArchetype.ZOMBIE),
+    SMALL_ZOMBIE_HORSE(BreedArchetype.ZOMBIE),
+    STRAY_SPECIES(BreedArchetype.NONE),
+    SCULK_SPECIES(BreedArchetype.NONE),
+    HUSK_SPECIES(BreedArchetype.NONE),
+    DROWNED_SPECIES(BreedArchetype.NONE),
+    LARGE_STRAY_HORSE(BreedArchetype.SKELETON),
+    MEDIUM_STRAY_HORSE(BreedArchetype.SKELETON),
+    SMALL_STRAY_HORSE(BreedArchetype.SKELETON),
+    LARGE_SCULK_HORSE(BreedArchetype.SKELETON),
+    MEDIUM_SCULK_HORSE(BreedArchetype.SKELETON),
+    SMALL_SCULK_HORSE(BreedArchetype.SKELETON),
+    LARGE_HUSK_HORSE(BreedArchetype.ZOMBIE),
+    MEDIUM_HUSK_HORSE(BreedArchetype.ZOMBIE),
+    SMALL_HUSK_HORSE(BreedArchetype.ZOMBIE),
+    LARGE_DROWNED_HORSE(BreedArchetype.ZOMBIE),
+    MEDIUM_DROWNED_HORSE(BreedArchetype.ZOMBIE),
+    SMALL_DROWNED_HORSE(BreedArchetype.ZOMBIE),
+    SMALL_MULE(BreedArchetype.MULE),
+    MEDIUM_MULE(BreedArchetype.MULE),
+    LARGE_MULE(BreedArchetype.MULE),
+    GIGANTEUS(BreedArchetype.WILD),
+    PRZEWALSKI(BreedArchetype.WILD),
+    TARPAN(BreedArchetype.WILD);
 
     public record Coat(Variant color, Markings markings) {}
 
     private final TagKey<Biome> biomeTag = TagKey.create(Registries.BIOME,
             Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "spawns/" + name().toLowerCase(java.util.Locale.ROOT)));
+    private final TagKey<Biome> moddedTag = TagKey.create(Registries.BIOME,
+            Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "spawns_modded/" + name().toLowerCase(java.util.Locale.ROOT)));
     private final BreedArchetype archetype;
     private final @Nullable Supplier<BreedAbility> ability;
+    private final @Nullable String variant;
 
     HorseBreed(BreedArchetype archetype) {
         this(archetype, null);
@@ -81,9 +118,14 @@ public enum HorseBreed {
     HorseBreed(BreedArchetype archetype, @Nullable Supplier<BreedAbility> ability) {
         this.archetype = archetype;
         this.ability = ability;
+        String found = null;
+        for (String v : new String[]{"STRAY", "SCULK", "HUSK", "DROWNED"}) {
+            if (name().equals(v + "_SPECIES") || name().endsWith("_" + v + "_HORSE")) found = v;
+        }
+        this.variant = found;
     }
 
-    public BreedArchetype archetype() {
+    public ArchetypeType archetype() {
         return BhBreedData.of(this).archetype();
     }
 
@@ -128,11 +170,65 @@ public enum HorseBreed {
     }
 
     public boolean isRealBreed() {
-        return ordinal() < HORSE_BREED_COUNT;
+        return ordinal() < HORSE_BREED_COUNT || isDonkey() || isMule()
+                || archetype == BreedArchetype.SKELETON || archetype == BreedArchetype.ZOMBIE
+                || archetype == BreedArchetype.WILD;
+    }
+
+    public boolean isWild() {
+        return archetype == BreedArchetype.WILD;
+    }
+
+    public boolean isDonkey() {
+        return archetype == BreedArchetype.DONKEY;
+    }
+
+    public boolean neighs() {
+        return !isDonkey() && !isMule() && !isUndead();
+    }
+
+    public boolean isMule() {
+        return archetype == BreedArchetype.MULE;
+    }
+
+    public boolean isSkeleton() {
+        return this == SKELETON_SPECIES || archetype == BreedArchetype.SKELETON;
+    }
+
+    public boolean isZombie() {
+        return this == ZOMBIE_SPECIES || archetype == BreedArchetype.ZOMBIE;
+    }
+
+    public boolean isUndead() {
+        return isSkeleton() || isZombie();
+    }
+
+    public boolean isStray() {
+        return variantOf("STRAY");
+    }
+
+    public boolean isSculk() {
+        return variantOf("SCULK");
+    }
+
+    public boolean isHusk() {
+        return variantOf("HUSK");
+    }
+
+    public boolean isDrowned() {
+        return variantOf("DROWNED");
+    }
+
+    public boolean sameUndeadVariant(HorseBreed other) {
+        return variant != null && variant.equals(other.variant);
+    }
+
+    private boolean variantOf(String v) {
+        return v.equals(variant);
     }
 
     public Component displayName() {
-        return Component.translatable("breed.icys-better-horses." + name().toLowerCase());
+        return Component.translatable("breed.icys-better-horses." + name().toLowerCase(Locale.ROOT));
     }
 
     public Component displayName(boolean mixed) {
@@ -141,7 +237,7 @@ public enum HorseBreed {
         }
         return Component.translatable(
                 "breed.icys-better-horses.mix_format",
-                Component.translatable("breed.icys-better-horses." + name().toLowerCase()));
+                Component.translatable("breed.icys-better-horses." + name().toLowerCase(Locale.ROOT)));
     }
 
     public List<Coat> allowedCoats() {
@@ -161,12 +257,29 @@ public enum HorseBreed {
     public static List<HorseBreed> breedsForBiome(Holder<Biome> biome) {
         List<HorseBreed> matches = new ArrayList<>();
         for (HorseBreed breed : VALUES) {
-            if (!breed.isRealBreed()) continue;
+            if (!breed.isRealBreed() || breed.isDonkey() || breed.isMule() || breed.isUndead() || breed.isWild()) continue;
             if (biome.is(breed.biomeTag())) {
                 matches.add(breed);
             }
         }
+        if (matches.isEmpty()) {
+            for (HorseBreed breed : VALUES) {
+                if (breed.isRealBreed() && !breed.isDonkey() && !breed.isMule() && !breed.isUndead() && !breed.isWild() && biome.is(breed.moddedTag)) matches.add(breed);
+            }
+        }
         return matches;
+    }
+
+    public static HorseBreed pickDonkey(Holder<Biome> biome, RandomSource random) {
+        List<HorseBreed> donkeys = new ArrayList<>();
+        List<HorseBreed> here = new ArrayList<>();
+        for (HorseBreed breed : VALUES) {
+            if (!breed.isDonkey()) continue;
+            donkeys.add(breed);
+            if (biome.is(breed.biomeTag)) here.add(breed);
+        }
+        List<HorseBreed> pool = here.isEmpty() ? donkeys : here;
+        return pool.get(random.nextInt(pool.size()));
     }
 
     public static @Nullable HorseBreed pickForBiome(Holder<Biome> biome, RandomSource random) {

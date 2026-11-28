@@ -2,6 +2,11 @@ package icy.betterhorses.net;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -17,9 +22,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 public final class BhConfig {
 
@@ -35,6 +42,40 @@ public final class BhConfig {
     private static final String KEY_GROUP_MIN = "spawn_group_min";
     private static final String KEY_GROUP_MAX = "spawn_group_max";
     private static final String KEY_SPAWN_FLOOR = "spawn_probability_floor";
+    private static final String KEY_REVIVE_LEVELS = "revive_xp_levels";
+    private static final String KEY_REVIVE_BOND_LOSS = "revive_bond_loss";
+    private static final String KEY_WHISTLE_RANGE = "whistle_range";
+    private static final String KEY_MAX_BONDED = "max_bonded_horses";
+    private static final String KEY_DISMOUNT = "dismount_command";
+    private static final String KEY_HUD = "hud";
+    private static final String KEY_METER_SIDE = "charge_meter_side";
+    private static final String KEY_METER_GAP = "charge_meter_gap";
+    private static final String KEY_HARNESS_SIDE = "harness_gauge_side";
+    private static final String KEY_HARNESS_GAP = "harness_gauge_gap";
+    private static final String KEY_RADIAL_STYLE = "radial_style";
+    private static final String KEY_BANNERS = "ability_banners";
+    private static final String KEY_CUSTOM_SCREENS = "custom_inventory_screens";
+    private static final String KEY_SWITCHER_DESTINATION = "switcher_shows_destination";
+    private static final String KEY_BREEDING_FOODS = "breeding_foods";
+
+    public static final int MAX_HUD_GAP = 100;
+
+    public enum Side { LEFT, RIGHT }
+
+    public enum RadialStyle { HORSESHOE, DIAL }
+
+    public record Spot(Side side, int gap) {
+        public Spot clamped() {
+            return new Spot(side, Math.clamp(gap, 0, MAX_HUD_GAP));
+        }
+    }
+
+    public static final Spot DEFAULT_METER = new Spot(Side.RIGHT, 4);
+    public static final Spot DEFAULT_HARNESS = new Spot(Side.LEFT, 4);
+    public static final RadialStyle DEFAULT_RADIAL = RadialStyle.HORSESHOE;
+
+    public static final List<String> DEFAULT_BREEDING_FOODS = List.of(
+            "minecraft:golden_carrot", "minecraft:golden_apple", "minecraft:enchanted_golden_apple");
 
     private static final Path CONFIG_PATH = FMLPaths.CONFIGDIR.get()
             .resolve(IcysBetterHorses.RESOURCE_NAMESPACE + ".json");
@@ -45,15 +86,25 @@ public final class BhConfig {
 
     private static final EnumMap<BhFeature, Boolean> features = new EnumMap<>(BhFeature.class);
     private static final EnumMap<BhAbility, Boolean> abilities = new EnumMap<>(BhAbility.class);
+    private static final EnumMap<HorseBreed, List<BhAbility>> BREED_ABILITIES = byBreed();
     private static BhTuning tuning = BhTuning.defaults();
     private static boolean classMaster = true;
     private static boolean breedMaster = true;
+    private static Spot meter = DEFAULT_METER;
+    private static Spot harness = DEFAULT_HARNESS;
+    private static RadialStyle radial = DEFAULT_RADIAL;
+    private static boolean banners = true;
+    private static boolean customScreens = true;
+    private static boolean switcherDestination = false;
+    private static List<String> breedingFoods = DEFAULT_BREEDING_FOODS;
+    private static volatile @Nullable Set<Item> breedingItems;
 
     private static @Nullable EnumMap<BhFeature, Boolean> ownFeatures;
     private static @Nullable EnumMap<BhAbility, Boolean> ownAbilities;
     private static @Nullable BhTuning ownTuning;
     private static boolean ownClassMaster;
     private static boolean ownBreedMaster;
+    private static @Nullable List<String> ownBreedingFoods;
 
     static {
         reset();
@@ -62,7 +113,7 @@ public final class BhConfig {
     private static void reset() {
         features.clear();
         for (BhFeature feature : BhFeature.values()) {
-            features.put(feature, true);
+            features.put(feature, feature.fresh());
         }
         abilities.clear();
         for (BhAbility ability : BhAbility.values()) {
@@ -71,10 +122,18 @@ public final class BhConfig {
         tuning = BhTuning.defaults();
         classMaster = true;
         breedMaster = true;
+        meter = DEFAULT_METER;
+        harness = DEFAULT_HARNESS;
+        radial = DEFAULT_RADIAL;
+        banners = true;
+        customScreens = true;
+        switcherDestination = false;
+        breedingFoods = DEFAULT_BREEDING_FOODS;
+        breedingItems = null;
     }
 
     public static boolean featureEnabled(BhFeature feature) {
-        return features.getOrDefault(feature, true);
+        return features.getOrDefault(feature, feature.fresh());
     }
 
     public static BhTuning tuning() {
@@ -98,14 +157,18 @@ public final class BhConfig {
     }
 
     public static synchronized void adoptServer(List<String> offFeatures, boolean classOn, boolean breedOn,
-                                                List<String> offAbilities, BhTuning serverTuning) {
+                                                List<String> offAbilities, BhTuning serverTuning,
+                                                List<String> serverFoods) {
         if (ownFeatures == null) {
             ownFeatures = new EnumMap<>(features);
             ownAbilities = new EnumMap<>(abilities);
             ownTuning = tuning;
             ownClassMaster = classMaster;
             ownBreedMaster = breedMaster;
+            ownBreedingFoods = breedingFoods;
         }
+        breedingFoods = List.copyOf(serverFoods);
+        breedingItems = null;
         for (BhFeature feature : BhFeature.values()) {
             features.put(feature, !offFeatures.contains(feature.key()));
         }
@@ -128,9 +191,14 @@ public final class BhConfig {
         tuning = ownTuning;
         classMaster = ownClassMaster;
         breedMaster = ownBreedMaster;
+        if (ownBreedingFoods != null) {
+            breedingFoods = ownBreedingFoods;
+            breedingItems = null;
+        }
         ownFeatures = null;
         ownAbilities = null;
         ownTuning = null;
+        ownBreedingFoods = null;
     }
 
     public static boolean serverManaged() {
@@ -152,12 +220,24 @@ public final class BhConfig {
         if (!breedMaster) {
             return false;
         }
-        for (BhAbility ability : BhAbility.values()) {
-            if (ability.breed() == breed && abilities.getOrDefault(ability, true)) {
+        for (BhAbility ability : BREED_ABILITIES.get(breed)) {
+            if (abilities.getOrDefault(ability, true)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static EnumMap<HorseBreed, List<BhAbility>> byBreed() {
+        EnumMap<HorseBreed, List<BhAbility>> out = new EnumMap<>(HorseBreed.class);
+        for (HorseBreed breed : HorseBreed.values()) {
+            List<BhAbility> list = new ArrayList<>();
+            for (BhAbility ability : BhAbility.values()) {
+                if (ability.appliesTo(breed)) list.add(ability);
+            }
+            out.put(breed, List.copyOf(list));
+        }
+        return out;
     }
 
     public static boolean classAbilitiesEnabled() {
@@ -190,6 +270,15 @@ public final class BhConfig {
         return Map.copyOf(ownFeatures != null ? ownFeatures : features);
     }
 
+    public static boolean ownFeature(BhFeature feature) {
+        return (ownFeatures != null ? ownFeatures : features).getOrDefault(feature, feature.fresh());
+    }
+
+    public static synchronized void setOwnFeature(BhFeature feature, boolean on) {
+        (ownFeatures != null ? ownFeatures : features).put(feature, on);
+        save();
+    }
+
     public static BhTuning tuningView() {
         return ownTuning != null ? ownTuning : tuning;
     }
@@ -203,6 +292,99 @@ public final class BhConfig {
             features.putAll(wanted);
             tuning = safe;
         }
+        save();
+    }
+
+    public static List<String> breedingFoods() {
+        return breedingFoods;
+    }
+
+    public static List<String> breedingFoodsView() {
+        return ownBreedingFoods != null ? ownBreedingFoods : breedingFoods;
+    }
+
+    public static synchronized void applyBreedingFoods(List<String> wanted) {
+        List<String> clean = cleanIds(wanted);
+        if (ownBreedingFoods != null) {
+            ownBreedingFoods = clean;
+        } else {
+            breedingFoods = clean;
+            breedingItems = null;
+        }
+        save();
+    }
+
+    public static boolean breedingFood(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        Set<Item> items = breedingItems;
+        if (items == null) {
+            items = resolveFoods(breedingFoods);
+            breedingItems = items;
+        }
+        return items.contains(stack.getItem());
+    }
+
+    public static boolean knownItem(String raw) {
+        Identifier id = Identifier.tryParse(raw.trim());
+        return id != null && BuiltInRegistries.ITEM.containsKey(id);
+    }
+
+    private static Set<Item> resolveFoods(List<String> ids) {
+        Set<Item> out = new HashSet<>();
+        for (String raw : ids) {
+            Identifier id = Identifier.tryParse(raw);
+            if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+                IcysBetterHorses.LOGGER.warn("Breeding food '{}' is not an item, skipping it", raw);
+                continue;
+            }
+            out.add(BuiltInRegistries.ITEM.getValue(id));
+        }
+        return Set.copyOf(out);
+    }
+
+    private static List<String> cleanIds(List<String> raw) {
+        List<String> out = new ArrayList<>();
+        for (String id : raw) {
+            String trimmed = id == null ? "" : id.trim();
+            if (!trimmed.isEmpty() && !out.contains(trimmed)) out.add(trimmed);
+        }
+        return List.copyOf(out);
+    }
+
+    public static Spot chargeMeter() {
+        return meter;
+    }
+
+    public static Spot harnessGauge() {
+        return harness;
+    }
+
+    public static RadialStyle radialStyle() {
+        return radial;
+    }
+
+    public static boolean abilityBanners() {
+        return banners;
+    }
+
+    public static boolean customInventoryScreens() {
+        return customScreens;
+    }
+
+    public static boolean switcherShowsDestination() {
+        return switcherDestination;
+    }
+
+    public static synchronized void applyHud(Spot meterSpot, Spot harnessSpot, RadialStyle radialPick, boolean showBanners,
+                                              boolean customInventory, boolean switcherToDestination) {
+        meter = meterSpot.clamped();
+        harness = harnessSpot.clamped();
+        radial = radialPick;
+        banners = showBanners;
+        customScreens = customInventory;
+        switcherDestination = switcherToDestination;
         save();
     }
 
@@ -224,7 +406,7 @@ public final class BhConfig {
             reset();
             for (BhFeature feature : BhFeature.values()) {
                 needsRewrite |= !root.has(feature.key());
-                features.put(feature, readToggle(root, feature.key(), true));
+                features.put(feature, readToggle(root, feature.key(), feature.fresh()));
             }
 
             needsRewrite |= !root.has(KEY_ABILITIES);
@@ -252,7 +434,36 @@ public final class BhConfig {
                         readInt(numbers, KEY_SPAWN_WEIGHT, fallback.spawnWeight()),
                         readInt(numbers, KEY_GROUP_MIN, fallback.groupMin()),
                         readInt(numbers, KEY_GROUP_MAX, fallback.groupMax()),
-                        readDouble(numbers, KEY_SPAWN_FLOOR, fallback.spawnFloor())).clamped();
+                        readDouble(numbers, KEY_SPAWN_FLOOR, fallback.spawnFloor()),
+                        readInt(numbers, KEY_REVIVE_LEVELS, fallback.reviveLevels()),
+                        readInt(numbers, KEY_REVIVE_BOND_LOSS, fallback.reviveBondLoss()),
+                        readInt(numbers, KEY_WHISTLE_RANGE, fallback.whistleRange()),
+                        readInt(numbers, KEY_MAX_BONDED, fallback.maxBondedHorses()),
+                        readDismount(numbers, fallback.dismount())).clamped();
+                needsRewrite |= !numbers.has(KEY_REVIVE_LEVELS) || !numbers.has(KEY_REVIVE_BOND_LOSS)
+                        || !numbers.has(KEY_WHISTLE_RANGE) || !numbers.has(KEY_MAX_BONDED) || !numbers.has(KEY_DISMOUNT);
+            }
+
+            needsRewrite |= !root.has(KEY_HUD);
+            JsonObject hud = root.getAsJsonObject(KEY_HUD);
+            if (hud != null) {
+                meter = readSpot(hud, KEY_METER_SIDE, KEY_METER_GAP, DEFAULT_METER);
+                harness = readSpot(hud, KEY_HARNESS_SIDE, KEY_HARNESS_GAP, DEFAULT_HARNESS);
+                radial = readRadial(hud);
+                banners = readToggle(hud, KEY_BANNERS, true);
+                customScreens = readToggle(hud, KEY_CUSTOM_SCREENS, true);
+                switcherDestination = readToggle(hud, KEY_SWITCHER_DESTINATION, false);
+                needsRewrite |= !hud.has(KEY_RADIAL_STYLE) || !hud.has(KEY_BANNERS) || !hud.has(KEY_CUSTOM_SCREENS)
+                        || !hud.has(KEY_SWITCHER_DESTINATION);
+            }
+
+            needsRewrite |= !root.has(KEY_BREEDING_FOODS);
+            if (root.get(KEY_BREEDING_FOODS) instanceof JsonArray foods) {
+                List<String> ids = new ArrayList<>();
+                for (JsonElement food : foods) {
+                    if (food.isJsonPrimitive()) ids.add(food.getAsString());
+                }
+                breedingFoods = cleanIds(ids);
             }
         } catch (Exception exception) {
             reset();
@@ -367,6 +578,56 @@ public final class BhConfig {
         return element.getAsDouble();
     }
 
+    private static Spot readSpot(JsonObject root, String sideKey, String gapKey, Spot defaultValue) {
+        Side side = defaultValue.side();
+        JsonElement element = root.get(sideKey);
+        if (element != null && element.isJsonPrimitive()) {
+            side = switch (element.getAsString().trim().toLowerCase(Locale.ROOT)) {
+                case "left" -> Side.LEFT;
+                case "right" -> Side.RIGHT;
+                default -> {
+                    IcysBetterHorses.LOGGER.warn("Config key '{}' must be left or right. Using default {}.",
+                            sideKey, defaultValue.side().name().toLowerCase(Locale.ROOT));
+                    yield defaultValue.side();
+                }
+            };
+        }
+        return new Spot(side, readInt(root, gapKey, defaultValue.gap())).clamped();
+    }
+
+    private static RadialStyle readRadial(JsonObject root) {
+        JsonElement element = root.get(KEY_RADIAL_STYLE);
+        if (element == null || !element.isJsonPrimitive()) {
+            return DEFAULT_RADIAL;
+        }
+        return switch (element.getAsString().trim().toLowerCase(Locale.ROOT)) {
+            case "horseshoe" -> RadialStyle.HORSESHOE;
+            case "dial" -> RadialStyle.DIAL;
+            default -> {
+                IcysBetterHorses.LOGGER.warn("Config key '{}' must be horseshoe or dial. Using default {}.",
+                        KEY_RADIAL_STYLE, DEFAULT_RADIAL.name().toLowerCase(Locale.ROOT));
+                yield DEFAULT_RADIAL;
+            }
+        };
+    }
+
+    private static BhTuning.Dismount readDismount(JsonObject root, BhTuning.Dismount fallback) {
+        JsonElement element = root.get(KEY_DISMOUNT);
+        if (element == null || !element.isJsonPrimitive()) {
+            return fallback;
+        }
+        return switch (element.getAsString().trim().toLowerCase(Locale.ROOT)) {
+            case "wander" -> BhTuning.Dismount.WANDER;
+            case "follow" -> BhTuning.Dismount.FOLLOW;
+            case "stay" -> BhTuning.Dismount.STAY;
+            default -> {
+                IcysBetterHorses.LOGGER.warn("Config key '{}' must be wander, follow or stay. Using default {}.",
+                        KEY_DISMOUNT, fallback.name().toLowerCase(Locale.ROOT));
+                yield fallback;
+            }
+        };
+    }
+
     private static synchronized void save() {
         Map<BhFeature, Boolean> mineFeatures = ownFeatures != null ? ownFeatures : features;
         Map<BhAbility, Boolean> mineAbilities = ownAbilities != null ? ownAbilities : abilities;
@@ -376,7 +637,7 @@ public final class BhConfig {
 
         JsonObject root = new JsonObject();
         for (BhFeature feature : BhFeature.values()) {
-            root.addProperty(feature.key(), yesNo(mineFeatures.getOrDefault(feature, true)));
+            root.addProperty(feature.key(), yesNo(mineFeatures.getOrDefault(feature, feature.fresh())));
         }
 
         JsonObject perClass = new JsonObject();
@@ -399,7 +660,29 @@ public final class BhConfig {
         numbers.addProperty(KEY_GROUP_MIN, mineTuning.groupMin());
         numbers.addProperty(KEY_GROUP_MAX, mineTuning.groupMax());
         numbers.addProperty(KEY_SPAWN_FLOOR, mineTuning.spawnFloor());
+        numbers.addProperty(KEY_REVIVE_LEVELS, mineTuning.reviveLevels());
+        numbers.addProperty(KEY_REVIVE_BOND_LOSS, mineTuning.reviveBondLoss());
+        numbers.addProperty(KEY_WHISTLE_RANGE, mineTuning.whistleRange());
+        numbers.addProperty(KEY_MAX_BONDED, mineTuning.maxBondedHorses());
+        numbers.addProperty(KEY_DISMOUNT, mineTuning.dismount().name().toLowerCase(Locale.ROOT));
         root.add(KEY_TUNING, numbers);
+
+        JsonObject hud = new JsonObject();
+        hud.addProperty(KEY_METER_SIDE, meter.side().name().toLowerCase(Locale.ROOT));
+        hud.addProperty(KEY_METER_GAP, meter.gap());
+        hud.addProperty(KEY_HARNESS_SIDE, harness.side().name().toLowerCase(Locale.ROOT));
+        hud.addProperty(KEY_HARNESS_GAP, harness.gap());
+        hud.addProperty(KEY_RADIAL_STYLE, radial.name().toLowerCase(Locale.ROOT));
+        hud.addProperty(KEY_BANNERS, yesNo(banners));
+        hud.addProperty(KEY_CUSTOM_SCREENS, yesNo(customScreens));
+        hud.addProperty(KEY_SWITCHER_DESTINATION, yesNo(switcherDestination));
+        root.add(KEY_HUD, hud);
+
+        JsonArray foods = new JsonArray();
+        for (String id : ownBreedingFoods != null ? ownBreedingFoods : breedingFoods) {
+            foods.add(id);
+        }
+        root.add(KEY_BREEDING_FOODS, foods);
 
         try {
             Files.createDirectories(CONFIG_PATH.getParent());

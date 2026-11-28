@@ -1,5 +1,6 @@
 package icy.betterhorses.net;
 
+import icy.betterhorses.net.tuning.BondRules;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -10,14 +11,18 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -26,7 +31,6 @@ public final class BhCommands {
 
     private static final String MSG = "message.icys-better-horses.trust.";
     private static final String BOND_MSG = "message.icys-better-horses.bond.";
-    private static final int BOND_MAX = 100;
     private static final double BOND_REACH = 8.0D;
 
     private BhCommands() {}
@@ -37,7 +41,7 @@ public final class BhCommands {
 
     private static void build(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("bond")
-                .then(Commands.argument("level", IntegerArgumentType.integer(0, BOND_MAX))
+                .then(Commands.argument("level", IntegerArgumentType.integer(0, BondRules.CEILING))
                         .executes(context -> setBond(context,
                                 IntegerArgumentType.getInteger(context, "level")))));
 
@@ -56,7 +60,12 @@ public final class BhCommands {
                                 })
                                 .executes(context -> untrust(context, targets(context)))))
                 .then(Commands.literal("trusted")
-                        .executes(BhCommands::listTrusted)));
+                        .executes(BhCommands::listTrusted))
+                .then(Commands.literal("debug")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .executes(BhCommands::dumpHorses)));
+
+        BhHorseCommands.build(dispatcher);
     }
 
     private static int setBond(CommandContext<CommandSourceStack> context, int level)
@@ -81,10 +90,11 @@ public final class BhCommands {
         }
 
         data.bh_setBond(level);
-        int tier = BhHorseTraits.bondTier(level);
+        int got = data.bh_getBond();
+        int tier = BhHorseTraits.bondTier(got);
         source.sendSuccess(() -> Component.translatable(BOND_MSG + "set",
-                horse.getDisplayName(), level, tier + 1).withStyle(ChatFormatting.GREEN), false);
-        return level;
+                horse.getDisplayName(), got, tier + 1).withStyle(ChatFormatting.GREEN), false);
+        return got;
     }
 
     private static AbstractHorse nearby(ServerPlayer player) {
@@ -173,6 +183,33 @@ public final class BhCommands {
         String joined = String.join(", ", names);
         source.sendSuccess(() -> Component.translatable(MSG + "list", trusted.size(), joined), false);
         return trusted.size();
+    }
+
+    private static int dumpHorses(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        List<AbstractHorse> found = new ArrayList<>();
+        for (ServerLevel level : source.getServer().getAllLevels()) {
+            found.addAll(level.getEntities(EntityTypeTest.forClass(AbstractHorse.class),
+                    horse -> IHorseData.of(horse).bh_isOwned()));
+        }
+        if (found.isEmpty()) {
+            source.sendSuccess(() -> Component.literal("no owned horses loaded"), false);
+            return 0;
+        }
+
+        Map<String, Integer> bodies = new HashMap<>();
+        for (AbstractHorse horse : found) {
+            bodies.merge(BhTwinWatch.fingerprint(horse), 1, Integer::sum);
+        }
+
+        for (AbstractHorse horse : found) {
+            String line = BhTwinWatch.describe(horse)
+                    + (bodies.get(BhTwinWatch.fingerprint(horse)) > 1 ? " TWIN" : "");
+            source.sendSuccess(() -> Component.literal(line), false);
+            IcysBetterHorses.LOGGER.info("[twin] {} owner {} type {}",
+                    line, IHorseData.of(horse).bh_getOwner(), EntityType.getKey(horse.getType()));
+        }
+        return found.size();
     }
 
     private static void notify(CommandSourceStack source, UUID targetId, String key, String ownerName) {

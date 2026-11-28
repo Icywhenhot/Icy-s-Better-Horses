@@ -1,27 +1,35 @@
 package icy.betterhorses.net;
 
+import icy.betterhorses.net.feature.Bonding;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import icy.betterhorses.net.inventory.GearSlot;
+import icy.betterhorses.net.registry.BhRegistries;
+import icy.betterhorses.net.registry.BreedType;
+import icy.betterhorses.net.registry.CommandType;
+import icy.betterhorses.net.registry.GenderType;
+import icy.betterhorses.net.registry.SpeciesType;
 
 import java.util.UUID;
-import icy.betterhorses.net.entity.CartSize;
+import icy.betterhorses.net.entity.CartType;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 
 public interface IHorseData {
     @Nullable UUID bh_getOwner();
     void bh_setOwner(@Nullable UUID owner);
 
-    HorseCommand bh_getCommand();
-    void bh_setCommand(HorseCommand command);
+    ResourceKey<CommandType> bh_getCommand();
+    void bh_setCommand(ResourceKey<CommandType> command);
 
     @Nullable BlockPos bh_getHome();
     void bh_setHome(@Nullable BlockPos pos);
@@ -39,11 +47,19 @@ public interface IHorseData {
     boolean bh_hasReceivedNameTagBond();
     void bh_setReceivedNameTagBond(boolean received);
 
-    HorseGender bh_getGender();
-    void bh_setGender(HorseGender gender);
+    ResourceKey<GenderType> bh_getGender();
+    void bh_setGender(ResourceKey<GenderType> gender);
+
+    boolean bh_isGelded();
+    void bh_setGelded(boolean gelded);
 
     HorseBreed bh_getBreed();
     void bh_setBreed(HorseBreed breed);
+
+    @Nullable ResourceKey<BreedType> bh_getBreedKey();
+    void bh_setBreedKey(@Nullable ResourceKey<BreedType> breed);
+    ResourceKey<SpeciesType> bh_getSpecies();
+    void bh_setSpecies(ResourceKey<SpeciesType> species);
 
     boolean bh_isMixedBreed();
     void bh_setMixedBreed(boolean mixed);
@@ -51,6 +67,10 @@ public interface IHorseData {
     HorseStabilizerState bh_getStabilizerState();
     void bh_setStabilizerState(HorseStabilizerState state);
     int bh_getGearFlags();
+
+    int bh_eatCount();
+
+    InteractionResult bh_afterOtherFeed(Player player, Item food, int eatsBefore, InteractionResult res);
 
     default boolean bh_isOwned() {
         return bh_getOwner() != null;
@@ -75,7 +95,14 @@ public interface IHorseData {
     void bh_setSpookTicks(int ticks);
     int bh_getCombatState();
     int bh_getKickTicks();
+    int bh_getJumpCue();
+    void bh_cueJump();
     void bh_setKickTicks(int ticks);
+    int bh_getBegSide();
+    void bh_setBegSide(int side);
+
+    double bh_idleSpeedModifier(double requested);
+    float bh_getBegTilt(float partialTick);
 
     boolean bh_isAbilityPaused();
     void bh_setAbilityPaused(boolean paused);
@@ -84,7 +111,12 @@ public interface IHorseData {
         if (bh_hasEnderChestGear()) {
             return 3;
         }
-        return bh_getBreed().chestRows(BhHorseTraits.bondTier(bh_getBond()));
+        BhBreedData breed = BhBreedData.of(bh_getBreedKey());
+        int rows = breed.rowsAt(BhHorseTraits.bondTier(bh_getBond()));
+        if (BhAbility.GIGANTEUS_BROAD_BACK.tier(this, icy.betterhorses.net.registry.BhContent.GIGANTEUS.key()) >= 1) {
+            rows = Math.max(rows, breed.chestRows() + 1);
+        }
+        return rows;
     }
 
     int bh_getGaitGear();
@@ -98,6 +130,10 @@ public interface IHorseData {
 
     int bh_getSurge();
     void bh_setSurge(int packed);
+
+    int bh_getAbilitySurge(int slot);
+    void bh_setAbilitySurge(int slot, int packed);
+    void bh_setSurgeChannel(int slot);
 
     int bh_getPerkSurge();
     void bh_setPerkSurge(int packed);
@@ -115,17 +151,31 @@ public interface IHorseData {
 
     boolean bh_hasCartGear();
 
+    @Nullable DyeColor bh_getCarpet();
+
     int bh_getBondRemainder();
 
     void bh_setBondRemainder(int value);
+
+    Bonding bh_bonding();
+
+    String bh_getShownTreat();
+
+    void bh_showTreat(String id);
 
     long bh_getRescueReadyAt();
 
     void bh_setRescueReadyAt(long value);
 
+    long bh_getNpcLockUntil();
+
+    void bh_setNpcLockUntil(long until);
+
     void bh_onRemoved();
 
     @Nullable HorseCartEntity bh_getCartEntity();
+
+    void bh_bindCartEntity(HorseCartEntity cart);
 
     @Nullable UUID bh_getCartId();
 
@@ -133,20 +183,38 @@ public interface IHorseData {
 
     default boolean bh_hasStabilizerItem() {
         return this instanceof Horse
-                && bh_hasGear(GearSlot.STABILIZER) && !bh_hasCartGear();
+                && bh_hasGear(GearSlot.STABILIZER) && !bh_hasCartGear()
+                && bh_getStabilizerCharge() > 0.0F;
+    }
+
+    float bh_getStabilizerCharge();
+
+    void bh_syncStabilizerCharge();
+
+    default boolean bh_mayPullCart() {
+        ResourceKey<BreedType> breedKey = bh_getBreedKey();
+        if (breedKey == null) {
+            return true;
+        }
+        BreedType type = BhRegistries.breedTypeRegistry().getValue(breedKey.identifier());
+        return type == null || type.pullsCarts();
     }
 
     default boolean bh_mayUseLargeCart() {
-        return CartSize.forArchetype(bh_getBreed().archetype()).isLarge();
+        ResourceKey<BreedType> breedKey = bh_getBreedKey();
+        return breedKey != null && (BhBreedData.of(breedKey).archetype().allowsLargeCart()
+                || BhAbility.GIGANTEUS_CART.tier(this, icy.betterhorses.net.registry.BhContent.GIGANTEUS.key()) >= 0);
     }
 
-    boolean bh_hasLargeCart();
+    CartType bh_getCartType();
 
-    void bh_setLargeCart(boolean large);
+    void bh_syncCartType();
 
     boolean bh_hasCartChest();
 
-    void bh_setCartChest(boolean attached);
+    ItemStack bh_getCartChestItem();
+
+    void bh_setCartChest(ItemStack chest);
 
     SimpleContainer bh_getCartChestContainer();
 
@@ -165,6 +233,10 @@ public interface IHorseData {
     boolean bh_hasUpgradedSaddle();
 
     SimpleContainer bh_getGearContainer();
+
+    SimpleContainer bh_getBannerContainer();
+
+    ItemStack bh_getBanner();
 
     SimpleContainer bh_getChestContainer();
 

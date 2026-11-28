@@ -2,8 +2,14 @@ package icy.betterhorses.net;
 
 import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.inventory.GearSlot;
+import icy.betterhorses.net.registry.BhContent;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec2;
@@ -11,23 +17,36 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public final class BhHorseSteering {
 
     private static final double FRONT_PASSENGER_Z_OFFSET = 0.35D;
     private static final double REAR_PASSENGER_Z_OFFSET = -0.35D;
+    private static final double[] BROAD_BACK_Z = {0.6D, -0.15D, -0.9D};
+    private static final double[] THREE_SEAT_Z = {0.5D, -0.05D, -0.6D};
     private static final float FREE_CAMERA_ANGLE_THRESHOLD = 90.0F;
+
+    private static final TagKey<EntityType<?>> BLOCKED_RIDERS = TagKey.create(Registries.ENTITY_TYPE,
+            Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "blocked_riders"));
 
     private BhHorseSteering() {}
 
     public static int bh_seatCount(IHorseData data) {
-        if (data.bh_getBreed() == HorseBreed.BELGIAN
+        if (Objects.equals(data.bh_getBreedKey(), BhContent.BELGIAN.key())
                 && BhHorseTraits.bondTier(data.bh_getBond()) >= 1
                 && !data.bh_hasGear(GearSlot.CHEST)) {
             return 3;
         }
+        if (broadBack(data)) {
+            return data.bh_hasGear(GearSlot.CHEST) ? 2 : 3;
+        }
         return 2;
+    }
+
+    public static boolean broadBack(IHorseData data) {
+        return BhAbility.GIGANTEUS_BROAD_BACK.tier(data, BhContent.GIGANTEUS.key()) >= 1;
     }
 
     public static int benchSeatIndex(AbstractHorse horse, Entity passenger) {
@@ -57,6 +76,10 @@ public final class BhHorseSteering {
         }
 
         double zOffset = passengerIndex == 0 ? FRONT_PASSENGER_Z_OFFSET : REAR_PASSENGER_Z_OFFSET;
+        if (horse.getPassengers().size() >= 3) {
+            double[] seats = broadBack(IHorseData.of(horse)) ? BROAD_BACK_Z : THREE_SEAT_Z;
+            zOffset = seats[Math.min(passengerIndex, seats.length - 1)];
+        }
         return new Vec3(0.0D, 0.0D, zOffset).yRot(-horse.getYRot() * ((float) Math.PI / 180.0F));
     }
 
@@ -88,12 +111,21 @@ public final class BhHorseSteering {
         if (passengers.size() >= (multiRidingEnabled ? bh_seatCount(data) : 1)) {
             return false;
         }
-        if (passenger instanceof Player && !passengers.isEmpty()
+        boolean npc = !(passenger instanceof Player) && !data.bh_hasCartGear()
+                && passenger instanceof LivingEntity && !passenger.getType().builtInRegistryHolder().is(BLOCKED_RIDERS);
+        if ((passenger instanceof Player || npc) && !passengers.isEmpty()
                 && data.bh_hasGear(GearSlot.CHEST)
-                && !data.bh_getBreed().archetype().allowsChestAndRiders()) {
+                && !BhBreedData.of(data.bh_getBreedKey()).archetype().allowsChestAndRiders()
+                && !broadBack(data)) {
             return false;
         }
 
+        if (npc) {
+            if (passengers.isEmpty()) {
+                return horse.level().getGameTime() >= data.bh_getNpcLockUntil();
+            }
+            return multiRidingEnabled && passengers.get(0) instanceof Player;
+        }
         if (!(passenger instanceof Player)) {
             return data.bh_hasCartGear()
                     && !passengers.isEmpty()

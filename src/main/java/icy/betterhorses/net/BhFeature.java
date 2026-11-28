@@ -12,11 +12,24 @@ public enum BhFeature {
     HOOVES("hooves"),
     HORSE_EXCLUSIVITY("horse_exclusivity"),
     MULTI_RIDING("multiriding"),
-    HORSE_COMBAT("horse_combat"),
+    HORSE_COMBAT("horse_combat", true),
     TRANSPARENT_HORSES("transparent_horses"),
     GENDER_BREEDING("gender_breeding"),
-    HORSE_PVP("horse_pvp"),
-    CART_PICKUP("cart_pickup");
+    GELDING("gelding"),
+    CART_PICKUP("cart_pickup"),
+    PLOUGH_FOLIAGE("plough_foliage"),
+    PLOUGH_CROPS("plough_crops", false, false),
+    LEAF_PASSTHROUGH("leaf_passthrough"),
+    HOOF_DUST("hoof_dust", false, false),
+    REAR_NEIGH("rear_neigh"),
+    HORSE_MANAGEMENT("horse_management"),
+    HORSE_REVIVAL("horse_revival"),
+    HORSE_DEATH_MESSAGE("horse_death_message"),
+    HORSE_CHARGE("horse_charge", true),
+    HORSE_KICK("horse_kick", true),
+    HORSE_DEFEND("horse_defend", true),
+    HORSE_SPOOK("horse_spook", true),
+    HORSE_PVP("horse_pvp", true);
 
     private static final Map<String, BhFeature> BY_KEY = new HashMap<>();
 
@@ -27,16 +40,39 @@ public enum BhFeature {
     }
 
     private final String key;
+    private final boolean combat;
+    private final boolean fresh;
 
     BhFeature(String key) {
+        this(key, false);
+    }
+
+    BhFeature(String key, boolean combat) {
+        this(key, combat, true);
+    }
+
+    BhFeature(String key, boolean combat, boolean fresh) {
         this.key = key;
+        this.combat = combat;
+        this.fresh = fresh;
     }
 
     public String key() {
         return key;
     }
 
+    public boolean combat() {
+        return combat;
+    }
+
+    public boolean fresh() {
+        return fresh;
+    }
+
     public boolean on() {
+        if (combat && this != HORSE_COMBAT && !BhConfig.horseCombatEnabled()) {
+            return false;
+        }
         return BhConfig.featureEnabled(this);
     }
 
