@@ -9,9 +9,21 @@ import icy.betterhorses.net.client.HorseRosterScreen;
 import icy.betterhorses.net.client.HorseStabilizerSoundController;
 import icy.betterhorses.net.client.RadialMenuScreen;
 import icy.betterhorses.net.client.render.BhModelLayers;
+import icy.betterhorses.net.client.render.BhJumpClips;
+import icy.betterhorses.net.client.render.BhBreedCarpets;
+import icy.betterhorses.net.client.render.BhNamedCoats;
+import icy.betterhorses.net.client.render.BhTackTextures;
+import icy.betterhorses.net.client.render.DonkeyRenderer;
+import icy.betterhorses.net.client.render.MuleRenderer;
+import icy.betterhorses.net.client.render.MiniatureDonkeyModel;
+import icy.betterhorses.net.client.render.LargeDonkeyModel;
+import icy.betterhorses.net.client.render.UndeadHorseRenderer;
 import icy.betterhorses.net.client.render.FriesianHorseRenderer;
 import icy.betterhorses.net.client.render.PercheronHorseRenderer;
 import icy.betterhorses.net.client.render.BelgianHorseRenderer;
+import icy.betterhorses.net.client.render.GiganteusHorseRenderer;
+import icy.betterhorses.net.client.render.PrzewalskiHorseRenderer;
+import icy.betterhorses.net.client.render.TarpanHorseRenderer;
 import icy.betterhorses.net.client.render.ClydesdaleHorseRenderer;
 import icy.betterhorses.net.client.render.ShireHorseRenderer;
 import icy.betterhorses.net.client.render.HorseCartRenderer;
@@ -20,24 +32,39 @@ import icy.betterhorses.net.client.render.IcelandicHorseRenderer;
 import icy.betterhorses.net.client.render.MediumHorseRenderer;
 import icy.betterhorses.net.client.render.SmallHorseRenderer;
 import icy.betterhorses.net.entity.IcelandicHorse;
+import icy.betterhorses.net.entity.BhUndeadHorse;
 import icy.betterhorses.net.ModMenus;
-import icy.betterhorses.net.client.CartChestScreen;
+import icy.betterhorses.net.client.CartScreen;
+import net.minecraft.client.gui.screens.MenuScreens;
 import icy.betterhorses.net.network.BhRearPayload;
-import icy.betterhorses.net.network.CartSizePayload;
+import icy.betterhorses.net.network.BhChargePayload;
+import icy.betterhorses.net.network.CartMenuPayload;
 import icy.betterhorses.net.network.CallHorsePayload;
 import icy.betterhorses.net.network.HorseRecallPayload;
 import icy.betterhorses.net.network.HorseChargeShakePayload;
+import icy.betterhorses.net.network.HorseJumpPayload;
 import icy.betterhorses.net.network.HorseManageResultPayload;
 import icy.betterhorses.net.network.HorseRosterSyncPayload;
 import icy.betterhorses.net.network.BreedDataPayload;
 import icy.betterhorses.net.network.ConfigSyncPayload;
 import icy.betterhorses.net.network.TrustSyncPayload;
 import com.mojang.blaze3d.platform.InputConstants;
+import icy.betterhorses.net.client.RiderPanel;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import icy.betterhorses.net.network.HorseJumpPayload;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.locale.Language;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+import java.util.List;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import net.minecraft.world.entity.Entity;
@@ -65,6 +92,11 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.UUID;
 import com.klikli_dev.modonomicon.client.render.page.PageRendererRegistry;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.PackType;
+import com.klikli_dev.modonomicon.data.BookDataManager;
+import icy.betterhorses.net.network.TuningPayload;
+import icy.betterhorses.net.tuning.Tuning;
 import icy.betterhorses.net.book.BhBreedCoatsPage;
 import icy.betterhorses.net.book.BhCartModelsPage;
 import icy.betterhorses.net.book.BhChargeMeterPage;
@@ -84,9 +116,11 @@ public class IcysBetterHorsesClient {
     public static KeyMapping RADIAL_KEY;
     public static KeyMapping MANAGE_KEY;
     public static KeyMapping GEAR_KEY;
+    public static KeyMapping GEAR_DOWN_KEY;
     public static KeyMapping REAR_KEY;
     public static KeyMapping FREE_LOOK_KEY;
-    public static KeyMapping CART_SIZE_KEY;
+    public static KeyMapping CART_MENU_KEY;
+    public static KeyMapping CHARGE_KEY;
 
     private static final double BH_ROUSE_SCAN = 32.0D;
 
@@ -99,9 +133,13 @@ public class IcysBetterHorsesClient {
         modEventBus.addListener(BhModelLayers::register);
         modEventBus.addListener(this::registerMenuScreens);
         modEventBus.addListener(this::registerClientHandlers);
+        modEventBus.addListener(this::registerReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener(this::onLogin);
         NeoForge.EVENT_BUS.addListener(this::onDisconnect);
         NeoForge.EVENT_BUS.addListener(this::onEntityLeave);
+        NeoForge.EVENT_BUS.addListener(this::onItemTooltip);
+        RiderPanel.register();
         if (ModList.get().isLoaded("cloth_config")) {
             modContainer.registerExtensionPoint(IConfigScreenFactory.class,
                     (container, parent) -> icy.betterhorses.net.client.BhConfigScreen.create(parent));
@@ -140,6 +178,11 @@ public class IcysBetterHorsesClient {
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_V,
                 CATEGORY);
+        GEAR_DOWN_KEY = new KeyMapping(
+                "key.icys-better-horses.gear_down",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_Z,
+                CATEGORY);
 
         REAR_KEY = new KeyMapping(
                 "key.icys-better-horses.rear",
@@ -153,23 +196,87 @@ public class IcysBetterHorsesClient {
                 GLFW.GLFW_KEY_LEFT_CONTROL,
                 CATEGORY);
 
-        CART_SIZE_KEY = new KeyMapping(
-                "key.icys-better-horses.cart_size",
+        CART_MENU_KEY = new KeyMapping(
+                "key.icys-better-horses.cart_menu",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_LEFT_ALT,
+                CATEGORY);
+
+        CHARGE_KEY = new KeyMapping(
+                "key.icys-better-horses.charge",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_B,
                 CATEGORY);
 
         event.register(CALL_KEY);
         event.register(RADIAL_KEY);
         event.register(MANAGE_KEY);
         event.register(GEAR_KEY);
+        event.register(GEAR_DOWN_KEY);
         event.register(REAR_KEY);
         event.register(FREE_LOOK_KEY);
-        event.register(CART_SIZE_KEY);
+        event.register(CART_MENU_KEY);
+        event.register(CHARGE_KEY);
+    }
+
+    private void registerReloadListeners(AddClientReloadListenersEvent event) {
+        BhTackTextures.register(event);
+        BhNamedCoats.register(event);
+        BhBreedCarpets.register(event);
+        BhJumpClips.register(event);
+        event.addListener(Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "book_text"),
+                (ResourceManagerReloadListener) manager -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc.level != null && BookDataManager.get().areBooksBuilt()) {
+                        BookDataManager.get().prerenderMarkdown(mc.level.registryAccess());
+                    }
+                });
+    }
+
+    private void onItemTooltip(ItemTooltipEvent event) {
+        var lines = event.getToolTip();
+        Identifier id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
+        if (!id.getNamespace().equals(IcysBetterHorses.RESOURCE_NAMESPACE) || lines.isEmpty()) {
+            return;
+        }
+        String key = "item." + id.getNamespace() + "." + id.getPath() + ".tooltip";
+        if (Language.getInstance().has(key)) {
+            lines.add(1, Component.translatable(key).withStyle(ChatFormatting.GRAY));
+        }
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.HORSE_CART, HorseCartRenderer::new);
+        event.registerEntityRenderer(ModEntities.LARGE_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
+                BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
+        event.registerEntityRenderer(ModEntities.MEDIUM_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.MEDIUM_UNDEAD_HORSE, BhModelLayers.MEDIUM_SADDLE, BhModelLayers.MEDIUM_CARPET,
+                BhModelLayers.MEDIUM_ARMOR, BhModelLayers.MEDIUM_CHEST, BhTackTextures.MEDIUM));
+        event.registerEntityRenderer(ModEntities.SMALL_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.SMALL_UNDEAD_HORSE, BhModelLayers.SMALL_SADDLE, BhModelLayers.SMALL_CARPET,
+                BhModelLayers.SMALL_ARMOR, BhModelLayers.SMALL_CHEST, BhTackTextures.SMALL));
+        event.registerEntityRenderer(ModEntities.LARGE_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
+                BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
+        event.registerEntityRenderer(ModEntities.MEDIUM_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.MEDIUM_UNDEAD_HORSE, BhModelLayers.MEDIUM_SADDLE, BhModelLayers.MEDIUM_CARPET,
+                BhModelLayers.MEDIUM_ARMOR, BhModelLayers.MEDIUM_CHEST, BhTackTextures.MEDIUM));
+        event.registerEntityRenderer(ModEntities.SMALL_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.SMALL_UNDEAD_HORSE, BhModelLayers.SMALL_SADDLE, BhModelLayers.SMALL_CARPET,
+                BhModelLayers.SMALL_ARMOR, BhModelLayers.SMALL_CHEST, BhTackTextures.SMALL));
+        for (List<EntityType<BhUndeadHorse>> kind : List.of(ModEntities.STRAYS, ModEntities.SCULKS,
+                ModEntities.HUSKS, ModEntities.DROWNEDS)) {
+            event.registerEntityRenderer(kind.get(0), context -> new UndeadHorseRenderer(context,
+                    BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
+                    BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
+            event.registerEntityRenderer(kind.get(1), context -> new UndeadHorseRenderer(context,
+                    BhModelLayers.MEDIUM_UNDEAD_HORSE, BhModelLayers.MEDIUM_SADDLE, BhModelLayers.MEDIUM_CARPET,
+                    BhModelLayers.MEDIUM_ARMOR, BhModelLayers.MEDIUM_CHEST, BhTackTextures.MEDIUM));
+            event.registerEntityRenderer(kind.get(2), context -> new UndeadHorseRenderer(context,
+                    BhModelLayers.SMALL_UNDEAD_HORSE, BhModelLayers.SMALL_SADDLE, BhModelLayers.SMALL_CARPET,
+                    BhModelLayers.SMALL_ARMOR, BhModelLayers.SMALL_CHEST, BhTackTextures.SMALL));
+        }
         event.registerEntityRenderer(ModEntities.ICELANDIC_HORSE, context ->
                 new IcelandicHorseRenderer(context,
                         BhModelLayers.ICELANDIC_HORSE,
@@ -180,13 +287,68 @@ public class IcysBetterHorsesClient {
                         BhModelLayers.FRIESIAN_HORSE_BABY));
 
         event.registerEntityRenderer(ModEntities.HAFLINGER_HORSE, HaflingerHorseRenderer::new);
+        event.registerEntityRenderer(ModEntities.PRZEWALSKI_HORSE, PrzewalskiHorseRenderer::new);
+        event.registerEntityRenderer(ModEntities.TARPAN_HORSE, TarpanHorseRenderer::new);
+        event.registerEntityRenderer(ModEntities.GIGANTEUS_HORSE, context ->
+                new GiganteusHorseRenderer(context,
+                        BhModelLayers.GIGANTEUS_HORSE, BhModelLayers.GIGANTEUS_HORSE_BABY));
 
-        event.registerEntityRenderer(ModEntities.APPALOOSA_HORSE, MediumHorseRenderer::new);
+        event.registerEntityRenderer(ModEntities.ANDALUSIAN_DONKEY, context -> new DonkeyRenderer(context,
+                BhModelLayers.ANDALUSIAN_DONKEY, BhModelLayers.ANDALUSIAN_DONKEY_BABY,
+                BhModelLayers.ANDALUSIAN_DONKEY_SADDLE, BhModelLayers.ANDALUSIAN_DONKEY_SADDLE_BABY,
+                BhModelLayers.ANDALUSIAN_DONKEY_CARPET, BhModelLayers.ANDALUSIAN_DONKEY_CARPET_BABY,
+                BhModelLayers.ANDALUSIAN_DONKEY_ARMOR, BhModelLayers.ANDALUSIAN_DONKEY_ARMOR_BABY,
+                BhModelLayers.ANDALUSIAN_DONKEY_CHEST, BhModelLayers.ANDALUSIAN_DONKEY_CHEST_BABY,
+                BhTackTextures.ANDALUSIAN_DONKEY));
+        event.registerEntityRenderer(ModEntities.ASINARA_DONKEY, context -> new DonkeyRenderer(context,
+                BhModelLayers.ASINARA_DONKEY, BhModelLayers.ASINARA_DONKEY_BABY,
+                BhModelLayers.ASINARA_DONKEY_SADDLE, BhModelLayers.ASINARA_DONKEY_SADDLE_BABY,
+                BhModelLayers.ASINARA_DONKEY_CARPET, BhModelLayers.ASINARA_DONKEY_CARPET_BABY,
+                BhModelLayers.ASINARA_DONKEY_ARMOR, BhModelLayers.ASINARA_DONKEY_ARMOR_BABY,
+                BhModelLayers.ASINARA_DONKEY_CHEST, BhModelLayers.ASINARA_DONKEY_CHEST_BABY,
+                BhTackTextures.ASINARA_DONKEY));
+        event.registerEntityRenderer(ModEntities.MAMMOTH_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.MAMMOTH_DONKEY, BhModelLayers.MAMMOTH_DONKEY_BABY,
+                BhModelLayers.MAMMOTH_DONKEY_SADDLE, BhModelLayers.MAMMOTH_DONKEY_SADDLE_BABY,
+                BhModelLayers.MAMMOTH_DONKEY_CARPET, BhModelLayers.MAMMOTH_DONKEY_CARPET_BABY,
+                BhModelLayers.MAMMOTH_DONKEY_ARMOR, BhModelLayers.MAMMOTH_DONKEY_ARMOR_BABY,
+                BhModelLayers.MAMMOTH_DONKEY_CHEST, BhModelLayers.MAMMOTH_DONKEY_CHEST_BABY,
+                BhTackTextures.MAMMOTH_DONKEY));
+        event.registerEntityRenderer(ModEntities.MINIATURE_DONKEY, context -> new DonkeyRenderer(context, MiniatureDonkeyModel::new, BhModelLayers.MINIATURE_DONKEY, BhModelLayers.MINIATURE_DONKEY_BABY,
+                BhModelLayers.MINIATURE_DONKEY_SADDLE, BhModelLayers.MINIATURE_DONKEY_SADDLE_BABY,
+                BhModelLayers.MINIATURE_DONKEY_CARPET, BhModelLayers.MINIATURE_DONKEY_CARPET_BABY,
+                BhModelLayers.MINIATURE_DONKEY_ARMOR, BhModelLayers.MINIATURE_DONKEY_ARMOR_BABY,
+                BhModelLayers.MINIATURE_DONKEY_CHEST, BhModelLayers.MINIATURE_DONKEY_CHEST_BABY,
+                BhTackTextures.MINIATURE_DONKEY));
+        event.registerEntityRenderer(ModEntities.PEGA_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.PEGA_DONKEY, BhModelLayers.PEGA_DONKEY_BABY,
+                BhModelLayers.PEGA_DONKEY_SADDLE, BhModelLayers.PEGA_DONKEY_SADDLE_BABY,
+                BhModelLayers.PEGA_DONKEY_CARPET, BhModelLayers.PEGA_DONKEY_CARPET_BABY,
+                BhModelLayers.PEGA_DONKEY_ARMOR, BhModelLayers.PEGA_DONKEY_ARMOR_BABY,
+                BhModelLayers.PEGA_DONKEY_CHEST, BhModelLayers.PEGA_DONKEY_CHEST_BABY,
+                BhTackTextures.PEGA_DONKEY));
+        event.registerEntityRenderer(ModEntities.POITOU_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.POITOU_DONKEY, BhModelLayers.POITOU_DONKEY_BABY,
+                BhModelLayers.POITOU_DONKEY_SADDLE, BhModelLayers.POITOU_DONKEY_SADDLE_BABY,
+                BhModelLayers.POITOU_DONKEY_CARPET, BhModelLayers.POITOU_DONKEY_CARPET_BABY,
+                BhModelLayers.POITOU_DONKEY_ARMOR, BhModelLayers.POITOU_DONKEY_ARMOR_BABY,
+                BhModelLayers.POITOU_DONKEY_CHEST, BhModelLayers.POITOU_DONKEY_CHEST_BABY,
+                BhTackTextures.POITOU_DONKEY));
+        event.registerEntityRenderer(ModEntities.ZAMORANO_DONKEY, context -> new DonkeyRenderer(context,
+                BhModelLayers.ZAMORANO_DONKEY, BhModelLayers.ZAMORANO_DONKEY_BABY,
+                BhModelLayers.ZAMORANO_DONKEY_SADDLE, BhModelLayers.ZAMORANO_DONKEY_SADDLE_BABY,
+                BhModelLayers.ZAMORANO_DONKEY_CARPET, BhModelLayers.ZAMORANO_DONKEY_CARPET_BABY,
+                BhModelLayers.ZAMORANO_DONKEY_ARMOR, BhModelLayers.ZAMORANO_DONKEY_ARMOR_BABY,
+                BhModelLayers.ZAMORANO_DONKEY_CHEST, BhModelLayers.ZAMORANO_DONKEY_CHEST_BABY,
+                BhTackTextures.ZAMORANO_DONKEY));
+
+        event.registerEntityRenderer(ModEntities.APPALOOSA_HORSE, context ->
+                new MediumHorseRenderer<>(context, BhModelLayers.APPALOOSA_HORSE));
         event.registerEntityRenderer(ModEntities.THOROUGHBRED_HORSE, MediumHorseRenderer::new);
         event.registerEntityRenderer(ModEntities.AMERICAN_PAINT_HORSE, MediumHorseRenderer::new);
         event.registerEntityRenderer(ModEntities.ANDALUSIAN_HORSE, MediumHorseRenderer::new);
         event.registerEntityRenderer(ModEntities.MUSTANG_HORSE, MediumHorseRenderer::new);
         event.registerEntityRenderer(ModEntities.QUARTER_HORSE, MediumHorseRenderer::new);
+        event.registerEntityRenderer(ModEntities.SMALL_MULE, ctx -> new MuleRenderer(ctx, 0));
+        event.registerEntityRenderer(ModEntities.MEDIUM_MULE, ctx -> new MuleRenderer(ctx, 1));
+        event.registerEntityRenderer(ModEntities.LARGE_MULE, ctx -> new MuleRenderer(ctx, 2));
         event.registerEntityRenderer(ModEntities.ARABIAN_HORSE, SmallHorseRenderer::new);
         event.registerEntityRenderer(ModEntities.MORGAN_HORSE, SmallHorseRenderer::new);
 
@@ -212,7 +374,7 @@ public class IcysBetterHorsesClient {
     }
 
     private void registerMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenus.CART_CHEST, CartChestScreen::new);
+        event.register(ModMenus.CART, CartScreen::new);
     }
 
     private void registerClientHandlers(RegisterClientPayloadHandlersEvent event) {
@@ -232,10 +394,26 @@ public class IcysBetterHorsesClient {
         event.register(HorseChargeShakePayload.TYPE, (payload, context) ->
                 ChargeShakeController.trigger());
 
+        event.register(HorseJumpPayload.TYPE, (payload, context) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null && mc.level.getEntity(payload.horseId()) instanceof AbstractHorse horse) {
+                IHorseData.of(horse).bh_cueJump();
+            }
+        });
+
+        event.register(TuningPayload.TYPE, (payload, context) -> {
+            if (Minecraft.getInstance().hasSingleplayerServer()) return;
+            int warned = Tuning.apply(payload.files(), msg -> IcysBetterHorses.LOGGER.debug("[tuning] server {}", msg));
+            if (warned > 0) {
+                IcysBetterHorses.LOGGER.info("[tuning] server tuning had {} warnings", warned);
+            }
+            tookServerBreeds = true;
+        });
+
         event.register(ConfigSyncPayload.TYPE, (payload, context) -> {
             if (Minecraft.getInstance().hasSingleplayerServer()) return;
             BhConfig.adoptServer(payload.disabledFeatures(), payload.classAbilities(),
-                    payload.breedAbilities(), payload.disabledAbilities(), payload.tuning());
+                    payload.breedAbilities(), payload.disabledAbilities(), payload.tuning(), payload.breedingFoods());
         });
 
         event.register(BreedDataPayload.TYPE, (payload, context) -> {
@@ -245,10 +423,15 @@ public class IcysBetterHorsesClient {
         });
     }
 
+    private void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        sendChargeChoice();
+    }
+
     private void onDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         BhConfig.dropServer();
         if (tookServerBreeds) {
             BhBreedData.resetToBuiltIn();
+            Tuning.reset();
             tookServerBreeds = false;
         }
         BhClientCaches.resetAll();
@@ -259,6 +442,7 @@ public class IcysBetterHorsesClient {
         Entity entity = event.getEntity();
         icy.betterhorses.net.client.render.BhEquineGait.remove(entity.getId());
         icy.betterhorses.net.client.render.BhRiderMotion.remove(entity.getId());
+        icy.betterhorses.net.client.render.BhRiderMotion.remove(icy.betterhorses.net.client.render.BhEquineGait.previewId(entity.getId()));
         if (entity instanceof AbstractHorse horse) {
             icy.betterhorses.net.client.render.HorseStabilizerAnimatable.remove(horse);
         }
@@ -269,53 +453,90 @@ public class IcysBetterHorsesClient {
         HorseStabilizerSoundController.tick(client);
         if (client.player == null || client.level == null) return;
 
+        boolean callClicked = false;
+        while (CALL_KEY.consumeClick()) {
+            callClicked = true;
+        }
         boolean callKeyDown = CALL_KEY.isDown();
-        if (callKeyDown && !callKeyWasDown) {
+        if ((callClicked || callKeyDown) && !callKeyWasDown) {
             if (bh_anyHorseRoused(client)) {
                 ClientPacketDistributor.sendToServer(new HorseRecallPayload());
-            } else if (client.player.getVehicle() instanceof AbstractHorse mount) {
+            } else if (BhHorseKind.managed(client.player.getVehicle())
+                    && client.player.getVehicle() instanceof AbstractHorse mount) {
                 client.setScreenAndShow(new HorseInfoScreen(mount));
             } else {
                 ClientPacketDistributor.sendToServer(new CallHorsePayload());
             }
         }
         callKeyWasDown = callKeyDown;
-        while (CALL_KEY.consumeClick()) {}
 
         while (RADIAL_KEY.consumeClick()) {
             bh_tryOpenRadial(client);
         }
 
         while (MANAGE_KEY.consumeClick()) {
-            if (client.screen == null) {
+            if (client.screen != null) continue;
+            if (BhFeature.HORSE_MANAGEMENT.on()) {
                 client.setScreenAndShow(new HorseRosterScreen());
+            } else {
+                client.gui.setOverlayMessage(Component.translatable("message.icys-better-horses.manage.disabled"), false);
             }
         }
 
         while (GEAR_KEY.consumeClick()) {
-            bh_shiftGear(client);
+            bh_shiftGear(client, 1);
+        }
+
+        while (GEAR_DOWN_KEY.consumeClick()) {
+            bh_shiftGear(client, -1);
         }
 
         while (REAR_KEY.consumeClick()) {
             bh_tryRear(client);
         }
 
-        while (CART_SIZE_KEY.consumeClick()) {
-            bh_trySwapCartSize(client);
+        while (CART_MENU_KEY.consumeClick()) {
+            bh_tryOpenCart(client);
+        }
+
+        while (CHARGE_KEY.consumeClick()) {
+            bh_toggleCharge(client);
         }
     }
 
-    private static void bh_shiftGear(Minecraft client) {
+    private static void bh_toggleCharge(Minecraft client) {
+        if (!BhFeature.HORSE_COMBAT.on()
+                || BhConfig.serverManaged() && !BhConfig.featureEnabled(BhFeature.HORSE_CHARGE)) {
+            client.getChatListener().handleOverlay(
+                    Component.translatable("message.icys-better-horses.charge.blocked"));
+            return;
+        }
+        boolean on = !BhConfig.ownFeature(BhFeature.HORSE_CHARGE);
+        BhConfig.setOwnFeature(BhFeature.HORSE_CHARGE, on);
+        sendChargeChoice();
+        client.getChatListener().handleOverlay(Component.translatable(on
+                ? "message.icys-better-horses.charge.on"
+                : "message.icys-better-horses.charge.off"));
+    }
+
+    public static void sendChargeChoice() {
+        if (Minecraft.getInstance().getConnection() != null && Minecraft.getInstance().getConnection().hasChannel(BhChargePayload.TYPE)) {
+            ClientPacketDistributor.sendToServer(new BhChargePayload(BhConfig.ownFeature(BhFeature.HORSE_CHARGE)));
+        }
+    }
+
+    private static void bh_shiftGear(Minecraft client, int by) {
         LocalPlayer player = client.player;
         if (player == null || client.screen != null) {
             return;
         }
-        if (!(player.getControlledVehicle() instanceof AbstractHorse horse)
+        if (!BhHorseKind.managed(player.getControlledVehicle())
+                || !(player.getControlledVehicle() instanceof AbstractHorse horse)
                 || horse.getControllingPassenger() != player) {
             return;
         }
 
-        int gear = HorseGearController.INSTANCE.shiftUp(horse);
+        int gear = HorseGearController.INSTANCE.shift(horse, by);
         String gait = switch (gear) {
             case BhGears.WALK_GEAR -> "walk";
             case BhGears.TROT_GEAR -> horse instanceof IcelandicHorse ? "tolt" : "trot";
@@ -332,7 +553,8 @@ public class IcysBetterHorsesClient {
             return;
         }
 
-        AbstractHorse horse = (player.getControlledVehicle() instanceof AbstractHorse mount)
+        AbstractHorse horse = BhHorseKind.managed(player.getControlledVehicle())
+                && player.getControlledVehicle() instanceof AbstractHorse mount
                 ? mount
                 : bh_lookedAtHorse(player);
         if (horse == null) {
@@ -342,18 +564,22 @@ public class IcysBetterHorsesClient {
         ClientPacketDistributor.sendToServer(new BhRearPayload(horse.getId()));
     }
 
-    private static void bh_trySwapCartSize(Minecraft client) {
+    private static void bh_tryOpenCart(Minecraft client) {
         LocalPlayer player = client.player;
         if (player == null || client.screen != null) {
             return;
         }
 
-        Entity target = bh_lookedAtCartTarget(player);
+        Entity vehicle = player.getVehicle();
+        Entity target = vehicle instanceof HorseCartEntity
+                || vehicle instanceof AbstractHorse horse && IHorseData.of(horse).bh_hasCartGear()
+                ? vehicle
+                : bh_lookedAtCartTarget(player);
         if (target == null) {
             return;
         }
 
-        ClientPacketDistributor.sendToServer(new CartSizePayload(target.getId()));
+        ClientPacketDistributor.sendToServer(new CartMenuPayload(target.getId()));
     }
 
     private static @Nullable Entity bh_lookedAtCartTarget(LocalPlayer player) {
@@ -363,7 +589,7 @@ public class IcysBetterHorsesClient {
         AABB searchBox = player.getBoundingBox().expandTowards(look.scale(RADIAL_REACH)).inflate(1.0D);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(
                 player, eye, end, searchBox,
-                entity -> (entity instanceof HorseCartEntity || entity instanceof AbstractHorse)
+                entity -> (entity instanceof HorseCartEntity || BhHorseKind.managed(entity))
                         && entity.isPickable(),
                 RADIAL_REACH * RADIAL_REACH);
         return hit == null ? null : hit.getEntity();
@@ -406,7 +632,7 @@ public class IcysBetterHorsesClient {
         AABB searchBox = player.getBoundingBox().expandTowards(look.scale(RADIAL_REACH)).inflate(1.0D);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(
                 player, eye, end, searchBox,
-                entity -> entity instanceof AbstractHorse && entity.isPickable(),
+                entity -> BhHorseKind.managed(entity) && entity.isPickable(),
                 RADIAL_REACH * RADIAL_REACH);
         return hit != null && hit.getEntity() instanceof AbstractHorse horse ? horse : null;
     }

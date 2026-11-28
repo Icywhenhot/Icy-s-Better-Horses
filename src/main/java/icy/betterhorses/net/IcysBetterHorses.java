@@ -1,9 +1,18 @@
 package icy.betterhorses.net;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.LivingEntity;
+import icy.betterhorses.net.feature.Bonding;
 import icy.betterhorses.net.network.BhRearPayload;
-import icy.betterhorses.net.entity.CartSize;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.enchantment.Enchantable;
+import net.minecraft.world.item.Items;
+import icy.betterhorses.net.network.BhChargePayload;
+import icy.betterhorses.net.feature.HorseCombat;
 import icy.betterhorses.net.entity.HorseCartEntity;
-import icy.betterhorses.net.network.CartSizePayload;
+import icy.betterhorses.net.network.CartMenuPayload;
 import icy.betterhorses.net.network.BhFreeLookPayload;
 import icy.betterhorses.net.network.CallHorsePayload;
 import icy.betterhorses.net.network.HorseRecallPayload;
@@ -11,20 +20,34 @@ import icy.betterhorses.net.network.HorseGearPayload;
 import icy.betterhorses.net.network.HorseManagePayload;
 import icy.betterhorses.net.network.HorseManageResultPayload;
 import icy.betterhorses.net.network.HorseChargeShakePayload;
+import icy.betterhorses.net.network.HorseJumpPayload;
 import icy.betterhorses.net.network.HorseRosterSyncPayload;
 import icy.betterhorses.net.network.OpenHorseRosterPayload;
 import icy.betterhorses.net.network.RadialCommandPayload;
 import icy.betterhorses.net.network.BreedDataPayload;
+import icy.betterhorses.net.network.TuningPayload;
+import icy.betterhorses.net.tuning.Tuning;
 import icy.betterhorses.net.network.ConfigSyncPayload;
 import icy.betterhorses.net.network.TrustSyncPayload;
+import net.neoforged.neoforge.network.PacketDistributor;
+import icy.betterhorses.net.registry.BhContent;
+import icy.betterhorses.net.registry.BhRegistries;
+import icy.betterhorses.net.registry.CommandType;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import java.util.List;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
@@ -60,7 +83,7 @@ public class IcysBetterHorses {
     public static final String MOD_ID = "icys_better_horses";
     public static final String RESOURCE_NAMESPACE = "icys-better-horses";
 
-    private static final double CART_SIZE_REACH = 12.0D;
+    private static final double CART_REACH = 12.0D;
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static final float COMMAND_ANSWER_CHANCE = 0.5F;
@@ -71,6 +94,8 @@ public class IcysBetterHorses {
     public IcysBetterHorses(IEventBus modEventBus, ModContainer modContainer) {
         BhConfig.load();
         BhBookPages.init();
+        BhContent.init();
+        modEventBus.addListener(BhRegistries::onNewRegistry);
         modEventBus.addListener(ModBlocks::register);
         modEventBus.addListener(ModEntities::register);
         modEventBus.addListener(ModEntities::registerAttributes);
@@ -83,12 +108,16 @@ public class IcysBetterHorses {
         modEventBus.addListener(BhCriteria::register);
         modEventBus.addListener(this::registerPackets);
         modEventBus.addListener(this::registerSpawnPlacements);
+        modEventBus.addListener(this::modifyDefaultComponents);
+        modEventBus.addListener(this::onCommonSetup);
+        NeoForge.EVENT_BUS.addListener(Tuning::register);
         NeoForge.EVENT_BUS.addListener(BhBreedLoader::register);
         NeoForge.EVENT_BUS.addListener(BhCommands::register);
         NeoForge.EVENT_BUS.addListener(this::onPlayerJoin);
         NeoForge.EVENT_BUS.addListener(this::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(this::onEntityJoin);
         NeoForge.EVENT_BUS.addListener(this::onEntityLeave);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, this::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(this::onServerTick);
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
         NeoForge.EVENT_BUS.addListener(this::onServerStopping);
@@ -96,16 +125,70 @@ public class IcysBetterHorses {
         LOGGER.info("Icy's Better Horses initialized.");
     }
 
+    private void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(BhContent::logSummary);
+        event.enqueueWork(ModItems::registerEggDispensing);
+    }
+
+    private void modifyDefaultComponents(ModifyDefaultComponentsEvent event) {
+        event.modify(Items.LEATHER_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(15)));
+        event.modify(Items.COPPER_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(8)));
+        event.modify(Items.IRON_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(9)));
+        event.modify(Items.GOLDEN_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(25)));
+        event.modify(Items.DIAMOND_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(10)));
+        event.modify(Items.NETHERITE_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(15)));
+    }
+
+    private void onLivingDeath(LivingDeathEvent event) {
+        LivingEntity entity = event.getEntity();
+        DamageSource source = event.getSource();
+        if (source.getEntity() instanceof ServerPlayer player && !(entity instanceof AbstractHorse)) {
+            bondOverKill(player, entity);
+        }
+        if (!(entity instanceof AbstractHorse horse) || !(horse.level() instanceof ServerLevel level)) {
+            return;
+        }
+        UUID ownerId = IHorseData.of(horse).bh_getOwner();
+        if (ownerId == null) {
+            return;
+        }
+        if (source.getEntity() instanceof ServerPlayer killer && killer.getUUID().equals(ownerId)) {
+            BhCriteria.fire(killer, BhCriteria.KILL_OWN_HORSE);
+        }
+        ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerId);
+        if (owner != null && BhFeature.HORSE_DEATH_MESSAGE.on() && level.getGameRules().get(GameRules.SHOW_DEATH_MESSAGES)) {
+            owner.sendSystemMessage(horse.getCombatTracker().getDeathMessage());
+        }
+    }
+
+    private static void bondOverKill(ServerPlayer player, LivingEntity victim) {
+        UUID id = player.getUUID();
+        if (victim instanceof Enemy && player.getVehicle() instanceof AbstractHorse mount
+                && BhHorseKind.managed(mount) && id.equals(IHorseData.of(mount).bh_getOwner())) {
+            IHorseData.of(mount).bh_bonding().mountedKill(mount, IHorseData.of(mount));
+        }
+        for (AbstractHorse horse : HorseTracker.getAll()) {
+            IHorseData data = IHorseData.of(horse);
+            if (horse.level() == victim.level() && horse.isAlive() && horse.getLastHurtByMob() == victim
+                    && horse.tickCount - horse.getLastHurtByMobTimestamp() <= Bonding.SAVE_WINDOW
+                    && id.equals(data.bh_getOwner())) {
+                data.bh_bonding().saved(horse, data);
+            }
+        }
+    }
+
     private void registerPackets(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("2");
+        PayloadRegistrar registrar = event.registrar("5");
         registrar.playToServer(RadialCommandPayload.TYPE, new RadialCommandPayload.StreamCodec(), (payload, context) ->
-                handleRadialCommand((ServerPlayer) context.player(), payload.horseId(), HorseCommand.fromId(payload.commandOrdinal())));
+                handleRadialCommand((ServerPlayer) context.player(), payload.horseId(),
+                        bh_parseCommand(payload.commandId()), payload.abilityId()));
         registrar.playToServer(CallHorsePayload.TYPE, new CallHorsePayload.StreamCodec(), (payload, context) ->
                 handleCallHorse((ServerPlayer) context.player()));
         registrar.playToServer(HorseRecallPayload.TYPE, new HorseRecallPayload.StreamCodec(), (payload, context) ->
                 handleRecall((ServerPlayer) context.player()));
-        registrar.playToServer(OpenHorseRosterPayload.TYPE, new OpenHorseRosterPayload.StreamCodec(), (payload, context) ->
-                sendRoster((ServerPlayer) context.player()));
+        registrar.playToServer(OpenHorseRosterPayload.TYPE, new OpenHorseRosterPayload.StreamCodec(), (payload, context) -> {
+            if (BhFeature.HORSE_MANAGEMENT.on()) sendRoster((ServerPlayer) context.player());
+        });
         registrar.playToServer(HorseManagePayload.TYPE, new HorseManagePayload.StreamCodec(), (payload, context) ->
                 handleManageAction((ServerPlayer) context.player(), payload.horseId(), HorseManageAction.fromId(payload.actionOrdinal())));
         registrar.playToServer(HorseGearPayload.TYPE, new HorseGearPayload.StreamCodec(), (payload, context) ->
@@ -114,14 +197,25 @@ public class IcysBetterHorses {
                 handleFreeLook((ServerPlayer) context.player(), payload.horseId(), payload.freeLook()));
         registrar.playToServer(BhRearPayload.TYPE, new BhRearPayload.StreamCodec(), (payload, context) ->
                 handleRear((ServerPlayer) context.player(), payload.horseId()));
-        registrar.playToServer(CartSizePayload.TYPE, new CartSizePayload.StreamCodec(), (payload, context) ->
-                handleCartSize((ServerPlayer) context.player(), payload.targetId()));
+        registrar.playToServer(CartMenuPayload.TYPE, new CartMenuPayload.StreamCodec(), (payload, context) ->
+                handleOpenCart((ServerPlayer) context.player(), payload.targetId()));
+        registrar.playToServer(BhChargePayload.TYPE, new BhChargePayload.StreamCodec(), (payload, context) ->
+                HorseCombat.riderCharge(context.player().getUUID(), payload.on()));
         registrar.playToClient(HorseRosterSyncPayload.TYPE, new HorseRosterSyncPayload.StreamCodec());
         registrar.playToClient(HorseManageResultPayload.TYPE, new HorseManageResultPayload.StreamCodec());
         registrar.playToClient(TrustSyncPayload.TYPE, new TrustSyncPayload.StreamCodec());
         registrar.playToClient(ConfigSyncPayload.TYPE, new ConfigSyncPayload.StreamCodec());
+        registrar.playToClient(TuningPayload.TYPE, new TuningPayload.StreamCodec());
         registrar.playToClient(BreedDataPayload.TYPE, new BreedDataPayload.StreamCodec());
         registrar.playToClient(HorseChargeShakePayload.TYPE, new HorseChargeShakePayload.StreamCodec());
+        registrar.playToClient(HorseJumpPayload.TYPE, new HorseJumpPayload.StreamCodec());
+    }
+
+    private static ResourceKey<CommandType> bh_parseCommand(String raw) {
+        Identifier loc = Identifier.tryParse(raw);
+        return loc != null
+                ? ResourceKey.create(BhRegistries.COMMAND_TYPES, loc)
+                : null;
     }
 
     public static void sendTrustList(ServerPlayer player) {
@@ -135,26 +229,36 @@ public class IcysBetterHorses {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 BhHorseSpawnRules::checkHorseSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        for (EntityType<? extends AbstractHorse> wild : List.of(ModEntities.GIGANTEUS_HORSE,
+                ModEntities.PRZEWALSKI_HORSE, ModEntities.TARPAN_HORSE)) {
+            event.register(wild, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (type, level, reason, pos, random) -> BhHorseSpawnRules.checkHorseGroundRules(level, reason, pos),
+                    RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        }
     }
 
-    private void sendRoster(ServerPlayer player) {
+    private static void sendRoster(ServerPlayer player) {
         List<HorseRosterEntry> roster = HorseManagement.buildRoster(player);
         PacketDistributor.sendToPlayer(player, new HorseRosterSyncPayload(roster));
         if (!roster.isEmpty()) {
             BhCriteria.fire(player, BhCriteria.OWN_HORSE);
             BhCriteria.fire(player, BhCriteria.HORSE_COUNT, roster.size());
             for (HorseRosterEntry entry : roster) {
-                BhCriteria.fireBreed(player, HorseBreed.byId(entry.breedId()));
+                Identifier breedId = Identifier.tryParse(entry.breedId());
+                BhCriteria.fireBreed(player, HorseBreed.byId(breedId != null ? breedId.getPath() : entry.breedId()));
             }
         }
     }
 
-    private void handleManageAction(ServerPlayer player, UUID horseId, HorseManageAction action) {
+    public static void handleManageAction(ServerPlayer player, UUID horseId, HorseManageAction action) {
+        if (action != HorseManageAction.DISOWN && !BhFeature.HORSE_MANAGEMENT.on()) return;
         HorseManagement.Outcome outcome = switch (action) {
             case WHISTLE -> HorseManagement.whistle(player, horseId);
             case SEND_HOME -> HorseManagement.sendHome(player, horseId);
             case DISOWN -> HorseManagement.disown(player, horseId);
             case SET_ACTIVE -> HorseManagement.setActive(player, horseId);
+            case REVIVE -> HorseManagement.revive(player, horseId);
+            case FORGET -> HorseManagement.forget(player, horseId);
         };
 
         PacketDistributor.sendToPlayer(player,
@@ -169,27 +273,48 @@ public class IcysBetterHorses {
 
     private static final int DISENGAGE_TICKS = 60;
 
-    private void handleRadialCommand(ServerPlayer player, int horseId, HorseCommand command) {
+    public static void handleRadialCommand(ServerPlayer player, int horseId, ResourceKey<CommandType> command) {
+        handleRadialCommand(player, horseId, command, "");
+    }
+
+    public static void handleRadialCommand(ServerPlayer player, int horseId,
+                                          ResourceKey<CommandType> command, String abilityId) {
+        if (command == null) return;
+        CommandType type = BhRegistries.commandTypeRegistry().getValue(command.identifier());
+        if (type == null) return;
         AbstractHorse horse = findCommandHorse(player, horseId, 12.0);
         if (horse == null) return;
 
+        if (type.custom()) {
+            if (type.execute(horse, player)) playCommandAnswer(horse);
+            return;
+        }
         IHorseData data = IHorseData.of(horse);
-        if (command == HorseCommand.ABILITY) {
-            boolean paused = !data.bh_isAbilityPaused();
-            data.bh_setAbilityPaused(paused);
-            player.sendSystemMessage(Component.translatable(paused
-                    ? "message.icys-better-horses.ability_off"
-                    : "message.icys-better-horses.ability_on"));
+        if (command.equals(BhContent.COMMAND_ABILITY.key())) {
+            IHorseAbilityHost host = (IHorseAbilityHost) horse;
+            if (!abilityId.isEmpty()) {
+                Identifier id = Identifier.tryParse(abilityId);
+                if (id == null || !host.bh_activateAbility(ResourceKey.create(BhRegistries.ABILITY_TYPES, id))) return;
+            } else if (CommandType.toggleable(data.bh_getBreedKey())) {
+                boolean paused = !data.bh_isAbilityPaused();
+                data.bh_setAbilityPaused(paused);
+                player.sendSystemMessage(Component.translatable(paused
+                        ? "message.icys-better-horses.ability_off"
+                        : "message.icys-better-horses.ability_on"));
+            } else {
+                var active = host.bh_activeAbilities();
+                if (active.isEmpty() || !host.bh_activateAbility(active.get(0))) return;
+            }
             playCommandAnswer(horse);
             return;
         }
-        if (command == HorseCommand.SET_HOME) {
+        if (command.equals(BhContent.COMMAND_SET_HOME.key())) {
             data.bh_setHome(horse.blockPosition());
-            data.bh_setCommand(HorseCommand.STAY);
+            data.bh_setCommand(BhContent.COMMAND_STAY.key());
             player.sendSystemMessage(Component.translatable("message.icys-better-horses.home_set"));
             BhCriteria.fire(player, BhCriteria.SET_HOME);
         } else {
-            if (command == HorseCommand.WANDER) {
+            if (command.equals(BhContent.COMMAND_WANDER.key())) {
                 data.bh_setWanderCenter(horse.blockPosition());
             }
             data.bh_setCommand(command);
@@ -200,6 +325,10 @@ public class IcysBetterHorses {
 
     private static void playCommandAnswer(AbstractHorse horse) {
         if (horse.getRandom().nextFloat() >= COMMAND_ANSWER_CHANCE) {
+            return;
+        }
+        if (!IHorseData.of(horse).bh_getBreed().neighs()) {
+            horse.playAmbientSound();
             return;
         }
         SoundEvent sound = horse.getRandom().nextBoolean()
@@ -236,7 +365,7 @@ public class IcysBetterHorses {
         HorseManagement.callNearestHorse(player);
     }
 
-    private void playWhistle(ServerPlayer player) {
+    private static void playWhistle(ServerPlayer player) {
         player.level().playSound(
                 null,
                 player.getX(),
@@ -256,18 +385,27 @@ public class IcysBetterHorses {
                 BhConfig.classAbilitiesEnabled(),
                 BhConfig.breedAbilitiesEnabled(),
                 BhConfig.disabledAbilities(),
-                BhConfig.tuning()));
+                BhConfig.tuning(), BhConfig.breedingFoods()));
+        PacketDistributor.sendToPlayer(player, TuningPayload.current());
         PacketDistributor.sendToPlayer(player, BreedDataPayload.current());
     }
 
     private void onDatapackSync(OnDatapackSyncEvent event) {
         if (event.getPlayer() != null) return;
+        TuningPayload tuning = TuningPayload.current();
         BreedDataPayload breeds = BreedDataPayload.current();
-        event.getRelevantPlayers().forEach(player -> PacketDistributor.sendToPlayer(player, breeds));
+        event.getRelevantPlayers().forEach(player -> {
+            PacketDistributor.sendToPlayer(player, tuning);
+            PacketDistributor.sendToPlayer(player, breeds);
+        });
     }
 
     private void onEntityJoin(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide()) return;
+        if (!(event.getLevel() instanceof ServerLevel world)) return;
+        if (event.getEntity() instanceof LightningBolt bolt) {
+            BhHorseCombatAlert.startle(world, bolt.position());
+            return;
+        }
         if (event.getEntity() instanceof AbstractHorse horse && IHorseData.of(horse).bh_isOwned()) {
             if (HorseTracker.consumePendingDisown(horse.getUUID())) {
                 pendingReleases.add(horse);
@@ -292,6 +430,8 @@ public class IcysBetterHorses {
             growHorseBond(server, tuning.bondAmount());
         }
         HorseTracker.tick(server.getTickCount());
+        BhTwinWatch.tick(server, server.getTickCount());
+        BhUndeadSpawns.tick(server);
         discardStaleHorses();
         applyPendingReleases();
     }
@@ -307,6 +447,7 @@ public class IcysBetterHorses {
     private void onServerStopped(ServerStoppedEvent event) {
         staleHorses.clear();
         pendingReleases.clear();
+        BhTwinWatch.reset();
         HorseTracker.detach();
     }
 
@@ -325,7 +466,7 @@ public class IcysBetterHorses {
         if (staleHorses.isEmpty()) return;
         for (AbstractHorse stale : staleHorses) {
             if (!stale.isRemoved()) {
-                LOGGER.debug("Discarding stale horse copy {} (generation {} < {})",
+                LOGGER.info("[whistle] discarding stale horse copy {} on load (generation {} < {})",
                         stale.getUUID(),
                         IHorseData.of(stale).bh_getGeneration(),
                         HorseTracker.getGeneration(stale.getUUID()));
@@ -369,68 +510,18 @@ public class IcysBetterHorses {
         IHorseData.of(horse).bh_setFreeLook(freeLook);
     }
 
-    private void handleCartSize(ServerPlayer player, int targetId) {
+    private void handleOpenCart(ServerPlayer player, int targetId) {
         Entity target = player.level().getEntity(targetId);
-        if (target == null || player.distanceToSqr(target) > CART_SIZE_REACH * CART_SIZE_REACH) {
+        if (target == null || player.distanceToSqr(target) > CART_REACH * CART_REACH) {
             return;
         }
-
-        if (target instanceof HorseCartEntity placed && placed.isPlaced()) {
-            CartSize wanted = CartSize.byLarge(!placed.size().isLarge());
-            if (refuseResize(player, placed, wanted)) {
-                return;
-            }
-            placed.setSize(wanted);
-            placed.playSound(SoundEvents.ITEM_FRAME_ROTATE_ITEM, 1.0F, 1.0F);
-            return;
-        }
-
-        AbstractHorse horse = target instanceof HorseCartEntity drawn
-                ? drawn.boundHorse()
-                : target instanceof AbstractHorse mount ? mount : null;
-        if (horse == null) {
-            return;
-        }
-
-        IHorseData data = IHorseData.of(horse);
-        if (!data.bh_hasCartGear()) {
-            return;
-        }
-        if (BhConfig.horseExclusivityEnabled() && !data.bh_mayHandle(player.getUUID())) {
-            return;
-        }
-
-        CartSize wanted = CartSize.byLarge(!data.bh_hasLargeCart());
-        if (wanted.isLarge() && !data.bh_mayUseLargeCart()) {
-            player.sendSystemMessage(
-                    Component.translatable("message.icys-better-horses.cart_size_draft_only"));
-            horse.playSound(SoundEvents.VILLAGER_NO, 1.0F, 1.0F);
-            return;
-        }
-
-        HorseCartEntity cart = data.bh_getCartEntity();
+        HorseCartEntity cart = target instanceof HorseCartEntity found ? found
+                : target instanceof AbstractHorse horse && IHorseData.of(horse).bh_hasCartGear()
+                ? IHorseData.of(horse).bh_getCartEntity()
+                : null;
         if (cart != null) {
-            if (refuseResize(player, cart, wanted)) {
-                return;
-            }
-        } else if (data.bh_hasCartChest()
-                && HorseCartEntity.itemsBeyond(data.bh_getCartChestContainer(), wanted.chestSlots())) {
-            player.sendSystemMessage(
-                    Component.translatable("message.icys-better-horses.cart_size_chest_full"));
-            return;
+            cart.openMenu(player);
         }
-
-        data.bh_setLargeCart(wanted.isLarge());
-        horse.playSound(SoundEvents.ITEM_FRAME_ROTATE_ITEM, 1.0F, 1.0F);
-    }
-
-    private boolean refuseResize(ServerPlayer player, HorseCartEntity cart, CartSize wanted) {
-        Component refusal = cart.resizeRefusal(wanted);
-        if (refusal == null) {
-            return false;
-        }
-        player.sendSystemMessage(refusal);
-        return true;
     }
 
     private void handleRear(ServerPlayer player, int horseId) {
@@ -441,12 +532,20 @@ public class IcysBetterHorses {
         if (horse.getControllingPassenger() != null && horse.getControllingPassenger() != player) {
             return;
         }
+        if (horse.getControllingPassenger() == player && horse.isInWater()
+                && IHorseData.of(horse).bh_getBreed().isSkeleton()) {
+            ((IHorseAbilityHost) horse).bh_activateAbility(BhContent.DROWNED_RIDER.key());
+            return;
+        }
         horse.standIfPossible();
+        if (horse.isStanding() && BhFeature.REAR_NEIGH.on() && IHorseData.of(horse).bh_getBreed().neighs()) {
+            horse.playSound(ModSounds.HORSE_NEIGH, 1.0F, 1.0F);
+        }
     }
 
-    private AbstractHorse findCommandHorse(ServerPlayer player, int horseId, double radius) {
+    private static AbstractHorse findCommandHorse(ServerPlayer player, int horseId, double radius) {
         ServerLevel serverLevel = (ServerLevel) player.level();
-        if (!(serverLevel.getEntity(horseId) instanceof AbstractHorse horse)) {
+        if (!(serverLevel.getEntity(horseId) instanceof AbstractHorse horse) || !BhHorseKind.managed(horse)) {
             return null;
         }
         if (!horse.isTamed()) {
