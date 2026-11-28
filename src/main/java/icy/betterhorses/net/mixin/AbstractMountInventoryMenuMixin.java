@@ -1,7 +1,6 @@
 package icy.betterhorses.net.mixin;
 
 import icy.betterhorses.net.HorseInventoryLayoutAccess;
-import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.ModItems;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.minecraft.world.Container;
@@ -21,7 +20,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import net.minecraft.world.item.Items;
 
 @Mixin(AbstractMountInventoryMenu.class)
 public abstract class AbstractMountInventoryMenuMixin extends AbstractContainerMenu {
@@ -54,7 +52,7 @@ public abstract class AbstractMountInventoryMenuMixin extends AbstractContainerM
         }
 
         Slot sourceSlot = this.slots.get(index);
-        if (!sourceSlot.hasItem()) {
+        if (!sourceSlot.hasItem() || !sourceSlot.mayPickup(player)) {
             cir.setReturnValue(ItemStack.EMPTY);
             return;
         }
@@ -88,6 +86,14 @@ public abstract class AbstractMountInventoryMenuMixin extends AbstractContainerM
                 moved = this.getSlot(0).mayPlace(sourceStack)
                         && !this.getSlot(0).hasItem()
                         && this.moveItemStackTo(sourceStack, 0, 1, false);
+            }
+
+            int bannerIndex = layoutAccess.bh_getBannerSlotIndex();
+            if (!moved && bannerIndex >= 0) {
+                Slot banner = this.getSlot(bannerIndex);
+                moved = banner.mayPlace(sourceStack)
+                        && !banner.hasItem()
+                        && this.moveItemStackTo(sourceStack, bannerIndex, bannerIndex + 1, false);
             }
 
             if (!moved && this.bh_hasUpgradedSaddleInMenu()) {
@@ -157,7 +163,6 @@ public abstract class AbstractMountInventoryMenuMixin extends AbstractContainerM
         }
 
         ItemStack chestStack = this.slots.get(chestGearSlotIndex).getItem();
-        return chestStack.is(Items.CHEST)
-                || chestStack.is(Items.ENDER_CHEST);
+        return GearSlot.isChest(chestStack);
     }
 }

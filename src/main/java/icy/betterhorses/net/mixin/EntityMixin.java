@@ -1,9 +1,13 @@
 package icy.betterhorses.net.mixin;
 
+import icy.betterhorses.net.BhConfig;
+import icy.betterhorses.net.BhHorseBackup;
+import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhSurge;
-import icy.betterhorses.net.HorseCommand;
+import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.HorseTracker;
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.entity.BhBreedHorse;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.feature.breed.Ironclad;
 import net.minecraft.core.component.DataComponents;
@@ -24,6 +28,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,6 +42,14 @@ import net.minecraft.world.item.equipment.Equippable;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
+
+    @Inject(method = "saveAsPassenger", at = @At("RETURN"))
+    private void bh_saveAsPlainHorse(ValueOutput output, CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ() && (Object) this instanceof BhBreedHorse horse
+                && output instanceof TagValueOutput tagged) {
+            BhHorseBackup.write(horse, tagged.buildResult());
+        }
+    }
 
     @Inject(method = "setRemoved", at = @At("HEAD"))
     private void bh_removeEffects(Entity.RemovalReason reason, CallbackInfo ci) {
@@ -50,7 +64,7 @@ public abstract class EntityMixin {
     private static final Identifier BH_MOUNTED_BREAK_SPEED_ID =
             Identifier.fromNamespaceAndPath("icys-better-horses", "mounted_break_speed");
     @Unique private static final double BH_MOUNTED_STEP_HEIGHT_BONUS = 0.1D;
-    @Unique private static final double BH_MOUNTED_BREAK_SPEED_BONUS = 5.0D;
+    @Unique private static final double BH_MOUNTED_BREAK_SPEED_BONUS = 2.75D;
 
     @Inject(method = "deflection", at = @At("HEAD"), cancellable = true)
     private void bh_ridersDeflectProjectiles(Projectile projectile, CallbackInfoReturnable<ProjectileDeflection> cir) {
@@ -73,14 +87,15 @@ public abstract class EntityMixin {
         }
     }
 
-    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;ZZ)Z", at = @At("TAIL"))
+    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;ZZ)Z", at = @At("RETURN"))
     private void bh_applyMountedHorseBonuses(
             Entity vehicle,
             boolean force,
             boolean sendGameEvent,
             CallbackInfoReturnable<Boolean> cir) {
         Entity self = (Entity) (Object) this;
-        if (!cir.getReturnValueZ() || !(self instanceof ServerPlayer player) || !(vehicle instanceof AbstractHorse horse)) {
+        if (!cir.getReturnValueZ() || !(self instanceof ServerPlayer player)
+                || !(vehicle instanceof AbstractHorse horse) || !BhHorseKind.managed(horse)) {
             return;
         }
 
@@ -108,13 +123,10 @@ public abstract class EntityMixin {
 
     @Inject(method = "removeVehicle", at = @At("HEAD"))
     private void bh_removeMountedHorseBonuses(CallbackInfo ci) {
-        Entity self = (Entity) (Object) this;
-        if (!(self instanceof ServerPlayer player)) {
-            return;
-        }
-
-        Entity vehicle = player.getVehicle();
-        if (vehicle instanceof AbstractHorse horse && horse.getPassengers().size() == 1) {
+        if (!((Object) this instanceof ServerPlayer player)
+                || !(player.getVehicle() instanceof AbstractHorse horse)
+                || !BhHorseKind.managed(horse)) return;
+        if (horse.getPassengers().size() == 1) {
             @Nullable AttributeInstance stepHeight = horse.getAttribute(Attributes.STEP_HEIGHT);
             if (stepHeight != null) {
                 stepHeight.removeModifier(BH_MOUNTED_STEP_HEIGHT_ID);
@@ -128,7 +140,18 @@ public abstract class EntityMixin {
     }
 
     @Inject(method = "removeVehicle", at = @At("HEAD"))
-    private void bh_wanderAfterDismount(CallbackInfo ci) {
+    private void bh_followersLeaveCart(CallbackInfo ci) {
+        if (!((Object) this instanceof ServerPlayer player)) return;
+        Entity vehicle = player.getVehicle();
+        HorseCartEntity cart = vehicle instanceof HorseCartEntity riding ? riding
+                : vehicle instanceof AbstractHorse horse ? IHorseData.of(horse).bh_getCartEntity() : null;
+        if (cart != null && !cart.isRemoved()) {
+            cart.releaseFollowersOf(player);
+        }
+    }
+
+    @Inject(method = "removeVehicle", at = @At("HEAD"))
+    private void bh_commandAfterDismount(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
         if (!(self instanceof ServerPlayer player) || !(player.getVehicle() instanceof AbstractHorse horse)) {
             return;
@@ -140,8 +163,14 @@ public abstract class EntityMixin {
         }
 
         HorseTracker.setLastRidden(player.getUUID(), horse);
-        data.bh_setWanderCenter(horse.blockPosition());
-        data.bh_setCommand(HorseCommand.WANDER);
+        switch (BhConfig.tuning().dismount()) {
+            case FOLLOW -> data.bh_setCommand(BhContent.COMMAND_FOLLOW.key());
+            case STAY -> data.bh_setCommand(BhContent.COMMAND_STAY.key());
+            case WANDER -> {
+                data.bh_setWanderCenter(horse.blockPosition());
+                data.bh_setCommand(BhContent.COMMAND_WANDER.key());
+            }
+        }
     }
 
     @Inject(

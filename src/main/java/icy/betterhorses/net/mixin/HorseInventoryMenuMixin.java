@@ -2,6 +2,8 @@ package icy.betterhorses.net.mixin;
 
 import icy.betterhorses.net.HorseInventoryLayoutAccess;
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.entity.BhBreedHorse;
+import icy.betterhorses.net.entity.BhBreedDonkey;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -9,11 +11,17 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.HorseInventoryMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.BannerItem;
+import net.minecraft.world.entity.animal.equine.Llama;
+import net.minecraft.world.entity.EquipmentSlot;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import net.minecraft.world.item.Items;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -37,9 +45,14 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
     @Unique private static final int BH_ENDER_SLOT_COUNT = 27;
     @Unique private static final int BH_MAX_CHEST_ROWS = 6;
     @Unique private static final int BH_ROW_HEIGHT = 18;
-
+    @Unique private static final int BH_CHEST_GAP = 7;
+    @Unique private static final int BH_BANNER_SLOT_X = 8;
+    @Unique private static final int BH_BANNER_SLOT_Y = 54;
     @Unique private int bh_gearStartIndex = -1;
     @Unique private int bh_chestStartIndex = -1;
+    @Unique private int bh_bannerSlotIndex = -1;
+    @Unique private static final int BH_SCREEN_BOTTOM = 166;
+    @Unique private final Map<Slot, Integer> bh_belowScreenSlots = new IdentityHashMap<>();
     @Unique private int bh_playerInventoryStartIndex = -1;
     @Unique private int bh_playerInventoryEndIndex = -1;
     @Unique private int bh_appliedShift = 0;
@@ -123,6 +136,11 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
             }
 
             @Override
+            public int getMaxStackSize(ItemStack stack) {
+                return this.bh_active().getMaxStackSize(stack);
+            }
+
+            @Override
             public void setChanged() {
                 this.bh_active().setChanged();
             }
@@ -164,14 +182,22 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
                             && !(horse instanceof Horse)) {
                         return false;
                     }
-                    return type.accepts(stack);
+                    if (type == GearSlot.STABILIZER
+                            && stack.is(ModItems.HORSE_CART)
+                            && !data.bh_mayPullCart()) {
+                        return false;
+                    }
+                    return this.isActive() && type.accepts(stack);
                 }
 
                 @Override public boolean mayPickup(Player player) {
                     return !(type == GearSlot.STABILIZER
                             && HorseInventoryMenuMixin.this.bh_isCartSlotLocked());
                 }
-                @Override public boolean isActive() { return HorseInventoryMenuMixin.this.bh_hasUpgradedSaddleInMenu(); }
+                @Override public boolean isActive() {
+                    return type.enabled() && HorseInventoryMenuMixin.this.bh_hasUpgradedSaddleInMenu()
+                            && (type != GearSlot.CARPET || horse instanceof BhBreedHorse);
+                }
                 @Override public int getMaxStackSize() { return 1; }
 
                 @Override
@@ -202,6 +228,23 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
                 final int chestSlot = col + row * 9;
                 this.addSlot(new Slot(extraStorage, chestSlot, BH_CHEST_SLOT_X + col * 18, BH_CHEST_SLOT_Y + row * 18) {
                     @Override
+                    public int getMaxStackSize(ItemStack stack) {
+                        return extraStorage.getMaxStackSize(stack);
+                    }
+
+                    @Override
+                    public ItemStack remove(int amount) {
+                        return super.remove(Math.min(amount, this.getItem().getMaxStackSize()));
+                    }
+
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        ItemStack stored = this.getItem();
+                        return this.isActive() && (stored.getCount() <= stored.getMaxStackSize()
+                                || ItemStack.isSameItemSameComponents(stored, stack));
+                    }
+
+                    @Override
                     public boolean isActive() {
                         return chestSlot < HorseInventoryMenuMixin.this.bh_chestRows * 9
                                 && HorseInventoryMenuMixin.this.bh_hasUpgradedSaddleInMenu()
@@ -211,7 +254,87 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
             }
         }
 
+        this.bh_bannerSlotIndex = this.slots.size();
+        this.addSlot(new Slot(data.bh_getBannerContainer(), 0, BH_BANNER_SLOT_X, BH_BANNER_SLOT_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.getItem() instanceof BannerItem && !HorseInventoryMenuMixin.this.bh_isBannerSlotLocked();
+            }
+
+            @Override
+            public boolean isActive() {
+                return HorseInventoryMenuMixin.this.bh_takesBanner();
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+        });
+
         this.bh_refreshLayout();
+    }
+
+    @Override
+    protected boolean moveItemStackTo(ItemStack stack, int start, int end, boolean reverse) {
+        int count = stack.getCount();
+        if (this.bh_horse instanceof BhBreedDonkey && !stack.isStackable()
+                && start >= this.bh_chestStartIndex && end <= this.bh_chestStartIndex + this.bh_chestRows * 9) {
+            for (int i = reverse ? end - 1 : start; !stack.isEmpty() && (reverse ? i >= start : i < end); i += reverse ? -1 : 1) {
+                Slot slot = this.slots.get(i);
+                if (slot.hasItem() && ItemStack.isSameItemSameComponents(slot.getItem(), stack)) {
+                    slot.safeInsert(stack);
+                }
+            }
+        }
+        return super.moveItemStackTo(stack, start, end, reverse) || count != stack.getCount();
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ContainerInput type, Player player) {
+        if (this.bh_horse instanceof BhBreedDonkey && slotId >= this.bh_chestStartIndex
+                && slotId < this.bh_chestStartIndex + this.bh_chestRows * 9) {
+            Slot slot = this.slots.get(slotId);
+            ItemStack stored = slot.getItem();
+            if (slot.isActive() && stored.getCount() > stored.getMaxStackSize()) {
+                if (type == ContainerInput.SWAP && (button >= 0 && button < 9 || button == 40)) {
+                    ItemStack held = player.getInventory().getItem(button);
+                    if (held.isEmpty()) {
+                        player.getInventory().setItem(button, slot.safeTake(stored.getMaxStackSize(), Integer.MAX_VALUE, player));
+                    } else if (ItemStack.isSameItemSameComponents(held, stored)) {
+                        held.grow(slot.safeTake(held.getMaxStackSize() - held.getCount(), Integer.MAX_VALUE, player).getCount());
+                    }
+                    return;
+                }
+                if (type == ContainerInput.THROW && button == 1 && this.getCarried().isEmpty()) {
+                    while (slot.hasItem()) {
+                        player.drop(slot.safeTake(stored.getMaxStackSize(), Integer.MAX_VALUE, player), true);
+                    }
+                    return;
+                }
+            }
+        }
+        super.clicked(slotId, button, type, player);
+    }
+
+    @Unique
+    private boolean bh_takesBanner() {
+        return this.bh_horse != null && this.bh_horse.canUseSlot(EquipmentSlot.BODY) && !(this.bh_horse instanceof Llama);
+    }
+
+    @Override
+    public int bh_getBannerSlotIndex() {
+        return this.bh_takesBanner() ? this.bh_bannerSlotIndex : -1;
+    }
+
+    @Override
+    public boolean bh_isBannerSlotLocked() {
+        return this.slots.size() < 2 || !this.slots.get(1).hasItem();
+    }
+
+    @Override
+    public @Nullable AbstractHorse bh_mount() {
+        return this.bh_horse;
     }
 
     @Override
@@ -221,7 +344,8 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
             return;
         }
 
-        int wanted = this.bh_hasChestStorageLayout() ? this.bh_chestRows * BH_ROW_HEIGHT : 0;
+        int wanted = this.bh_hasChestStorageLayout() ? this.bh_chestRows * BH_ROW_HEIGHT + BH_CHEST_GAP : 0;
+        this.bh_placeBelowScreenSlots(wanted);
         if (wanted == this.bh_appliedShift) {
             return;
         }
@@ -233,6 +357,27 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
         }
 
         this.bh_appliedShift = wanted;
+    }
+
+    @Unique
+    private void bh_placeBelowScreenSlots(int shift) {
+        for (int slotIndex = this.bh_playerInventoryEndIndex; slotIndex < this.slots.size(); slotIndex++) {
+            if (slotIndex >= this.bh_gearStartIndex && slotIndex <= this.bh_bannerSlotIndex) {
+                continue;
+            }
+            Slot slot = this.slots.get(slotIndex);
+            Integer base = this.bh_belowScreenSlots.get(slot);
+            if (base == null) {
+                if (slot.y < BH_SCREEN_BOTTOM) {
+                    continue;
+                }
+                base = slot.y;
+                this.bh_belowScreenSlots.put(slot, base);
+            }
+            if (slot.y != base + shift) {
+                ((SlotAccessor) slot).bh_setY(base + shift);
+            }
+        }
     }
 
     @Override
@@ -293,7 +438,7 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
 
     @Unique
     private boolean bh_isStorageChestGear(ItemStack stack) {
-        return stack.is(Items.CHEST);
+        return GearSlot.isStorageChest(stack);
     }
 
     @Unique
