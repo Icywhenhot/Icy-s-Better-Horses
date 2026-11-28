@@ -2,6 +2,10 @@ package icy.betterhorses.net.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import icy.betterhorses.net.mixin.HorseModelAccessor;
+import icy.betterhorses.net.registry.BhRegistries;
+import icy.betterhorses.net.registry.BreedType;
+import icy.betterhorses.net.registry.StabilizerBody;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -9,9 +13,10 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.EquineRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import icy.betterhorses.net.ModEntities;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import java.util.EnumMap;
 import java.util.Map;
-import net.minecraft.world.entity.EntityType;
 
 public final class HorseStabilizerLayer<S extends EquineRenderState, M extends EntityModel<? super S>>
         extends RenderLayer<S, M> {
@@ -45,27 +50,53 @@ public final class HorseStabilizerLayer<S extends EquineRenderState, M extends E
     private static final Variant BELGIAN = new Variant(
             new HorseStabilizerGeoRenderer(new BelgianStabilizerGeoModel()), 24.0D / 16.0D, 0.0D);
 
-    private static final Map<EntityType<?>, Variant> BY_TYPE =
-            Map.ofEntries(
-                    Map.entry(ModEntities.ICELANDIC_HORSE, ICELANDIC),
-                    Map.entry(ModEntities.FRIESIAN_HORSE, FRIESIAN),
-                    Map.entry(ModEntities.APPALOOSA_HORSE, MEDIUM),
-                    Map.entry(ModEntities.THOROUGHBRED_HORSE, MEDIUM),
-                    Map.entry(ModEntities.AMERICAN_PAINT_HORSE, MEDIUM),
-                    Map.entry(ModEntities.ANDALUSIAN_HORSE, MEDIUM),
-                    Map.entry(ModEntities.MUSTANG_HORSE, MEDIUM),
-                    Map.entry(ModEntities.QUARTER_HORSE, MEDIUM),
-                    Map.entry(ModEntities.ARABIAN_HORSE, SMALL),
-                    Map.entry(ModEntities.MORGAN_HORSE, SMALL),
-                    Map.entry(ModEntities.HAFLINGER_HORSE, HAFLINGER),
-                    Map.entry(ModEntities.PERCHERON_HORSE, PERCHERON),
-                    Map.entry(ModEntities.SHIRE_HORSE, SHIRE),
-                    Map.entry(ModEntities.BELGIAN_HORSE, BELGIAN),
+    private static final Map<StabilizerBody, Variant> BY_BODY = new EnumMap<>(Map.of(
+            StabilizerBody.ICELANDIC, ICELANDIC,
+            StabilizerBody.FRIESIAN, FRIESIAN,
+            StabilizerBody.MEDIUM, MEDIUM,
+            StabilizerBody.SMALL, SMALL,
+            StabilizerBody.HAFLINGER, HAFLINGER,
+            StabilizerBody.PERCHERON, PERCHERON,
+            StabilizerBody.SHIRE, SHIRE,
+            StabilizerBody.BELGIAN, BELGIAN));
 
-                    Map.entry(ModEntities.CLYDESDALE_HORSE, PERCHERON));
+    static {
+        BY_BODY.put(StabilizerBody.GIGANTEUS, new Variant(
+                new HorseStabilizerGeoRenderer(new GiganteusStabilizerGeoModel()), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.PRZEWALSKI, new Variant(
+                new HorseStabilizerGeoRenderer(new PrzewalskiStabilizerGeoModel()), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.TARPAN, new Variant(
+                new HorseStabilizerGeoRenderer(new TarpanStabilizerGeoModel()), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.ANDALUSIAN_DONKEY, new Variant(
+                new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("andalusian_donkey")), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.ASINARA_DONKEY, new Variant(
+                new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("asinara_donkey")), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.MAMMOTH_DONKEY, new Variant(
+                new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("mammoth_donkey")), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.MINIATURE_DONKEY, new Variant(
+                new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("miniature_donkey")), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.PEGA_DONKEY, new Variant(
+                new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("pega_donkey")), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.POITOU_DONKEY, new Variant(
+                new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("poitou_donkey")), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.ZAMORANO_DONKEY, new Variant(
+                new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("zamorano_donkey")), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.MULE, new Variant(
+                new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("mule")), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.SMALL_MULE, new Variant(
+                new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("small_mule")), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.LARGE_MULE, new Variant(
+                new HorseStabilizerGeoRenderer(new DonkeyStabilizerGeoModel("large_mule")), 24.0D / 16.0D, 0.0D));
+    }
 
     private static Variant variantFor(EquineRenderState state) {
-        return BY_TYPE.getOrDefault(state.entityType, GENERIC);
+        Identifier type = BuiltInRegistries.ENTITY_TYPE.getKey(state.entityType);
+        for (BreedType breed : BhRegistries.breedTypeRegistry()) {
+            if (breed.entityType().identifier().equals(type)) {
+                return BY_BODY.getOrDefault(breed.stabilizerBody(), GENERIC);
+            }
+        }
+        return GENERIC;
     }
 
     private static final float MODEL_ROLL_DEGREES = 180.0F;
@@ -104,17 +135,23 @@ public final class HorseStabilizerLayer<S extends EquineRenderState, M extends E
         ModelPart body = ((BhHorseModelAccess) this.getParentModel()).bh_getBody();
         Variant variant = variantFor(state);
 
-        double anchorY = (this.getParentModel() instanceof BhHorseModel model)
-                ? variant.feetY() - model.bhBodyRestY() / 16.0D
-                : variant.feetY() - body.y / 16.0D;
+        float restX = body.x;
+        float restY = body.y;
+        float restZ = body.z;
+        if (this.getParentModel() instanceof BhHorseModel model) {
+            BhHorseModel.Rest rest = model.bhBodyRest();
+            restX = rest.x();
+            restY = rest.y();
+            restZ = rest.z();
+        }
 
         poseStack.pushPose();
         this.getParentModel().root().translateAndRotate(poseStack);
         body.translateAndRotate(poseStack);
         poseStack.translate(
-                -body.x / 16.0F,
-                anchorY,
-                -body.z / 16.0F + variant.zOffset());
+                -restX / 16.0F,
+                variant.feetY() - restY / 16.0D,
+                -restZ / 16.0F + variant.zOffset());
         poseStack.mulPose(Axis.ZP.rotationDegrees(MODEL_ROLL_DEGREES));
 
         variant.renderer().performRenderPass(
