@@ -203,7 +203,7 @@ public abstract class EntityMixin {
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(Component.translatable(cartHitched
                     ? "message.icys-better-horses.saddle_cart_attached"
-                    : "message.icys-better-horses.not_shear_owner"));
+                    : IHorseData.of(horse).bh_getBreed().noun("message.icys-better-horses.not_shear_owner")));
         }
         cir.setReturnValue(InteractionResult.CONSUME);
     }
