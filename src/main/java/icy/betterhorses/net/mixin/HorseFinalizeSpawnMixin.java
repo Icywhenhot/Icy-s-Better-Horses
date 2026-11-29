@@ -90,6 +90,6 @@ public abstract class HorseFinalizeSpawnMixin {
     private HorseBreed bh_pickBreedForBiome(ServerLevelAccessor level, Horse self) {
         Holder<Biome> biome = level.getBiome(self.blockPosition());
         HorseBreed picked = HorseBreed.pickForBiome(biome, self.getRandom());
-        return picked != null ? picked : HorseBreed.fromId(self.getRandom().nextInt(HorseBreed.HORSE_BREED_COUNT));
+        return picked != null ? picked : HorseBreed.anySpawning(self.getRandom());
     }
 }

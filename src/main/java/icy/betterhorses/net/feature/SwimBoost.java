@@ -102,4 +102,9 @@ public final class SwimBoost implements HorseFeature {
     private static boolean sinks(IHorseData data) {
         return data.bh_getBreed().isDrowned() && BhAbility.DROWNED_SWIM.on();
     }
+
+    public static boolean sinks(AbstractHorse horse) {
+        IHorseData data = IHorseData.of(horse);
+        return horse instanceof SkeletonHorse || data.bh_getBreed().isSkeleton() || sinks(data);
+    }
 }

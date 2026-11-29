@@ -411,7 +411,7 @@ public final class IcysBetterHorses implements ModInitializer {
         };
 
         BhNetworking.sendToPlayer(player, new HorseManageResultPayload(
-                horseId, action.ordinal(), outcome.ok(), outcome.messageKey()));
+                horseId, action.ordinal(), outcome.ok(), HorseManagement.wording(horseId, outcome.messageKey())));
         if (outcome.ok()) {
             if (action == HorseManageAction.WHISTLE) {
                 playWhistle(player);

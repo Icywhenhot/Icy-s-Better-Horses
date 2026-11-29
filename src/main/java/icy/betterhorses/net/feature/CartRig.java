@@ -120,6 +120,10 @@ public final class CartRig implements HorseFeature {
                 return;
             }
         }
+        if (data.bh_getBreed().isMule() && data.bh_getCommand().equals(BhContent.COMMAND_FOLLOW.key())) {
+            frozen = false;
+            return;
+        }
 
         if (!frozen || frozenPos != null && frozenPos.distanceToSqr(horse.position()) > 16.0D) {
             frozen = true;
