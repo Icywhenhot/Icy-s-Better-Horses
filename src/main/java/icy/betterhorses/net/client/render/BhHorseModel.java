@@ -651,13 +651,14 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
               + (-70.0F * Mth.sin(Mth.PI / 6.0F + age * 1.5F) * flickR * (1.0F - shake) * walk
                  + 50.0F * graze + 25.0F * shake) * Mth.DEG_TO_RAD;
 
+        final float pinned = run + swim * state.riddenWeight;
         leftEar.zRot = leftEarRest.zRot()
-              - 0.15F * run - 0.30F * flinch
+              - 0.15F * pinned - 0.30F * flinch
               + (-3.0F * Mth.sin(chewT) * graze + 10.0F * Mth.cos(landT * 3.0F) * land)
                 * Mth.DEG_TO_RAD
               + ((8.0F * Mth.DEG_TO_RAD) + Mth.cos(-Mth.PI / 4.0F + shakeT) / 1.2F) * shake;
         rightEar.zRot = rightEarRest.zRot()
-              + 0.15F * run + 0.30F * flinch
+              + 0.15F * pinned + 0.30F * flinch
               + (3.0F * Mth.sin(chewT) * graze - 10.0F * Mth.cos(landT * 3.0F) * land)
                 * Mth.DEG_TO_RAD
               + ((-8.0F * Mth.DEG_TO_RAD) + Mth.cos(-Mth.PI / 4.0F + shakeT) / 1.2F) * shake;

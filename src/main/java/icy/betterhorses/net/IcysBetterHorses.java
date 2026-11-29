@@ -256,7 +256,8 @@ public class IcysBetterHorses {
         };
 
         PacketDistributor.sendToPlayer(player,
-                new HorseManageResultPayload(horseId, action.ordinal(), outcome.ok(), outcome.messageKey()));
+                new HorseManageResultPayload(horseId, action.ordinal(), outcome.ok(),
+                        HorseManagement.wording(horseId, outcome.messageKey())));
         if (outcome.ok()) {
             if (action == HorseManageAction.WHISTLE) {
                 playWhistle(player);

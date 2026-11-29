@@ -4,6 +4,7 @@ import icy.betterhorses.net.network.HorseRosterEntry;
 import icy.betterhorses.net.registry.BhContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
@@ -27,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import icy.betterhorses.net.entity.BhBreedHorse;
@@ -61,6 +63,17 @@ public final class HorseManagement {
     public static final String MSG_NO_LEVELS = MSG + "no_levels";
     public static final String MSG_BOND_LIMIT = MSG + "bond_limit";
     public static final String MSG_TOO_FAR = MSG + "too_far";
+    private static final Set<String> NAMES_THE_HORSE = Set.of(MSG_GONE, MSG_NO_HOME, MSG_HAS_EQUIPMENT,
+            MSG_OTHER_DIMENSION, MSG_HOME_ELSEWHERE, MSG_NO_BOND, MSG_CART, MSG_UNSAFE, MSG_NO_LEVELS, MSG_TOO_FAR);
+
+    public static String wording(UUID horseId, String key) {
+        if (!NAMES_THE_HORSE.contains(key)) return key;
+        AbstractHorse loaded = HorseTracker.getLoaded(horseId);
+        if (loaded != null) return IHorseData.of(loaded).bh_getBreed().noun(key);
+        CompoundTag snapshot = HorseTracker.getSnapshot(horseId);
+        ResourceLocation breed = snapshot == null ? null : ResourceLocation.tryParse(snapshot.getString("BH_BreedId"));
+        return breed == null ? key : HorseBreed.byId(breed.getPath()).noun(key);
+    }
 
     public static List<HorseRosterEntry> buildRoster(ServerPlayer player) {
         MinecraftServer server = ((ServerLevel) player.level()).getServer();
@@ -241,7 +254,7 @@ public final class HorseManagement {
 
     public static Outcome whistle(ServerPlayer player, UUID horseId) {
         if (!ownsStoredHorse(player, horseId)) return Outcome.fail(MSG_GONE);
-        if (hasCart(player, horseId)) return Outcome.fail(MSG_CART);
+        if (cartBlocks(player, horseId)) return Outcome.fail(MSG_CART);
         MinecraftServer server = ((ServerLevel) player.level()).getServer();
         if (server == null) return Outcome.fail(MSG_FAILED);
 
@@ -280,13 +293,14 @@ public final class HorseManagement {
             return Outcome.fail(respawnFailureKey(player, horseId));
         }
         takeBackFromNpcs(respawned);
+        HorsePlacement.arrive(respawned, player);
         IHorseData.of(respawned).bh_setCommand(BhContent.COMMAND_FOLLOW.getKey());
         return Outcome.OK;
     }
 
     public static Outcome sendHome(ServerPlayer player, UUID horseId) {
         if (!ownsStoredHorse(player, horseId)) return Outcome.fail(MSG_GONE);
-        if (hasCart(player, horseId)) return Outcome.fail(MSG_CART);
+        if (cartBlocks(player, horseId)) return Outcome.fail(MSG_CART);
         MinecraftServer server = ((ServerLevel) player.level()).getServer();
         if (server == null) return Outcome.fail(MSG_FAILED);
 
@@ -383,7 +397,7 @@ public final class HorseManagement {
 
         UUID activeHorseId = HorseTracker.getActiveHorseId(playerId);
         if (activeHorseId != null && HorseTracker.findAllStoredHorsesOwnedBy(playerId).contains(activeHorseId)) {
-            announce(player, whistle(player, activeHorseId));
+            announce(player, activeHorseId, whistle(player, activeHorseId));
             return;
         }
 
@@ -391,7 +405,7 @@ public final class HorseManagement {
         if (horse != null) {
             IcysBetterHorses.LOGGER.debug("[whistle] {} whistled: summoning loaded horse {}",
                     player.getName().getString(), horse.getUUID());
-            announce(player, whistle(player, horse.getUUID()));
+            announce(player, horse.getUUID(), whistle(player, horse.getUUID()));
             return;
         }
 
@@ -406,21 +420,21 @@ public final class HorseManagement {
             IcysBetterHorses.LOGGER.debug("[whistle] no stored horse found for {}", playerId);
             return;
         }
-        announce(player, whistle(player, horseId));
+        announce(player, horseId, whistle(player, horseId));
     }
 
-    private static void announce(ServerPlayer player, Outcome outcome) {
+    private static void announce(ServerPlayer player, UUID horseId, Outcome outcome) {
         if (outcome.ok()) return;
         IcysBetterHorses.LOGGER.info("[whistle] {} got {}", player.getName().getString(), outcome.messageKey());
-        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(outcome.messageKey()));
+        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(wording(horseId, outcome.messageKey())));
     }
 
     private static Outcome summonToPlayer(AbstractHorse horse, ServerPlayer player) {
         IHorseData data = IHorseData.of(horse);
-        if (data.bh_hasCartGear()) return Outcome.fail(MSG_CART);
+        if (!HorsePlacement.cartAllowed(horse)) return Outcome.fail(MSG_CART);
         if (data.bh_getBond() <= 0) return Outcome.fail(MSG_NO_BOND);
         if (horse.distanceToSqr(player) > CALL_TELEPORT_DIST_SQ
-                && !HorsePlacement.teleport(horse, player.blockPosition())) return Outcome.fail(MSG_UNSAFE);
+                && !HorsePlacement.arrive(horse, player)) return Outcome.fail(MSG_UNSAFE);
         takeBackFromNpcs(horse);
         data.bh_setCommand(BhContent.COMMAND_FOLLOW.getKey());
         return Outcome.OK;
@@ -433,13 +447,16 @@ public final class HorseManagement {
         IHorseData.of(horse).bh_setNpcLockUntil(horse.level().getGameTime() + NPC_RECALL_LOCK_TICKS);
     }
 
-    private static boolean hasCart(ServerPlayer player, UUID id) {
+    private static boolean cartBlocks(ServerPlayer player, UUID id) {
         AbstractHorse horse = HorseTracker.getLoaded(id);
-        if (horse != null) return IHorseData.of(horse).bh_hasCartGear();
+        if (horse != null) return !HorsePlacement.cartAllowed(horse);
         CompoundTag tag = HorseTracker.getSnapshot(id);
         if (tag == null) return false;
-        return BhHorseStorage.contains(tag, "BH_Gear", new net.minecraft.world.item.ItemStack(ModItems.HORSE_CART),
+        boolean cart = BhHorseStorage.contains(tag, "BH_Gear", new net.minecraft.world.item.ItemStack(ModItems.HORSE_CART),
                 player.registryAccess());
+        ResourceLocation type = ResourceLocation.tryParse(tag.getString("id"));
+        return cart && (type == null || ModEntities.MULES.stream()
+                .noneMatch(mule -> type.equals(BuiltInRegistries.ENTITY_TYPE.getKey(mule))));
     }
 
     private static @Nullable AbstractHorse findCallableHorse(ServerPlayer player, UUID playerId) {

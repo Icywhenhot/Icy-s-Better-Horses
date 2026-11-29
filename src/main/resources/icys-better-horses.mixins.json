@@ -74,6 +74,7 @@
 		"GameRendererMixin",
 		"LivingEntityRendererMixin",
 		"EntityRenderDispatcherRiderMixin",
+		"HumanoidModelCartSeatMixin",
 		"MountFacingMixin",
 		"SiegeTowRenderMixin",
 		"SpyglassModListMixin"

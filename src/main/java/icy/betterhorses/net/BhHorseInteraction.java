@@ -112,7 +112,7 @@ public final class BhHorseInteraction {
             horse.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
             if (player instanceof ServerPlayer serverPlayer) {
                 serverPlayer.sendSystemMessage(
-                        Component.translatable("message.icys-better-horses.not_inventory_owner"));
+                        Component.translatable(data.bh_getBreed().noun("message.icys-better-horses.not_inventory_owner")));
             }
             return InteractionResult.CONSUME;
         }
@@ -159,7 +159,7 @@ public final class BhHorseInteraction {
         horse.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(
-                    Component.translatable("message.icys-better-horses.not_inventory_owner"));
+                    Component.translatable(data.bh_getBreed().noun("message.icys-better-horses.not_inventory_owner")));
         }
         return true;
     }
