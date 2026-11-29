@@ -262,7 +262,8 @@ public class IcysBetterHorses {
         };
 
         PacketDistributor.sendToPlayer(player,
-                new HorseManageResultPayload(horseId, action.ordinal(), outcome.ok(), outcome.messageKey()));
+                new HorseManageResultPayload(horseId, action.ordinal(), outcome.ok(),
+                        HorseManagement.wording(horseId, outcome.messageKey())));
         if (outcome.ok()) {
             if (action == HorseManageAction.WHISTLE) {
                 playWhistle(player);
@@ -532,10 +533,16 @@ public class IcysBetterHorses {
         if (horse.getControllingPassenger() != null && horse.getControllingPassenger() != player) {
             return;
         }
-        if (horse.getControllingPassenger() == player && horse.isInWater()
-                && IHorseData.of(horse).bh_getBreed().isSkeleton()) {
-            ((IHorseAbilityHost) horse).bh_activateAbility(BhContent.DROWNED_RIDER.key());
-            return;
+        if (horse.getControllingPassenger() == player && horse.isInWater()) {
+            HorseBreed breed = IHorseData.of(horse).bh_getBreed();
+            if (breed.isSkeleton()) {
+                ((IHorseAbilityHost) horse).bh_activateAbility(BhContent.DROWNED_RIDER.key());
+                return;
+            }
+            if (breed.isDrowned()) {
+                ((IHorseAbilityHost) horse).bh_activateAbility(BhContent.DROWNED_LUNGS.key());
+                return;
+            }
         }
         horse.standIfPossible();
         if (horse.isStanding() && BhFeature.REAR_NEIGH.on() && IHorseData.of(horse).bh_getBreed().neighs()) {

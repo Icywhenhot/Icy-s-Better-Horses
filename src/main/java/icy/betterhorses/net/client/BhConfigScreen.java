@@ -79,6 +79,9 @@ public final class BhConfigScreen {
         BhTuning start = BhConfig.tuningView();
         int[] nums = {start.bondAmount(), start.bondMinutes(), start.spawnWeight(),
                 start.groupMin(), start.groupMax(), start.reviveLevels(), start.reviveBondLoss(), start.maxBondedHorses()};
+        BhTuning fresh = BhTuning.defaults();
+        int[] defaults = {fresh.bondAmount(), fresh.bondMinutes(), fresh.spawnWeight(),
+                fresh.groupMin(), fresh.groupMax(), fresh.reviveLevels(), fresh.reviveBondLoss(), fresh.maxBondedHorses()};
         double[] floor = {start.spawnFloor()};
         int[] whistle = {start.whistleRange()};
         BhTuning.Dismount[] dismount = {start.dismount()};
@@ -89,14 +92,14 @@ public final class BhConfigScreen {
             tuning.addEntry(eb.startTextDescription(
                     Component.translatable("config.icys-better-horses.server_managed")).build());
         }
-        tuning.addEntry(bh_number(eb, "bond_per_interval", nums, 0, 0, 100));
-        tuning.addEntry(bh_number(eb, "bond_interval_minutes", nums, 1, 1, 1440));
-        tuning.addEntry(bh_number(eb, "spawn_weight", nums, 2, 0, 1000));
-        tuning.addEntry(bh_number(eb, "spawn_group_min", nums, 3, 1, 32));
-        tuning.addEntry(bh_number(eb, "spawn_group_max", nums, 4, 1, 32));
-        tuning.addEntry(bh_number(eb, "revive_xp_levels", nums, 5, 0, 1000));
-        tuning.addEntry(bh_number(eb, "revive_bond_loss", nums, 6, 0, 100));
-        tuning.addEntry(bh_number(eb, "max_bonded_horses", nums, 7, 0, 1000));
+        tuning.addEntry(bh_number(eb, "bond_per_interval", nums, 0, 0, 100, defaults[0]));
+        tuning.addEntry(bh_number(eb, "bond_interval_minutes", nums, 1, 1, 1440, defaults[1]));
+        tuning.addEntry(bh_number(eb, "spawn_weight", nums, 2, 0, 1000, defaults[2]));
+        tuning.addEntry(bh_number(eb, "spawn_group_min", nums, 3, 1, 32, defaults[3]));
+        tuning.addEntry(bh_number(eb, "spawn_group_max", nums, 4, 1, 32, defaults[4]));
+        tuning.addEntry(bh_number(eb, "revive_xp_levels", nums, 5, 0, 1000, defaults[5]));
+        tuning.addEntry(bh_number(eb, "revive_bond_loss", nums, 6, 0, 100, defaults[6]));
+        tuning.addEntry(bh_number(eb, "max_bonded_horses", nums, 7, 0, 1000, defaults[7]));
         tuning.addEntry(bh_whistle(eb, whistle));
         tuning.addEntry(eb.startEnumSelector(Component.translatable("config.icys-better-horses.dismount_command"),
                         BhTuning.Dismount.class, dismount[0])
@@ -251,8 +254,8 @@ public final class BhConfigScreen {
     private static AbstractConfigListEntry<Boolean> bh_ability(
             ConfigEntryBuilder eb, BhAbility ability, Map<BhAbility, Boolean> picks) {
         String base = "config.icys-better-horses.ability." + ability.key();
-        return eb.startBooleanToggle(Component.translatable(base), picks.getOrDefault(ability, true))
-                .setDefaultValue(true)
+        return eb.startBooleanToggle(Component.translatable(base), picks.getOrDefault(ability, ability.fresh()))
+                .setDefaultValue(ability.fresh())
                 .setTooltip(Component.translatable(base + ".desc"))
                 .setSaveConsumer(value -> picks.put(ability, value))
                 .build();
@@ -332,11 +335,12 @@ public final class BhConfigScreen {
     }
 
     private static AbstractConfigListEntry<Integer> bh_number(
-            ConfigEntryBuilder eb, String key, int[] values, int index, int min, int max) {
+            ConfigEntryBuilder eb, String key, int[] values, int index, int min, int max, int fallback) {
         String base = "config.icys-better-horses." + key;
         return eb.startIntField(Component.translatable(base), values[index])
                 .setMin(min)
                 .setMax(max)
+                .setDefaultValue(fallback)
                 .setTooltip(Component.translatable(base + ".tooltip"))
                 .setSaveConsumer(value -> values[index] = value)
                 .build();

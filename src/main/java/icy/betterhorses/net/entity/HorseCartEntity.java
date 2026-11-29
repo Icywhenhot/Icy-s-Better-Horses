@@ -7,6 +7,7 @@ import icy.betterhorses.net.BhFeature;
 import icy.betterhorses.net.IcysBetterHorses;
 import icy.betterhorses.net.BhHorseSteering;
 import icy.betterhorses.net.BhWaterline;
+import icy.betterhorses.net.feature.SwimBoost;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.BhRiderSeat;
 import icy.betterhorses.net.ModEntities;
@@ -709,6 +710,13 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
         this.setDeltaMovement(Vec3.ZERO);
     }
 
+    public void followTeleport(AbstractHorse boundHorse) {
+        this.ejectPassengers();
+        this.settled = false;
+        this.teleportTo(boundHorse.getX(), boundHorse.getY(), boundHorse.getZ());
+        this.followHorse(boundHorse);
+    }
+
     private void settle(AbstractHorse boundHorse, Vec3 hitch) {
         float horseYaw = boundHorse.yBodyRot + YAW_OFFSET;
         if (!this.settled) {
@@ -727,7 +735,7 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
             this.slackYaw = horseYaw - Math.copySign(MAX_SLACK, lag);
         }
 
-        boolean swimming = boundHorse.isInWater() && !boundHorse.onGround();
+        boolean swimming = boundHorse.isInWater() && !boundHorse.onGround() && !SwimBoost.sinks(boundHorse);
         double surface = swimming ? BhWaterline.surface(this.level(), hitch.x, hitch.y, hitch.z) : Double.NaN;
         float floatTarget = Double.isNaN(surface) ? 0.0F : (float) Math.max(0.0D, surface - FLOAT_DRAFT - hitch.y);
         this.lift += (floatTarget - this.lift) * FLOAT_EASE;

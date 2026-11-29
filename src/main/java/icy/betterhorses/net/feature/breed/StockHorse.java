@@ -11,6 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
@@ -18,15 +19,18 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public final class StockHorse implements BreedAbility {
 
     private boolean seeing;
+    private @Nullable Player viewer;
 
-    private static final int VISION_DURATION = 300;
+    private static final int VISION_DURATION = 400;
     private static final int VISION_REFRESH = 100;
+    private static final int VISION_FADE = 40;
     private static final int HERD_INTERVAL = 10;
     private static final Tune FEED_INTERVAL = Tune.of("stock_horse", "feed_every", 100.0D).within(1.0D, 72000.0D);
     private static final Tune HERD_RADIUS = Tune.of("stock_horse", "herd_radius", 20.0D).within(0.0D, 128.0D);
@@ -41,13 +45,17 @@ public final class StockHorse implements BreedAbility {
         Player rider = BhBreedAbilities.rider(horse);
         boolean dark = rider != null && BhAbility.APPALOOSA_NIGHT.on(data)
                 && BhBreedAbilities.isDarkOutside(horse);
-        if (dark && horse.tickCount % VISION_REFRESH == 0) {
+        if (dark && (horse.tickCount % VISION_REFRESH == 0 || !seeing || rider != viewer)) {
             BhBreedAbilities.applyQuietEffect(rider, MobEffects.NIGHT_VISION, VISION_DURATION, 0);
         }
         if (dark && !seeing) {
             BhSurge.pulse(data, 0, 2);
         }
+        if (viewer != null && (!dark || rider != viewer)) {
+            fade(viewer);
+        }
         seeing = dark;
+        viewer = dark ? rider : null;
 
         if (BhAbility.APPALOOSA_HERD.tier(data) >= 1 && rider != null
                 && !data.bh_isAbilityPaused() && horse.tickCount % HERD_INTERVAL == 0
@@ -58,6 +66,16 @@ public final class StockHorse implements BreedAbility {
                 && horse.tickCount % FEED_INTERVAL.ticks() == 0 && feed(horse, data)) {
             BhSurge.pulse(data, 0, 1);
         }
+    }
+
+    private static void fade(Player player) {
+        MobEffectInstance vision = player.getEffect(MobEffects.NIGHT_VISION);
+        if (vision == null || vision.isVisible() || vision.getAmplifier() != 0
+                || vision.getDuration() > VISION_DURATION || vision.getDuration() <= VISION_FADE) {
+            return;
+        }
+        player.removeEffect(MobEffects.NIGHT_VISION);
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, VISION_FADE, 0, false, false, true));
     }
 
     private boolean herd(AbstractHorse horse) {
