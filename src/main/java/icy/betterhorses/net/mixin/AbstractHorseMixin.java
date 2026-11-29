@@ -1673,7 +1673,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         if (BhHorseInteraction.riderMayLeadPillion(self, this)) return;
         self.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.sendSystemMessage(Component.translatable("message.icys-better-horses.not_owner"));
+            serverPlayer.sendSystemMessage(Component.translatable(this.bh_getBreed().noun("message.icys-better-horses.not_owner")));
         }
         if (player.getVehicle() == self) {
             player.stopRiding();
@@ -1730,7 +1730,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
         this.bh_setOwner(player.getUUID());
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.sendSystemMessage(Component.translatable("message.icys-better-horses.claimed"));
+            serverPlayer.sendSystemMessage(Component.translatable(this.bh_getBreed().noun("message.icys-better-horses.claimed")));
             BhCriteria.fire(serverPlayer, BhCriteria.OWN_HORSE);
             BhCriteria.fireBreed(serverPlayer, this.bh_getBreed());
             BhCriteria.fireOwnedHorseCount(serverPlayer);

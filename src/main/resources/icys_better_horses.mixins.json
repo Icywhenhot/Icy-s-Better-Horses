@@ -76,6 +76,7 @@
 		"GameRendererMixin",
 		"LivingEntityRendererMixin",
 		"EntityRenderDispatcherRiderMixin",
+		"HumanoidModelCartSeatMixin",
 		"MountFacingMixin",
 		"SpyglassModListMixin"
 	],

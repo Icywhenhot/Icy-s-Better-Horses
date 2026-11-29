@@ -191,6 +191,22 @@ public enum HorseBreed {
         return archetype == BreedArchetype.MULE;
     }
 
+    public boolean spawns() {
+        return BhBreedData.of(this).spawnWeight() > 0;
+    }
+
+    public static HorseBreed anySpawning(RandomSource random) {
+        List<HorseBreed> pool = new ArrayList<>();
+        for (int i = 0; i < HORSE_BREED_COUNT; i++) {
+            if (VALUES[i].spawns()) pool.add(VALUES[i]);
+        }
+        return pool.isEmpty() ? fromId(random.nextInt(HORSE_BREED_COUNT)) : pool.get(random.nextInt(pool.size()));
+    }
+
+    public String noun(String key) {
+        return isDonkey() ? key + ".donkey" : isMule() ? key + ".mule" : key;
+    }
+
     public boolean isSkeleton() {
         return this == SKELETON_SPECIES || archetype == BreedArchetype.SKELETON;
     }
@@ -258,13 +274,13 @@ public enum HorseBreed {
         List<HorseBreed> matches = new ArrayList<>();
         for (HorseBreed breed : VALUES) {
             if (!breed.isRealBreed() || breed.isDonkey() || breed.isMule() || breed.isUndead() || breed.isWild()) continue;
-            if (biome.is(breed.biomeTag())) {
+            if (biome.is(breed.biomeTag()) && breed.spawns()) {
                 matches.add(breed);
             }
         }
         if (matches.isEmpty()) {
             for (HorseBreed breed : VALUES) {
-                if (breed.isRealBreed() && !breed.isDonkey() && !breed.isMule() && !breed.isUndead() && !breed.isWild() && biome.is(breed.moddedTag)) matches.add(breed);
+                if (breed.isRealBreed() && !breed.isDonkey() && !breed.isMule() && !breed.isUndead() && !breed.isWild() && biome.is(breed.moddedTag) && breed.spawns()) matches.add(breed);
             }
         }
         return matches;
@@ -273,12 +289,15 @@ public enum HorseBreed {
     public static HorseBreed pickDonkey(Holder<Biome> biome, RandomSource random) {
         List<HorseBreed> donkeys = new ArrayList<>();
         List<HorseBreed> here = new ArrayList<>();
+        List<HorseBreed> all = new ArrayList<>();
         for (HorseBreed breed : VALUES) {
             if (!breed.isDonkey()) continue;
+            all.add(breed);
+            if (!breed.spawns()) continue;
             donkeys.add(breed);
             if (biome.is(breed.biomeTag)) here.add(breed);
         }
-        List<HorseBreed> pool = here.isEmpty() ? donkeys : here;
+        List<HorseBreed> pool = !here.isEmpty() ? here : !donkeys.isEmpty() ? donkeys : all;
         return pool.get(random.nextInt(pool.size()));
     }
 
