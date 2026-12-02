@@ -20,6 +20,7 @@ import icy.betterhorses.net.BhGears;
 import icy.betterhorses.net.BhSurge;
 import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.BhCriteria;
+import icy.betterhorses.net.BhStamps;
 import icy.betterhorses.net.HorseBreed;
 import icy.betterhorses.net.HorseStabilizerState;
 import icy.betterhorses.net.HorseTracker;
@@ -465,7 +466,17 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         bh_applyBondAttributes();
         if (previous < max && this.bh_bond >= max) {
             bh_awardOwner(BhCriteria.BOND_MAX);
+            bh_stampOwner(BhStamps.BONDED);
         }
+    }
+
+    @Unique
+    private void bh_stampOwner(String kind) {
+        AbstractHorse self = (AbstractHorse) (Object) this;
+        UUID owner = this.bh_getOwner();
+        MinecraftServer server = self.level().getServer();
+        if (self.level().isClientSide() || owner == null || server == null) return;
+        BhStamps.award(server.getPlayerList().getPlayer(owner), this.bh_getBreed(), kind);
     }
 
     @Unique
@@ -1727,6 +1738,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             BhCriteria.fire(serverPlayer, BhCriteria.OWN_HORSE);
             BhCriteria.fireBreed(serverPlayer, this.bh_getBreed());
             BhCriteria.fireOwnedHorseCount(serverPlayer);
+            BhStamps.award(serverPlayer, this.bh_getBreed(), BhStamps.TAMED);
         }
     }
 

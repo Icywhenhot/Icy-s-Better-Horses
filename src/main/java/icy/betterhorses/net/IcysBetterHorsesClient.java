@@ -35,6 +35,7 @@ import icy.betterhorses.net.entity.IcelandicHorse;
 import icy.betterhorses.net.entity.BhUndeadHorse;
 import icy.betterhorses.net.ModMenus;
 import icy.betterhorses.net.client.CartScreen;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
 import icy.betterhorses.net.network.BhRearPayload;
 import icy.betterhorses.net.network.BhChargePayload;
@@ -59,6 +60,12 @@ import icy.betterhorses.net.client.RiderPanel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.ChatFormatting;
+import icy.betterhorses.net.client.BhHandbookPreview;
+import icy.betterhorses.net.client.BhHandbookNotes;
+import icy.betterhorses.net.client.BhModMenuIntegration;
+import icy.lib.IcyBooks;
+import icy.lib.gecko.cache.GeckoLibResources;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.locale.Language;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -67,6 +74,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import net.minecraft.world.entity.Entity;
@@ -78,21 +86,9 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.UUID;
-import com.klikli_dev.modonomicon.client.render.page.PageRendererRegistry;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.PackType;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import com.klikli_dev.modonomicon.data.BookDataManager;
 import icy.betterhorses.net.network.TuningPayload;
 import icy.betterhorses.net.tuning.Tuning;
-import icy.betterhorses.net.book.BhBreedCoatsPage;
-import icy.betterhorses.net.book.BhCartModelsPage;
-import icy.betterhorses.net.book.BhChargeMeterPage;
 import icy.betterhorses.net.client.BhClientCaches;
-import icy.betterhorses.net.client.book.BhBreedCoatsPageRenderer;
-import icy.betterhorses.net.client.book.BhCartModelsPageRenderer;
-import icy.betterhorses.net.client.book.BhChargeMeterPageRenderer;
 
 public class IcysBetterHorsesClient implements ClientModInitializer {
 
@@ -117,6 +113,26 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        GeckoLibResources.registerNamespace(IcysBetterHorses.MOD_ID);
+        IcyBooks.preview(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "breed_preview"), new BhHandbookPreview());
+        IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhHandbookPreview::stamps);
+        IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhHandbookNotes::fill);
+        IcyBooks.action(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "open_config"), () -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (FabricLoader.getInstance().isModLoaded("cloth-config")) {
+                mc.gui.setScreen(BhModMenuIntegration.buildScreen(mc.gui.screen()));
+            } else if (mc.player != null) {
+                mc.player.sendSystemMessage(Component.translatable("handbook.icys-better-horses.settings.no_cloth"));
+            }
+        });
+        Map.of(
+                "kofi", "https://ko-fi.com/icywhenhot_icy",
+                "patreon", "https://www.patreon.com/Icywhenhot",
+                "youtube", "https://www.youtube.com/@IcywhenhotMC",
+                "modrinth", "https://modrinth.com/mod/icys-better-horses",
+                "curseforge", "https://www.curseforge.com/minecraft/mc-mods/icys-better-horses"
+        ).forEach((key, url) -> IcyBooks.action(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "credits_" + key),
+                () -> ConfirmLinkScreen.confirmLinkNow(Minecraft.getInstance().gui.screen(), url)));
         CALL_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.icys-better-horses.call",
                 InputConstants.Type.KEYSYM,
@@ -177,21 +193,6 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
         BhTackTextures.register();
         BhNamedCoats.register();
         BhBreedCarpets.register();
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
-                new SimpleSynchronousResourceReloadListener() {
-                    @Override
-                    public Identifier getFabricId() {
-                        return Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "book_text");
-                    }
-
-                    @Override
-                    public void onResourceManagerReload(ResourceManager manager) {
-                        Minecraft mc = Minecraft.getInstance();
-                        if (mc.level != null && BookDataManager.get().areBooksBuilt()) {
-                            BookDataManager.get().prerenderMarkdown(mc.level.registryAccess());
-                        }
-                    }
-                });
         BhJumpClips.register();
         EntityRendererRegistry.register(ModEntities.LARGE_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
@@ -317,21 +318,6 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
                 new ClydesdaleHorseRenderer(context,
                         BhModelLayers.CLYDESDALE_HORSE,
                         BhModelLayers.CLYDESDALE_HORSE_BABY));
-
-        PageRendererRegistry.registerPageRenderer(
-                BhBreedCoatsPage.ID,
-                page -> new BhBreedCoatsPageRenderer(
-                        (BhBreedCoatsPage) page));
-
-        PageRendererRegistry.registerPageRenderer(
-                BhCartModelsPage.ID,
-                page -> new BhCartModelsPageRenderer(
-                        (BhCartModelsPage) page));
-
-        PageRendererRegistry.registerPageRenderer(
-                BhChargeMeterPage.ID,
-                page -> new BhChargeMeterPageRenderer(
-                        (BhChargeMeterPage) page));
 
         registerClientHandlers();
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {

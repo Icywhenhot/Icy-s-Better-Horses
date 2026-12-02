@@ -6,16 +6,16 @@ import icy.betterhorses.net.entity.CartType;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.phys.Vec3;
-import com.geckolib.constant.DataTickets;
-import com.geckolib.constant.dataticket.DataTicket;
-import com.geckolib.renderer.GeoEntityRenderer;
-import com.geckolib.renderer.base.BoneSnapshots;
-import com.geckolib.renderer.base.GeoRenderState;
-import com.geckolib.renderer.base.RenderPassInfo;
+import icy.lib.gecko.constant.DataTickets;
+import icy.lib.gecko.constant.dataticket.DataTicket;
+import icy.lib.gecko.renderer.GeoEntityRenderer;
+import icy.lib.gecko.renderer.base.BoneSnapshots;
+import icy.lib.gecko.renderer.base.GeoEntityRenderState;
+import icy.lib.gecko.renderer.base.GeoRenderState;
+import icy.lib.gecko.renderer.base.RenderPassInfo;
 
-public final class HorseCartRenderer extends GeoEntityRenderer<HorseCartEntity, EntityRenderState> {
+public final class HorseCartRenderer extends GeoEntityRenderer<HorseCartEntity> {
 
     private static final DataTicket<Boolean> HAS_CHEST =
             DataTicket.create("bh_cart_has_chest", Boolean.class);
@@ -44,7 +44,7 @@ public final class HorseCartRenderer extends GeoEntityRenderer<HorseCartEntity, 
     }
 
     @Override
-    public void adjustModelBonesForRender(RenderPassInfo<EntityRenderState> pass, BoneSnapshots snapshots) {
+    public void adjustModelBonesForRender(RenderPassInfo<GeoEntityRenderState> pass, BoneSnapshots snapshots) {
         super.adjustModelBonesForRender(pass, snapshots);
 
         if (!pass.renderState().getOrDefaultGeckolibData(HAS_CHEST, false)) {
@@ -86,13 +86,13 @@ public final class HorseCartRenderer extends GeoEntityRenderer<HorseCartEntity, 
     }
 
     @Override
-    protected void applyRotations(RenderPassInfo<EntityRenderState> pass, PoseStack poseStack, float nativeScale) {
-        super.applyRotations(pass, poseStack, nativeScale);
+    protected void applyRotations(RenderPassInfo<GeoEntityRenderState> pass, PoseStack poseStack) {
+        super.applyRotations(pass, poseStack);
         poseStack.mulPose(Axis.XP.rotationDegrees(pass.getOrDefaultGeckolibData(TILT, 0.0F)));
     }
 
     @Override
-    public void extractRenderState(HorseCartEntity entity, EntityRenderState state, float partialTick) {
+    public void extractRenderState(HorseCartEntity entity, GeoEntityRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
 
         state.addGeckolibData(HAS_CHEST, entity.hasChest());

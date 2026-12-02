@@ -1,0 +1,20 @@
+{
+  "class": "skeleton",
+  "sort": 11,
+  "stamps": "undead",
+  "icon": {
+    "texture": "portraits/skeleton"
+  },
+  "portrait_item": "icys-better-horses:skeleton_horse_spawn_egg",
+  "build": 3,
+  "biomes": [
+    {
+      "item": "minecraft:wheat",
+      "name": "handbook.icys-better-horses.biome.plains"
+    },
+    {
+      "item": "minecraft:cornflower",
+      "name": "handbook.icys-better-horses.biome.meadow"
+    }
+  ]
+}

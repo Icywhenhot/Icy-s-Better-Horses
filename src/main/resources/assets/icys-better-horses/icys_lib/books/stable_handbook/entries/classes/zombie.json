@@ -1,0 +1,8 @@
+{
+  "min_speed": 8,
+  "max_speed": 11,
+  "min_jump": 2,
+  "max_jump": 4,
+  "min_health": 39,
+  "max_health": 54
+}

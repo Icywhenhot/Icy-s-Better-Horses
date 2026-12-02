@@ -1,16 +1,16 @@
 package icy.betterhorses.net.client.render;
 
-import com.geckolib.constant.DataTickets;
-import com.geckolib.constant.dataticket.DataTicket;
-import com.geckolib.renderer.GeoObjectRenderer;
-import com.geckolib.renderer.base.BoneSnapshots;
-import com.geckolib.renderer.base.GeoRenderState;
-import com.geckolib.renderer.base.RenderPassInfo;
+import icy.lib.gecko.constant.DataTickets;
+import icy.lib.gecko.constant.dataticket.DataTicket;
+import icy.lib.gecko.renderer.GeoObjectRenderer;
+import icy.lib.gecko.renderer.base.BoneSnapshots;
+import icy.lib.gecko.renderer.base.GeoRenderState;
+import icy.lib.gecko.renderer.base.RenderPassInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
-import com.geckolib.model.GeoModel;
+import icy.lib.gecko.model.GeoModel;
 
 public final class HorseStabilizerGeoRenderer
         extends GeoObjectRenderer<HorseStabilizerAnimatable, Void, GeoRenderState.Impl> {

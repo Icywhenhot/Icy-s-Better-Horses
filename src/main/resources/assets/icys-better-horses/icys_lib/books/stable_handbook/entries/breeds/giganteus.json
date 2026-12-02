@@ -1,0 +1,20 @@
+{
+  "class": "wild",
+  "sort": 50,
+  "stamps": "horses",
+  "icon": {
+    "texture": "portraits/giganteus"
+  },
+  "portrait_item": "icys-better-horses:giganteus_horse_spawn_egg",
+  "build": 5,
+  "biomes": [
+    {
+      "item": "minecraft:snowball",
+      "name": "handbook.icys-better-horses.biome.snowy"
+    },
+    {
+      "item": "minecraft:powder_snow_bucket",
+      "name": "handbook.icys-better-horses.biome.peaks"
+    }
+  ]
+}

@@ -39,7 +39,7 @@ public class BhModMenuIntegration implements ModMenuApi {
         return BhModMenuIntegration::buildScreen;
     }
 
-    private static Screen buildScreen(Screen parent) {
+    public static Screen buildScreen(Screen parent) {
         ConfigBuilder builder = ConfigBuilder.create()
                 .setParentScreen(parent)
                 .setTitle(Component.translatable("config.icys-better-horses.title"));
@@ -162,9 +162,7 @@ public class BhModMenuIntegration implements ModMenuApi {
             if (rows.isEmpty()) {
                 continue;
             }
-            breeds.addEntry(eb.startSubCategory(Component.translatable(
-                    "book.icys-better-horses.stable_handbook.classes.breed_"
-                            + breed.name().toLowerCase(Locale.ROOT) + ".name"), rows)
+            breeds.addEntry(eb.startSubCategory(breed.displayName(), rows)
                     .setExpanded(false)
                     .build());
         }

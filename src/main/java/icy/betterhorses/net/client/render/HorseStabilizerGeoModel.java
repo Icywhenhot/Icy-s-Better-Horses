@@ -2,8 +2,8 @@ package icy.betterhorses.net.client.render;
 
 import icy.betterhorses.net.IcysBetterHorses;
 import net.minecraft.resources.Identifier;
-import com.geckolib.model.GeoModel;
-import com.geckolib.renderer.base.GeoRenderState;
+import icy.lib.gecko.model.GeoModel;
+import icy.lib.gecko.renderer.base.GeoRenderState;
 
 public final class HorseStabilizerGeoModel extends GeoModel<HorseStabilizerAnimatable> {
     private static final Identifier MODEL =

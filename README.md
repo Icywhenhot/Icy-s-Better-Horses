@@ -15,7 +15,7 @@ A Fabric mod for Minecraft 26.2 that turns horses from an early-game novelty int
 - **Upgraded Saddle**: unlocks four gear slots for a chest, hooves, medkit, and stabilizer.
 - **Horse carts**: a four-seat cart your horse tows, with an optional double chest of cargo.
 - **Riding improvements**: auto-ride, free look, leaf passthrough, water floating, higher step height, and two riders per horse.
-- **Stable Handbook**: an in-game Modonomicon guide covering all of it.
+- **Stable Handbook**: an in-game guide covering all of it.
 
 Full detail on each: **[the wiki](https://icywhenhot.github.io/Icy-s-Better-Horses/)**.
 
@@ -26,7 +26,7 @@ Full detail on each: **[the wiki](https://icywhenhot.github.io/Icy-s-Better-Hors
 | Minecraft | 26.2 |
 | Loader | Fabric 0.19.3+ |
 | Java | 25 or newer |
-| Required | Fabric API, GeckoLib 5.5.0+, Modonomicon |
+| Required | Fabric API, updated Icy's Lib 1.2.0 |
 | Optional | Mod Menu + Cloth Config, for the in-game settings screen |
 
 ## Configuration

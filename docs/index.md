@@ -39,11 +39,11 @@ Vanilla horses are an early-game novelty you abandon the moment you find elytra.
 | Minecraft | 26.2 |
 | Mod loader | Fabric, loader 0.19.3+ |
 | Java | 25 or newer |
-| Required | [Fabric API](https://modrinth.com/mod/fabric-api), [GeckoLib](https://modrinth.com/mod/geckolib) 5.5.0+, [Modonomicon](https://modrinth.com/mod/modonomicon) |
+| Required | [Fabric API](https://modrinth.com/mod/fabric-api), updated Icy's Lib 1.2.0 |
 | Optional | [Mod Menu](https://modrinth.com/mod/modmenu) and [Cloth Config](https://modrinth.com/mod/cloth-config) for the in-game settings screen |
 
 {: .note }
-> Modonomicon is a **hard** dependency and the game will not start without it. It powers the in-game **Stable Handbook**, which covers the same ground as this wiki from inside the world.
+> Icy's Lib powers the in-game **Stable Handbook** and renders the carts and stabilizers.
 
 ## Where to start
 

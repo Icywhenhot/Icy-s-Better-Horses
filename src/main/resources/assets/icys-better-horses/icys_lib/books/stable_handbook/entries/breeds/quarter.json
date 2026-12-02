@@ -1,0 +1,20 @@
+{
+  "class": "race",
+  "sort": 12,
+  "stamps": "horses",
+  "icon": {
+    "texture": "portraits/quarter"
+  },
+  "portrait_item": "icys-better-horses:quarter_horse_spawn_egg",
+  "build": 3,
+  "biomes": [
+    {
+      "item": "minecraft:wheat",
+      "name": "handbook.icys-better-horses.biome.plains"
+    },
+    {
+      "item": "minecraft:acacia_sapling",
+      "name": "handbook.icys-better-horses.biome.savanna"
+    }
+  ]
+}

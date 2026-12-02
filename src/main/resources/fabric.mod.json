@@ -35,8 +35,7 @@
 		"minecraft": "~26.2",
 		"java": ">=25",
 		"fabric-api": "*",
-		"geckolib": ">=5.5.0",
-		"modonomicon": "*"
+		"icys_lib": ">=1.2.0"
 	},
 	"suggests": {
 		"modmenu": "*",

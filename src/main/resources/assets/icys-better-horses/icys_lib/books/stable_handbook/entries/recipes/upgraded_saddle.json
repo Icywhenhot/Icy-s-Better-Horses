@@ -1,0 +1,17 @@
+{
+  "sort": 0,
+  "icon": {
+    "item": "icys-better-horses:upgraded_saddle"
+  },
+  "recipe": [
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:saddle",
+    "minecraft:diamond",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+  ]
+}

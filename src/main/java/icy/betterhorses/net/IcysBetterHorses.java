@@ -54,7 +54,6 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import icy.betterhorses.net.book.BhBookPages;
 import icy.betterhorses.net.network.HorseRosterEntry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.MinecraftServer;
@@ -97,7 +96,7 @@ public class IcysBetterHorses implements ModInitializer {
         BhBreedLoader.register();
         BhHorseSpawnRules.installSpawnPlacementOverride();
         BhCriteria.init();
-        BhBookPages.init();
+        BhStamps.init();
         BhCommands.register();
         registerPackets();
         registerServerHandlers();
@@ -241,7 +240,9 @@ public class IcysBetterHorses implements ModInitializer {
             BhCriteria.fire(player, BhCriteria.HORSE_COUNT, roster.size());
             for (HorseRosterEntry entry : roster) {
                 Identifier breedId = Identifier.tryParse(entry.breedId());
-                BhCriteria.fireBreed(player, HorseBreed.byId(breedId != null ? breedId.getPath() : entry.breedId()));
+                HorseBreed breed = HorseBreed.byId(breedId != null ? breedId.getPath() : entry.breedId());
+                BhCriteria.fireBreed(player, breed);
+                BhStamps.award(player, breed, BhStamps.TAMED);
             }
         }
     }

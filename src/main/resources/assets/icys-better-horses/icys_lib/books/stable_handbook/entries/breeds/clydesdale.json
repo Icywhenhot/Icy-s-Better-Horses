@@ -1,0 +1,20 @@
+{
+  "class": "draft",
+  "sort": 21,
+  "stamps": "horses",
+  "icon": {
+    "texture": "portraits/clydesdale"
+  },
+  "portrait_item": "icys-better-horses:clydesdale_horse_spawn_egg",
+  "build": 4,
+  "biomes": [
+    {
+      "item": "minecraft:emerald",
+      "name": "handbook.icys-better-horses.biome.windswept"
+    },
+    {
+      "item": "minecraft:spruce_sapling",
+      "name": "handbook.icys-better-horses.biome.taiga"
+    }
+  ]
+}

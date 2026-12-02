@@ -15,11 +15,11 @@ nav_order: 16
 
 ### What do I need to run it?
 
-For the currently supported version, Minecraft **26.2**, Fabric loader **0.19.3+**, and **Java 25 or newer**. Required mods: [Fabric API](https://modrinth.com/mod/fabric-api), [GeckoLib](https://modrinth.com/mod/geckolib) 5.5.0+, and [Modonomicon](https://modrinth.com/mod/modonomicon).
+For Minecraft **26.2**, use Fabric Loader **0.19.3+**, **Java 25 or newer**, Fabric API, and the updated build of Icy's Lib **1.2.0**. [Fabric API](https://modrinth.com/mod/fabric-api)
 
-### The game won't start and it mentions Modonomicon.
+### The game won't start and it mentions Icy's Lib.
 
-Modonomicon is a **hard dependency**, not optional. Install it and the game will boot.
+Install the updated Icy's Lib **1.2.0** build for Fabric 26.2. It powers the Stable Handbook and renders the carts and stabilizers.
 
 ### Do I need Mod Menu and Cloth Config?
 

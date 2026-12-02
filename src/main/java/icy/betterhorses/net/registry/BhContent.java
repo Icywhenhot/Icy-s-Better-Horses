@@ -89,7 +89,7 @@ public final class BhContent {
     public static final Holder.Reference<ArchetypeType> MULE = register(BhRegistries.archetypeTypeRegistry(), "mule", ArchetypeType.builder()
             .speed(0.1620D, 0.3472D).health(15.0D, 50.0D).jump(0.38D, 1.02D)
             .bashDamage(1.25D).bashKnockback(1.0D)
-            .defaultChestRows(4).allowsChestAndRiders(false)
+            .defaultChestRows(4).allowsChestAndRiders(false).allowsLargeCart(true)
             .fallDamageWaiver(8.0D)
             .build());
 

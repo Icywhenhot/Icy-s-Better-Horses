@@ -69,14 +69,14 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jetbrains.annotations.Nullable;
 
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
-import com.geckolib.animation.object.PlayState;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.util.GeckoLibUtil;
+import icy.lib.gecko.animatable.GeoAnimatable;
+import icy.lib.gecko.animatable.instance.AnimatableInstanceCache;
+import icy.lib.gecko.animatable.manager.AnimatableManager;
+import icy.lib.gecko.animation.AnimationController;
+import icy.lib.gecko.animation.RawAnimation;
+import icy.lib.gecko.animation.object.PlayState;
+import icy.lib.gecko.animation.state.AnimationTest;
+import icy.lib.gecko.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,7 +85,7 @@ import java.util.UUID;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-public final class HorseCartEntity extends Entity implements GeoEntity {
+public final class HorseCartEntity extends Entity implements GeoAnimatable {
 
     public static final float WIDTH = 2.0F;
     public static final float HEIGHT = 1.5F;
