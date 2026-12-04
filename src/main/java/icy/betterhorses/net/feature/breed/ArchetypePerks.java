@@ -36,6 +36,7 @@ public final class ArchetypePerks {
             Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "horse_road"));
 
     private static final String PATH_KEY = "path";
+    private static final String STRIDE_KEY = "stride";
     private static final int PATH_INTERVAL = 10;
     private static final int PATH_GRACE = 40;
     private static final double DEFAULT_STEP_HEIGHT = 1.125D;
@@ -47,6 +48,7 @@ public final class ArchetypePerks {
     public static final int FALL_BADGE = 3;
 
     private double pathBonus = -1.0D;
+    private double stride = -1.0D;
     private int graceUntil;
     private double mass = Double.NaN;
     private double armor = Double.NaN;
@@ -55,7 +57,7 @@ public final class ArchetypePerks {
     public void onBreedChanged(AbstractHorse horse, ArchetypeType arch) {
         BhHorseAttributes.apply(horse, Attributes.KNOCKBACK_RESISTANCE,
                 BhHorseAttributes.Source.ARCHETYPE, "mass",
-                knockbackResistance(arch), AttributeModifier.Operation.ADD_VALUE);
+                knockbackResistance(arch, tier(IHorseData.of(horse))), AttributeModifier.Operation.ADD_VALUE);
         double mult = arch.armorMultiplier();
         BhHorseAttributes.apply(horse, Attributes.ARMOR, BhHorseAttributes.Source.ARCHETYPE, "armor",
                 mult, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -64,7 +66,8 @@ public final class ArchetypePerks {
     }
 
     public void tick(AbstractHorse horse, IHorseData data, ArchetypeType arch) {
-        double wantedMass = knockbackResistance(arch);
+        int tier = tier(data);
+        double wantedMass = knockbackResistance(arch, tier);
         if (wantedMass != mass || arch.armorMultiplier() != armor) {
             mass = wantedMass;
             armor = arch.armorMultiplier();
@@ -75,13 +78,14 @@ public final class ArchetypePerks {
             step = wantedStep;
             horse.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(step);
         }
-        int heal = passiveHealInterval(arch);
+        int heal = passiveHealInterval(arch, tier);
         if (heal > 0 && horse.tickCount % heal == 0 && horse.getHealth() < horse.getMaxHealth()) {
             horse.heal(1.0F);
         }
 
         if (horse.tickCount % PATH_INTERVAL == 0) {
             updatePath(horse, data, arch);
+            updateStride(horse, arch, tier);
         }
         if (arch == BhContent.DONKEY.value() && horse.tickCount % GUARD_INTERVAL == 0 && BhAbility.DONKEY_GUARD.on()) {
             Guardian.hunt(horse, data);
@@ -118,19 +122,36 @@ public final class ArchetypePerks {
                 (int) Math.round(want * 100.0D)));
     }
 
+    private void updateStride(AbstractHorse horse, ArchetypeType arch, int tier) {
+        double want = BhBreedAbilities.rider(horse) == null ? 0.0D : riddenSpeedBonus(arch, tier);
+        if (want != stride) {
+            stride = want;
+            BhHorseAttributes.apply(horse, Attributes.MOVEMENT_SPEED,
+                    BhHorseAttributes.Source.ARCHETYPE, STRIDE_KEY, want,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        }
+    }
+
+    private static int tier(IHorseData data) {
+        return BhHorseTraits.bondTier(data.bh_getBond());
+    }
+
     public void clear(AbstractHorse horse) {
         pathBonus = -1.0D;
+        stride = -1.0D;
         graceUntil = 0;
         IHorseData.of(horse).bh_setPerkSurge(0);
         BhHorseAttributes.clear(horse, Attributes.MOVEMENT_SPEED,
                 BhHorseAttributes.Source.ARCHETYPE, PATH_KEY);
+        BhHorseAttributes.clear(horse, Attributes.MOVEMENT_SPEED,
+                BhHorseAttributes.Source.ARCHETYPE, STRIDE_KEY);
     }
 
-    public static double knockbackResistance(ArchetypeType arch) {
+    public static double knockbackResistance(ArchetypeType arch, int tier) {
         if (arch == BhContent.DRAFT.value() && !BhAbility.DRAFT_MASS.on()) {
             return 0.0D;
         }
-        return arch.knockbackResistance();
+        return arch.knockbackResistance(tier);
     }
 
     public static double stepHeight(ArchetypeType arch) {
@@ -140,11 +161,18 @@ public final class ArchetypePerks {
         return arch.stepHeight();
     }
 
-    public static int passiveHealInterval(ArchetypeType arch) {
+    public static int passiveHealInterval(ArchetypeType arch, int tier) {
         if (arch == BhContent.PONY.value() && !BhAbility.PONY_HEAL.on()) {
             return 0;
         }
-        return arch.passiveHealInterval();
+        return arch.passiveHealInterval(tier);
+    }
+
+    public static double riddenSpeedBonus(ArchetypeType arch, int tier) {
+        if (arch == BhContent.RACE.value() && !BhAbility.RACE_STRIDE.on()) {
+            return 0.0D;
+        }
+        return arch.riddenSpeedBonus(tier);
     }
 
     public static double pathSpeedBonus(ArchetypeType arch, int tier) {
@@ -168,11 +196,11 @@ public final class ArchetypePerks {
         return arch.suppressesRear();
     }
 
-    public static int medkitMultiplier(ArchetypeType arch) {
+    public static double medkitMultiplier(ArchetypeType arch, int tier) {
         if (arch == BhContent.WAR.value() && !BhAbility.WAR_MEDKIT.on()) {
-            return 1;
+            return 1.0D;
         }
-        return arch.medkitMultiplier();
+        return arch.medkitMultiplier(tier);
     }
 
     public static double fallDamageWaiver(ArchetypeType arch) {
@@ -209,7 +237,8 @@ public final class ArchetypePerks {
         SimpleContainer gear = data.bh_getGearContainer();
         gear.setItem(GearSlot.MEDKIT.ordinal(), ItemStack.EMPTY);
         gear.setChanged();
-        int duration = MEDKIT_TICKS.ticks() * medkitMultiplier(BhBreedData.of(data.bh_getBreedKey()).archetype());
+        int duration = (int) Math.round(MEDKIT_TICKS.ticks()
+                * medkitMultiplier(BhBreedData.of(data.bh_getBreedKey()).archetype(), tier(data)));
         for (MobEffectInstance effect : medkitEffects(duration)) {
             self.addEffect(effect);
         }

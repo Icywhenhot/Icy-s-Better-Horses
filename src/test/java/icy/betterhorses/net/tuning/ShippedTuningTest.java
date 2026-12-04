@@ -37,7 +37,9 @@ class ShippedTuningTest {
     }
 
     private static final ArchetypeType.Stats BLANK = new ArchetypeType.Stats(
-            0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, 1, 0, 0, false, 0, 0, 0, 0, 0, 0);
+            0, 0, 1, 1, 0, 0, ArchetypeType.Tiers.flat(0), 0, 0, 0, 0, 0, false, false, false,
+            ArchetypeType.Tiers.flat(1), ArchetypeType.Tiers.flat(0), ArchetypeType.Tiers.flat(0), false,
+            0, 0, 0, 0, 0, 0, ArchetypeType.Tiers.flat(0));
 
     private static final Map<String, ArchetypeType.Stats> EXPECTED = new TreeMap<>();
 
@@ -45,11 +47,12 @@ class ShippedTuningTest {
     static void setup() {
         EXPECTED.put("race", ArchetypeType.builder()
                 .speed(11 / 43.2D, 15 / 43.2D).health(15.0D, 20.0D).jump(0.72D, 1.02D)
-                .bashDamage(0.6D).bashKnockback(0.8D).defaultChestRows(3).stats());
+                .bashDamage(0.6D).bashKnockback(0.8D).defaultChestRows(3)
+                .riddenSpeedBonus(0.0D, 0.05D, 0.10D).stats());
         EXPECTED.put("war", ArchetypeType.builder()
                 .speed(9 / 43.2D, 15 / 43.2D).health(25.0D, 40.0D).jump(0.57D, 0.97D)
                 .bashDamage(1.5D).bashKnockback(1.2D).defaultChestRows(3)
-                .suppressesRear(true).medkitMultiplier(2).stats());
+                .suppressesRear(true).medkitMultiplier(2.0D, 2.5D, 3.0D).stats());
         EXPECTED.put("western", ArchetypeType.builder()
                 .speed(8 / 43.2D, 15 / 43.2D).health(15.0D, 30.0D).jump(0.57D, 0.84D)
                 .bashDamage(1.0D).bashKnockback(1.0D).defaultChestRows(3)
@@ -57,18 +60,18 @@ class ShippedTuningTest {
         EXPECTED.put("draft", ArchetypeType.builder()
                 .speed(7 / 43.2D, 10 / 43.2D).health(35.0D, 50.0D).jump(0.38D, 0.72D)
                 .bashDamage(1.25D).bashKnockback(2.0D).defaultChestRows(4).allowsChestAndRiders(true)
-                .baseSpookChance(0.05D).knockbackResistance(0.6D).allowsLargeCart(true).stats());
+                .baseSpookChance(0.05D).knockbackResistance(0.6D, 0.75D, 0.9D).allowsLargeCart(true).stats());
         EXPECTED.put("pony", ArchetypeType.builder()
                 .speed(8 / 43.2D, 13 / 43.2D).health(25.0D, 40.0D).jump(0.57D, 0.84D)
                 .bashDamage(0.75D).bashKnockback(0.8D).defaultChestRows(3)
-                .passiveHealInterval(400).walksOnPowderSnow(true).fallDamageWaiver(15.0D).stepHeight(2.0D).stats());
+                .passiveHealInterval(400, 300, 200).walksOnPowderSnow(true).fallDamageWaiver(15.0D).stepHeight(2.0D).stats());
         EXPECTED.put("donkey", ArchetypeType.builder()
                 .speed(0.1852D, 0.2778D).health(35.0D, 50.0D).jump(0.545D, 0.803D)
                 .bashDamage(1.5D).bashKnockback(1.0D).defaultChestRows(4)
                 .baseSpookChance(0.0D).stepHeight(2.0D).allowsLargeCart(true).armor(-0.25D).stats());
         EXPECTED.put("mule", ArchetypeType.builder()
                 .speed(0.1620D, 0.3472D).health(15.0D, 50.0D).jump(0.38D, 1.02D)
-                .bashDamage(1.25D).bashKnockback(1.0D).defaultChestRows(4).fallDamageWaiver(8.0D).stats());
+                .bashDamage(1.25D).bashKnockback(1.0D).defaultChestRows(4).allowsLargeCart(true).fallDamageWaiver(8.0D).stats());
         EXPECTED.put("none", ArchetypeType.builder()
                 .speed(0.1125D, 0.3375D).health(15.0D, 30.0D).jump(0.40D, 1.00D)
                 .bashDamage(1.0D).bashKnockback(1.0D).defaultChestRows(3).baseSpookChance(0.0D).stats());
@@ -82,7 +85,7 @@ class ShippedTuningTest {
                 .bashDamage(1.5D).bashKnockback(1.0D).defaultChestRows(3).baseSpookChance(0.0D).stats());
         EXPECTED.put("wild", ArchetypeType.builder()
                 .speed(7.0D / 43.2D, 14.0D / 43.2D).health(25.0D, 50.0D).jump(0.45D, 0.90D)
-                .bashDamage(1.5D).bashKnockback(1.2D).defaultChestRows(3).baseSpookChance(0.20D).stats());
+                .bashDamage(1.5D, 1.65D, 1.8D).bashKnockback(1.2D).defaultChestRows(3).baseSpookChance(0.20D).stats());
     }
 
     private static JsonObject json(Path p) throws IOException {
@@ -114,7 +117,7 @@ class ShippedTuningTest {
             assertEquals(want.highHealth(), got.highHealth(), 1e-9, n);
             assertEquals(want.lowJump(), got.lowJump(), 1e-5, n);
             assertEquals(want.highJump(), got.highJump(), 1e-5, n);
-            assertEquals(want.bashDamage(), got.bashDamage(), 1e-9, n);
+            assertTiers(want.bash(), got.bash(), n + " bash_damage");
             assertEquals(want.bashKnockback(), got.bashKnockback(), 1e-9, n);
             assertEquals(want.spook0(), got.spook0(), 1e-9, n);
             assertEquals(want.spook1(), got.spook1(), 1e-9, n);
@@ -123,9 +126,10 @@ class ShippedTuningTest {
             assertEquals(want.chestAndRiders(), got.chestAndRiders(), n);
             assertEquals(want.largeCart(), got.largeCart(), n);
             assertEquals(want.steady(), got.steady(), n);
-            assertEquals(want.medkitMultiplier(), got.medkitMultiplier(), n);
-            assertEquals(want.knockbackResistance(), got.knockbackResistance(), 1e-9, n);
-            assertEquals(want.healInterval(), got.healInterval(), n);
+            assertTiers(want.medkit(), got.medkit(), n + " medkit_multiplier");
+            assertTiers(want.knockback(), got.knockback(), n + " knockback_resistance");
+            assertTiers(want.heal(), got.heal(), n + " heal_interval");
+            assertTiers(want.riddenSpeed(), got.riddenSpeed(), n + " ridden_speed_bonus");
             assertEquals(want.powderSnow(), got.powderSnow(), n);
             assertEquals(want.road0(), got.road0(), 1e-9, n);
             assertEquals(want.road1(), got.road1(), 1e-9, n);
@@ -133,6 +137,12 @@ class ShippedTuningTest {
             assertEquals(want.fallWaiver(), got.fallWaiver(), 1e-9, n);
             assertEquals(want.stepHeight(), got.stepHeight(), 1e-9, n);
             assertEquals(want.armor(), got.armor(), 1e-9, n);
+        }
+    }
+
+    private static void assertTiers(ArchetypeType.Tiers want, ArchetypeType.Tiers got, String what) {
+        for (int i = 0; i < 3; i++) {
+            assertEquals(want.at(i), got.at(i), 1e-9, what + " tier " + i);
         }
     }
 

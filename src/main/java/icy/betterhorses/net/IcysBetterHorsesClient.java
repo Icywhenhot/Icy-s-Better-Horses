@@ -15,6 +15,7 @@ import icy.betterhorses.net.client.render.BhNamedCoats;
 import icy.betterhorses.net.client.render.BhTackTextures;
 import icy.betterhorses.net.client.render.DonkeyRenderer;
 import icy.betterhorses.net.client.render.MuleRenderer;
+import icy.betterhorses.net.client.render.AsinaraDonkeyModel;
 import icy.betterhorses.net.client.render.MiniatureDonkeyModel;
 import icy.betterhorses.net.client.render.LargeDonkeyModel;
 import icy.betterhorses.net.client.render.UndeadHorseRenderer;
@@ -27,6 +28,7 @@ import icy.betterhorses.net.client.render.TarpanHorseRenderer;
 import icy.betterhorses.net.client.render.ClydesdaleHorseRenderer;
 import icy.betterhorses.net.client.render.ShireHorseRenderer;
 import icy.betterhorses.net.client.render.HorseCartRenderer;
+import icy.betterhorses.net.client.render.rig.RigAssets;
 import icy.betterhorses.net.client.render.HaflingerHorseRenderer;
 import icy.betterhorses.net.client.render.IcelandicHorseRenderer;
 import icy.betterhorses.net.client.render.MediumHorseRenderer;
@@ -35,6 +37,7 @@ import icy.betterhorses.net.entity.IcelandicHorse;
 import icy.betterhorses.net.entity.BhUndeadHorse;
 import icy.betterhorses.net.ModMenus;
 import icy.betterhorses.net.client.CartScreen;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
 import icy.betterhorses.net.network.BhRearPayload;
 import icy.betterhorses.net.network.BhChargePayload;
@@ -57,6 +60,9 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import icy.betterhorses.net.network.HorseJumpPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.ChatFormatting;
+import icy.betterhorses.net.client.BhHandbookPreview;
+import icy.betterhorses.net.client.BhHandbookNotes;
+import icy.lib.IcyBooks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.locale.Language;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -65,6 +71,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import net.minecraft.world.entity.Entity;
@@ -91,19 +98,9 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.UUID;
-import com.klikli_dev.modonomicon.client.render.page.PageRendererRegistry;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.PackType;
-import com.klikli_dev.modonomicon.data.BookDataManager;
 import icy.betterhorses.net.network.TuningPayload;
 import icy.betterhorses.net.tuning.Tuning;
-import icy.betterhorses.net.book.BhBreedCoatsPage;
-import icy.betterhorses.net.book.BhCartModelsPage;
-import icy.betterhorses.net.book.BhChargeMeterPage;
 import icy.betterhorses.net.client.BhClientCaches;
-import icy.betterhorses.net.client.book.BhBreedCoatsPageRenderer;
-import icy.betterhorses.net.client.book.BhCartModelsPageRenderer;
-import icy.betterhorses.net.client.book.BhChargeMeterPageRenderer;
 
 @Mod(value = IcysBetterHorses.MOD_ID, dist = Dist.CLIENT)
 public class IcysBetterHorsesClient {
@@ -140,20 +137,30 @@ public class IcysBetterHorsesClient {
         NeoForge.EVENT_BUS.addListener(this::onEntityLeave);
         NeoForge.EVENT_BUS.addListener(this::onItemTooltip);
         RiderPanel.register();
+        IcyBooks.preview(Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "breed_preview"), new BhHandbookPreview());
+        IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "stable_handbook"), BhHandbookPreview::stamps);
+        IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "stable_handbook"), BhHandbookNotes::fill);
+        IcyBooks.action(Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "open_config"), () -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (ModList.get().isLoaded("cloth_config")) {
+                mc.setScreen(icy.betterhorses.net.client.BhConfigScreen.create(mc.screen));
+            } else if (mc.player != null) {
+                mc.player.sendSystemMessage(Component.translatable("handbook.icys-better-horses.settings.no_cloth"));
+            }
+        });
+        Map.of(
+                "kofi", "https://ko-fi.com/icywhenhot_icy",
+                "patreon", "https://www.patreon.com/Icywhenhot",
+                "youtube", "https://www.youtube.com/@IcywhenhotMC",
+                "modrinth", "https://modrinth.com/mod/icys-better-horses",
+                "curseforge", "https://www.curseforge.com/minecraft/mc-mods/icys-better-horses"
+        ).forEach((key, url) -> IcyBooks.action(Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "credits_" + key),
+                () -> ConfirmLinkScreen.confirmLinkNow(Minecraft.getInstance().screen, url)));
         if (ModList.get().isLoaded("cloth_config")) {
             modContainer.registerExtensionPoint(IConfigScreenFactory.class,
                     (container, parent) -> icy.betterhorses.net.client.BhConfigScreen.create(parent));
         }
 
-        PageRendererRegistry.registerPageRenderer(
-                BhBreedCoatsPage.ID,
-                page -> new BhBreedCoatsPageRenderer((BhBreedCoatsPage) page));
-        PageRendererRegistry.registerPageRenderer(
-                BhCartModelsPage.ID,
-                page -> new BhCartModelsPageRenderer((BhCartModelsPage) page));
-        PageRendererRegistry.registerPageRenderer(
-                BhChargeMeterPage.ID,
-                page -> new BhChargeMeterPageRenderer((BhChargeMeterPage) page));
     }
 
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
@@ -224,13 +231,7 @@ public class IcysBetterHorsesClient {
         BhNamedCoats.register(event);
         BhBreedCarpets.register(event);
         BhJumpClips.register(event);
-        event.addListener(Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "book_text"),
-                (ResourceManagerReloadListener) manager -> {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc.level != null && BookDataManager.get().areBooksBuilt()) {
-                        BookDataManager.get().prerenderMarkdown(mc.level.registryAccess());
-                    }
-                });
+        RigAssets.register(event);
     }
 
     private void onItemTooltip(ItemTooltipEvent event) {
@@ -300,7 +301,7 @@ public class IcysBetterHorsesClient {
                 BhModelLayers.ANDALUSIAN_DONKEY_ARMOR, BhModelLayers.ANDALUSIAN_DONKEY_ARMOR_BABY,
                 BhModelLayers.ANDALUSIAN_DONKEY_CHEST, BhModelLayers.ANDALUSIAN_DONKEY_CHEST_BABY,
                 BhTackTextures.ANDALUSIAN_DONKEY));
-        event.registerEntityRenderer(ModEntities.ASINARA_DONKEY, context -> new DonkeyRenderer(context,
+        event.registerEntityRenderer(ModEntities.ASINARA_DONKEY, context -> new DonkeyRenderer(context, AsinaraDonkeyModel::new,
                 BhModelLayers.ASINARA_DONKEY, BhModelLayers.ASINARA_DONKEY_BABY,
                 BhModelLayers.ASINARA_DONKEY_SADDLE, BhModelLayers.ASINARA_DONKEY_SADDLE_BABY,
                 BhModelLayers.ASINARA_DONKEY_CARPET, BhModelLayers.ASINARA_DONKEY_CARPET_BABY,

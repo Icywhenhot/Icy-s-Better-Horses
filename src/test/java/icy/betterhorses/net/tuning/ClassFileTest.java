@@ -46,7 +46,7 @@ class ClassFileTest {
                  "large_cart": true, "steady": true, "medkit_multiplier": 3,
                  "knockback_resistance": 0.4, "heal_interval": 200, "powder_snow": true,
                  "road_bonus": [0.05, 0.1, 0.2], "fall_damage_waiver": 6, "step_height": 1.6,
-                 "armor_multiplier": -0.5}
+                 "armor_multiplier": -0.5, "ridden_speed_bonus": [0, 0.05, 0.1]}
                 """);
         assertTrue(warns.isEmpty(), warns.toString());
         assertEquals(0.2D, s.lowSpeed(), 1e-9);
@@ -55,7 +55,7 @@ class ClassFileTest {
         assertEquals(60.0D, s.highHealth(), 1e-9);
         assertEquals(2.0D, BhJumpHeight.blocks(s.lowJump()), 1e-6);
         assertEquals(6.0D, BhJumpHeight.blocks(s.highJump()), 1e-6);
-        assertEquals(3.0D, s.bashDamage(), 1e-9);
+        assertEquals(3.0D, s.bash().at(2), 1e-9);
         assertEquals(0.5D, s.bashKnockback(), 1e-9);
         assertEquals(0.3D, s.spook0(), 1e-9);
         assertEquals(0.2D, s.spook1(), 1e-9);
@@ -64,9 +64,9 @@ class ClassFileTest {
         assertTrue(s.chestAndRiders());
         assertTrue(s.largeCart());
         assertTrue(s.steady());
-        assertEquals(3, s.medkitMultiplier());
-        assertEquals(0.4D, s.knockbackResistance(), 1e-9);
-        assertEquals(200, s.healInterval());
+        assertEquals(3.0D, s.medkit().at(0), 1e-9);
+        assertEquals(0.4D, s.knockback().at(1), 1e-9);
+        assertEquals(200.0D, s.heal().at(2), 1e-9);
         assertTrue(s.powderSnow());
         assertEquals(0.05D, s.road0(), 1e-9);
         assertEquals(0.1D, s.road1(), 1e-9);
@@ -74,6 +74,22 @@ class ClassFileTest {
         assertEquals(6.0D, s.fallWaiver(), 1e-9);
         assertEquals(1.6D, s.stepHeight(), 1e-9);
         assertEquals(-0.5D, s.armor(), 1e-9);
+        assertEquals(0.0D, s.riddenSpeed().at(0), 1e-9);
+        assertEquals(0.05D, s.riddenSpeed().at(1), 1e-9);
+        assertEquals(0.1D, s.riddenSpeed().at(2), 1e-9);
+    }
+
+    @Test
+    void classValuesTakeOneNumberOrThreeTiers() {
+        ArchetypeType.Stats s = read("""
+                {"bash_damage": [1.5, 1.65, 1.8], "medkit_multiplier": 2, "knockback_resistance": [0.6, 0.75, 0.9],
+                 "heal_interval": [400, 300, 200]}
+                """);
+        assertTrue(warns.isEmpty(), warns.toString());
+        assertEquals(1.65D, s.bash().at(1), 1e-9);
+        assertEquals(2.0D, s.medkit().at(2), 1e-9);
+        assertEquals(0.9D, s.knockback().at(2), 1e-9);
+        assertEquals(300.0D, s.heal().at(1), 1e-9);
     }
 
     @Test
@@ -152,9 +168,9 @@ class ClassFileTest {
         assertEquals(100.0D / 43.2D, s.highSpeed(), 1e-9);
         assertEquals(1.0D, s.spook0(), 1e-9);
         assertEquals(6, s.chestRows());
-        assertEquals(1.0D, s.knockbackResistance(), 1e-9);
+        assertEquals(1.0D, s.knockback().at(0), 1e-9);
         assertEquals(0.0D, s.stepHeight(), 1e-9);
-        assertEquals(1, s.medkitMultiplier());
+        assertEquals(1.0D, s.medkit().at(0), 1e-9);
         assertTrue(warned("min_health"));
         assertTrue(warned("chest_rows"));
     }
@@ -167,7 +183,7 @@ class ClassFileTest {
         assertEquals(BASE.highHealth(), s.highHealth(), 1e-9);
         assertFalse(s.steady());
         assertEquals(BASE.chestRows(), s.chestRows());
-        assertEquals(2.0D, s.bashDamage(), 1e-9);
+        assertEquals(2.0D, s.bash().at(0), 1e-9);
         assertTrue(warned("max_health"));
         assertTrue(warned("steady"));
         assertTrue(warned("chest_rows"));
@@ -176,7 +192,7 @@ class ClassFileTest {
     @Test
     void nanAndInfinityAreRejected() {
         ArchetypeType.Stats s = read("{\"bash_damage\": NaN, \"max_health\": Infinity, \"min_health\": -Infinity}");
-        assertEquals(BASE.bashDamage(), s.bashDamage(), 1e-9);
+        assertEquals(BASE.bash(), s.bash());
         assertEquals(BASE.highHealth(), s.highHealth(), 1e-9);
         assertEquals(BASE.lowHealth(), s.lowHealth(), 1e-9);
         assertTrue(warned("bash_damage"));
@@ -184,9 +200,8 @@ class ClassFileTest {
 
     @Test
     void fractionalWholeNumbersRoundWithAWarning() {
-        ArchetypeType.Stats s = read("{\"chest_rows\": 4.6, \"heal_interval\": 99.4}");
+        ArchetypeType.Stats s = read("{\"chest_rows\": 4.6}");
         assertEquals(5, s.chestRows());
-        assertEquals(99, s.healInterval());
         assertTrue(warned("chest_rows"));
     }
 

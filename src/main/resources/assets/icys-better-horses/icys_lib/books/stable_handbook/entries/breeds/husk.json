@@ -1,0 +1,20 @@
+{
+  "class": "zombie",
+  "sort": 2,
+  "stamps": "undead",
+  "icon": {
+    "texture": "portraits/husk"
+  },
+  "portrait_item": "icys-better-horses:husk_horse_spawn_egg",
+  "build": 3,
+  "biomes": [
+    {
+      "item": "minecraft:dead_bush",
+      "name": "handbook.icys-better-horses.biome.desert"
+    },
+    {
+      "item": "minecraft:gold_nugget",
+      "name": "handbook.icys-better-horses.biome.badlands"
+    }
+  ]
+}

@@ -45,7 +45,7 @@ public final class MiniatureCompanion implements BreedAbility {
     }
 
     private static @Nullable Predicate<ItemStack> wants(AbstractHorse horse, IHorseData data) {
-        if (!(horse.level() instanceof ServerLevel) || horse.isBaby() || data.bh_isAbilityPaused()
+        if (!(horse.level() instanceof ServerLevel) || horse.isBaby()
                 || !data.bh_hasChestGear()) {
             return null;
         }

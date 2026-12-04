@@ -1,0 +1,24 @@
+{
+  "class": "wild",
+  "sort": 51,
+  "stamps": "horses",
+  "icon": {
+    "texture": "portraits/przewalski"
+  },
+  "portrait_item": "icys-better-horses:przewalski_horse_spawn_egg",
+  "build": 2,
+  "biomes": [
+    {
+      "item": "minecraft:wheat",
+      "name": "handbook.icys-better-horses.biome.plains"
+    },
+    {
+      "item": "minecraft:acacia_sapling",
+      "name": "handbook.icys-better-horses.biome.savanna"
+    },
+    {
+      "item": "minecraft:emerald",
+      "name": "handbook.icys-better-horses.biome.windswept"
+    }
+  ]
+}

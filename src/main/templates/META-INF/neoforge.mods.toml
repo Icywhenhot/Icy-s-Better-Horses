@@ -6,7 +6,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 logoFile="assets/icys-better-horses/icon.png"
 description='''
-Turns horses from an early-game novelty into long-term companions: ownership and bonding, fifteen breeds with their own coats and biomes, dedicated tack, carts, and a stack of riding improvements.
+Turns horses from an early-game novelty into long-term companions: ownership and bonding, horse, wild horse, donkey, mule and undead breeds with their own coats and biomes, dedicated tack, carts, and a stack of riding improvements.
 '''
 
 [[mixins]]
@@ -27,16 +27,9 @@ ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
-modId="geckolib"
+modId="icys_lib"
 type="required"
-versionRange="[${geckolib_version},)"
-ordering="NONE"
-side="BOTH"
-
-[[dependencies.${mod_id}]]
-modId="modonomicon"
-type="required"
-versionRange="[${modonomicon_version},)"
+versionRange="[${icys_lib_version},)"
 ordering="NONE"
 side="BOTH"
 

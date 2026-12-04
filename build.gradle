@@ -23,10 +23,8 @@ sourceSets.main.resources {
 }
 
 repositories {
-    maven {
-        name = 'Klikli'
-        url = 'https://dl.cloudsmith.io/public/klikli-dev/mods/maven/'
-        content { includeGroup 'com.klikli_dev' }
+    mavenLocal {
+        content { includeGroup 'icy.lib' }
     }
     exclusiveContent {
         forRepository {
@@ -62,7 +60,6 @@ java {
 
 neoForge {
     version = project.neo_version
-    interfaceInjectionData.from 'src/main/interface_injections.json'
 
     runs {
         client {
@@ -111,10 +108,14 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+def icysLibJar = file(providers.gradleProperty('icys_lib_jar').getOrElse(
+        "../Icy's lib/build/libs/icys_lib-neoforge-${minecraft_version}-${icys_lib_version}.jar"))
+
 dependencies {
-    implementation "maven.modrinth:geckolib:${geckolib_version_id}"
-    implementation("com.klikli_dev:modonomicon-${minecraft_version}-neoforge:${modonomicon_version}") {
-        transitive = false
+    if (icysLibJar.isFile()) {
+        implementation files(icysLibJar)
+    } else {
+        implementation "icy.lib:icys_lib-neoforge-${minecraft_version}:${icys_lib_version}"
     }
     implementation "maven.modrinth:cloth-config:${cloth_config_version_id}"
 
@@ -134,8 +135,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
-            geckolib_version       : geckolib_version,
-            modonomicon_version    : modonomicon_version,
+            icys_lib_version       : icys_lib_version,
             cloth_config_version   : cloth_config_version,
     ]
     inputs.properties replaceProperties

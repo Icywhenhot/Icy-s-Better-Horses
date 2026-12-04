@@ -41,7 +41,7 @@ Since a plain vanilla **Chest** counts, you can make a handbook before crafting 
 
 ## What's inside
 
-The handbook is powered by [Modonomicon](https://modrinth.com/mod/modonomicon) and organised into three categories:
+Icy's Lib powers the handbook. The book covers three categories.
 
 | Category | Covers |
 |:---|:---|
@@ -58,7 +58,7 @@ Recipes render as real crafting grids inside the book, so you don't need to memo
 It's cheap to remake, so keep one in your travel chest and one at home. Handing a spare to another player is the fastest way to explain the mod to them.
 
 {: .note }
-> Modonomicon is a **required dependency** of Better Horses, so the handbook is always available. You'll never have a world where the mod loads but the book recipe doesn't.
+> The handbook requires Icy's Lib, which is also a required dependency of Better Horses.
 
 ---
 

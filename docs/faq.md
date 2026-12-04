@@ -15,11 +15,11 @@ nav_order: 16
 
 ### What do I need to run it?
 
-For this release, Minecraft **26.1.2**, NeoForge **26.1.2.71+**, and **Java 25 or newer**. Required mods: [GeckoLib](https://modrinth.com/mod/geckolib) 5.5.1+ and [Modonomicon](https://modrinth.com/mod/modonomicon) 2.2.0+.
+For this release, Minecraft **26.1.2**, NeoForge **26.1.2.71+**, and **Java 25 or newer**. Required mod: Icy's Lib **1.2.0** (NeoForge 26.1.2 build).
 
-### The game won't start and it mentions Modonomicon.
+### The game won't start and it mentions Icy's Lib.
 
-Modonomicon is a **hard dependency**, not optional. Install it and the game will boot.
+Install the updated Icy's Lib **1.2.0** build for NeoForge 26.1.2. It powers the Stable Handbook and renders the carts and stabilizers.
 
 ### Do I need Cloth Config?
 
