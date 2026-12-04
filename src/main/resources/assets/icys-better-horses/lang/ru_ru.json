@@ -405,8 +405,6 @@
   "config.icys-better-horses.class.pony": "Пони",
   "config.icys-better-horses.class.none": "Другое",
   "command.icys-better-horses.ability": "Пастушество",
-  "message.icys-better-horses.ability_on": "Пастушество возобновлено.",
-  "message.icys-better-horses.ability_off": "Пастушество приостановлено.",
   "config.icys-better-horses.category.keybinds": "Горячие клавиши",
   "config.icys-better-horses.category.hud": "HUD",
   "config.icys-better-horses.charge_meter_side": "Сторона индикатора рывка",

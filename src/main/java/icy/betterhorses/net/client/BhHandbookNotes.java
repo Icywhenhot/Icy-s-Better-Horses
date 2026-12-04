@@ -26,14 +26,11 @@ public final class BhHandbookNotes {
     private static final String FIELD = "handbook.icys-better-horses.field.";
     private static final String CONFIG = "config.icys-better-horses.ability.";
     private static final Map<String, List<Note>> NOTES = load();
+    private static final String[] SIZES = {"small", "medium", "large"};
 
     private BhHandbookNotes() {}
 
     public static void fill(Map<String, String> state) {
-        if ("basics".equals(state.get("tab"))) {
-            controls(state);
-            return;
-        }
         String tab = state.getOrDefault("tab", "");
         String breed = state.getOrDefault("breed", "");
         String type = state.getOrDefault("class", "");
@@ -43,6 +40,13 @@ public final class BhHandbookNotes {
         state.put("sub_tabs", classPage || breedPage ? "yes" : "");
         boolean open = "abilities".equals(state.get("page")) && (classPage || breedPage);
         state.put("field_on", open ? "yes" : "");
+        if (tab.equals("undead") && !breed.isEmpty()) {
+            size(state, breed);
+        }
+        if (tab.equals("basics")) {
+            controls(state);
+            return;
+        }
         if (!open) return;
         String owner = classPage ? "class." + type : breed;
         List<Note> notes = NOTES.getOrDefault(owner, List.of());
@@ -91,6 +95,21 @@ public final class BhHandbookNotes {
             });
             state.put("field_body" + i, body(tierNotes));
         }
+    }
+
+    private static void size(Map<String, String> state, String breed) {
+        if (!breed.equals(state.put("size_breed", breed))) {
+            state.put("size", "0");
+        }
+        int step;
+        try {
+            step = Integer.parseInt(state.getOrDefault("size", "0"));
+        } catch (NumberFormatException e) {
+            step = 0;
+        }
+        int pick = Math.floorMod(step + 1, SIZES.length);
+        state.put("size", Integer.toString(pick - 1));
+        state.put("undead_size", SIZES[pick]);
     }
 
     private static void controls(Map<String, String> state) {

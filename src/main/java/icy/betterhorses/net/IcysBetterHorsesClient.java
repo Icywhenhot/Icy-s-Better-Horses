@@ -15,6 +15,7 @@ import icy.betterhorses.net.client.render.BhNamedCoats;
 import icy.betterhorses.net.client.render.BhTackTextures;
 import icy.betterhorses.net.client.render.DonkeyRenderer;
 import icy.betterhorses.net.client.render.MuleRenderer;
+import icy.betterhorses.net.client.render.AsinaraDonkeyModel;
 import icy.betterhorses.net.client.render.MiniatureDonkeyModel;
 import icy.betterhorses.net.client.render.LargeDonkeyModel;
 import icy.betterhorses.net.client.render.UndeadHorseRenderer;
@@ -247,7 +248,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
                 BhModelLayers.ANDALUSIAN_DONKEY_ARMOR, BhModelLayers.ANDALUSIAN_DONKEY_ARMOR_BABY,
                 BhModelLayers.ANDALUSIAN_DONKEY_CHEST, BhModelLayers.ANDALUSIAN_DONKEY_CHEST_BABY,
                 BhTackTextures.ANDALUSIAN_DONKEY));
-        EntityRendererRegistry.register(ModEntities.ASINARA_DONKEY, context -> new DonkeyRenderer(context,
+        EntityRendererRegistry.register(ModEntities.ASINARA_DONKEY, context -> new DonkeyRenderer(context, AsinaraDonkeyModel::new,
                 BhModelLayers.ASINARA_DONKEY, BhModelLayers.ASINARA_DONKEY_BABY,
                 BhModelLayers.ASINARA_DONKEY_SADDLE, BhModelLayers.ASINARA_DONKEY_SADDLE_BABY,
                 BhModelLayers.ASINARA_DONKEY_CARPET, BhModelLayers.ASINARA_DONKEY_CARPET_BABY,

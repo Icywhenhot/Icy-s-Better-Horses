@@ -322,7 +322,6 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Unique private int bh_jumpCue;
     @Unique private int bh_tuneGen = -1;
     @Unique private @Nullable UUID bh_combatTarget = null;
-    @Unique private boolean bh_abilityPaused = false;
     @Unique private int bh_spookTicks = 0;
     @Unique private static final int BH_HAZARD_BOLT_TICKS = 40;
 
@@ -896,7 +895,6 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         if (bh_owner != null) {
             output.store("BH_Owner", UUIDUtil.CODEC, bh_owner);
         }
-        output.putInt("BH_AbilityPaused", bh_abilityPaused ? 1 : 0);
         output.putString("BH_CommandId", bh_command.identifier().toString());
         output.putInt("BH_Bond", bh_bond);
         output.putInt("BH_BondRemainder", bh_bondRemainder);
@@ -946,7 +944,6 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         bh_bonding.read(this, input.read("BH_Bonding", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         bh_owner = input.read("BH_Owner", UUIDUtil.CODEC).orElse(null);
         bh_cartId = input.read("BH_CartId", UUIDUtil.CODEC).orElse(null);
-        bh_abilityPaused = input.getIntOr("BH_AbilityPaused", 0) != 0;
         if (bh_owner == null) {
             EntityReference<LivingEntity> ownerRef = ((AbstractHorse) (Object) this).getOwnerReference();
             bh_owner = ownerRef == null ? null : ownerRef.getUUID();
@@ -1179,16 +1176,6 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Override
     public boolean bh_activateAbility(ResourceKey<AbilityType> ability) {
         return this.bh_abilities.activate((AbstractHorse) (Object) this, this, ability);
-    }
-
-    @Override
-    public boolean bh_isAbilityPaused() {
-        return this.bh_abilityPaused;
-    }
-
-    @Override
-    public void bh_setAbilityPaused(boolean paused) {
-        this.bh_abilityPaused = paused;
     }
 
     @Override
