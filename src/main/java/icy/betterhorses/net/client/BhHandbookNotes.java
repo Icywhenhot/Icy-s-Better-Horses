@@ -34,10 +34,21 @@ public final class BhHandbookNotes {
             controls(state);
             return;
         }
-        if (!"abilities".equals(state.get("page"))) return;
+        String tab = state.getOrDefault("tab", "");
         String breed = state.getOrDefault("breed", "");
-        List<Note> notes = NOTES.getOrDefault(breed, List.of());
-        if (!Objects.equals(state.put("field_breed", breed), breed)) {
+        String type = state.getOrDefault("class", "");
+        boolean classPage = breed.isEmpty() && !type.isEmpty() && (tab.equals("horses") || tab.equals("undead"));
+        boolean breedPage = !breed.isEmpty() && NOTES.containsKey(breed)
+                && (tab.equals("horses") || tab.equals("undead") || tab.equals("donkeys"));
+        state.put("sub_tabs", classPage || breedPage ? "yes" : "");
+        boolean open = "abilities".equals(state.get("page")) && (classPage || breedPage);
+        state.put("field_on", open ? "yes" : "");
+        if (!open) return;
+        String owner = classPage ? "class." + type : breed;
+        List<Note> notes = NOTES.getOrDefault(owner, List.of());
+        state.put("field_heading_key", FIELD + (classPage ? "class_heading" : "heading"));
+        state.put("field_kind", classPage ? "class" : "breed");
+        if (!Objects.equals(state.put("field_breed", owner), owner)) {
             state.put("field_slot", notes.isEmpty() ? "0" : Integer.toString(notes.getFirst().tier));
         }
         String pick = state.remove("field_pick");
@@ -45,15 +56,17 @@ public final class BhHandbookNotes {
         if (!slot.equals("1") && !slot.equals("2")) slot = "0";
         state.put("field_slot", slot);
         state.put("field_hover", "");
-        String family = switch (state.getOrDefault("tab", "")) {
-            case "undead" -> "undead";
-            case "donkeys" -> breed.equals("medium_mule") ? "mule" : "donkeys";
-            default -> state.getOrDefault("class", "");
-        };
-        state.put("field_family", family);
-        String heading = ("undead".equals(family) ? "handbook.icys-better-horses.undead." : "breed.icys-better-horses.") + breed;
-        state.put("field_heading", heading);
-        state.put("field_compact", Minecraft.getInstance().font.width(I18n.get(heading)) > 80 ? "yes" : "");
+        if (breedPage) {
+            String family = switch (tab) {
+                case "undead" -> "undead";
+                case "donkeys" -> breed.equals("medium_mule") ? "mule" : "donkeys";
+                default -> type;
+            };
+            state.put("field_family", family);
+            String heading = ("undead".equals(family) ? "handbook.icys-better-horses.undead." : "breed.icys-better-horses.") + breed;
+            state.put("field_heading", heading);
+            state.put("field_compact", Minecraft.getInstance().font.width(I18n.get(heading)) > 80 ? "yes" : "");
+        }
 
         BondRules rules = Tuning.bond();
         for (int i = 0; i < 3; i++) {
@@ -62,7 +75,7 @@ public final class BhHandbookNotes {
             String title = switch (tierNotes.size()) {
                 case 0 -> FIELD + "no_unlock";
                 case 1 -> tierNotes.getFirst().title();
-                default -> FIELD + "group." + breed + "." + tier;
+                default -> FIELD + "group." + owner + "." + tier;
             };
             String bond = Integer.toString(switch (tier) {
                 case 1 -> rules.tierTwo();

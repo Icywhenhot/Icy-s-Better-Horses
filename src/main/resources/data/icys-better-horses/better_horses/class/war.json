@@ -12,11 +12,12 @@
   "chest_and_riders": false,
   "large_cart": false,
   "steady": true,
-  "medkit_multiplier": 2,
+  "medkit_multiplier": [2, 2.5, 3],
   "knockback_resistance": 0,
   "heal_interval": 0,
   "powder_snow": false,
   "road_bonus": [0, 0, 0],
+  "ridden_speed_bonus": [0, 0, 0],
   "fall_damage_waiver": 0,
   "step_height": 1.125,
   "armor_multiplier": 0

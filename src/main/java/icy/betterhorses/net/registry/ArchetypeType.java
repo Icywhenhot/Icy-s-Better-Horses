@@ -13,12 +13,30 @@ public final class ArchetypeType {
             double lowSpeed, double highSpeed,
             double lowHealth, double highHealth,
             double lowJump, double highJump,
-            double bashDamage, double bashKnockback,
+            Tiers bash, double bashKnockback,
             double spook0, double spook1, double spook2,
             int chestRows, boolean chestAndRiders, boolean largeCart, boolean steady,
-            int medkitMultiplier, double knockbackResistance, int healInterval, boolean powderSnow,
+            Tiers medkit, Tiers knockback, Tiers heal, boolean powderSnow,
             double road0, double road1, double road2,
-            double fallWaiver, double stepHeight, double armor) {
+            double fallWaiver, double stepHeight, double armor, Tiers riddenSpeed) {
+    }
+
+    public record Tiers(double zero, double one, double two) {
+        public static Tiers flat(double value) {
+            return new Tiers(value, value, value);
+        }
+
+        public static Tiers of(double[] values) {
+            return new Tiers(values[0], values[1], values[2]);
+        }
+
+        public double at(int tier) {
+            return tier >= 2 ? two : tier >= 1 ? one : zero;
+        }
+
+        public double[] array() {
+            return new double[]{zero, one, two};
+        }
     }
 
     private final Stats builtIn;
@@ -73,12 +91,12 @@ public final class ArchetypeType {
         return live.highJump();
     }
 
-    public double bashDamage() {
-        return live.bashDamage();
+    public double bashDamage(int tier) {
+        return live.bash().at(tier);
     }
 
-    public double kickDamage() {
-        return live.bashDamage();
+    public double kickDamage(int tier) {
+        return live.bash().at(tier);
     }
 
     public double bashKnockback() {
@@ -109,16 +127,20 @@ public final class ArchetypeType {
         return live.steady();
     }
 
-    public int medkitMultiplier() {
-        return live.medkitMultiplier();
+    public double medkitMultiplier(int tier) {
+        return live.medkit().at(tier);
     }
 
-    public double knockbackResistance() {
-        return live.knockbackResistance();
+    public double knockbackResistance(int tier) {
+        return live.knockback().at(tier);
     }
 
-    public int passiveHealInterval() {
-        return live.healInterval();
+    public int passiveHealInterval(int tier) {
+        return (int) Math.round(live.heal().at(tier));
+    }
+
+    public double riddenSpeedBonus(int tier) {
+        return live.riddenSpeed().at(tier);
     }
 
     public boolean walksOnPowderSnow() {
@@ -221,16 +243,17 @@ public final class ArchetypeType {
         private double highHealth;
         private double lowJump;
         private double highJump;
-        private double bashDamage = 1.0D;
+        private Tiers bashDamage = Tiers.flat(1.0D);
         private double bashKnockback = 1.0D;
         private double baseSpookChance = 0.10D;
         private int defaultChestRows = 3;
         private boolean allowsChestAndRiders = false;
         private boolean allowsLargeCart = false;
         private boolean suppressesRear = false;
-        private int medkitMultiplier = 1;
-        private double knockbackResistance = 0.0D;
-        private int passiveHealInterval = 0;
+        private Tiers medkitMultiplier = Tiers.flat(1.0D);
+        private Tiers knockbackResistance = Tiers.flat(0.0D);
+        private Tiers passiveHealInterval = Tiers.flat(0.0D);
+        private Tiers riddenSpeedBonus = Tiers.flat(0.0D);
         private boolean walksOnPowderSnow = false;
         private double pathSpeedBonusTier0 = 0.0D;
         private double pathSpeedBonusTier1 = 0.0D;
@@ -262,7 +285,12 @@ public final class ArchetypeType {
         }
 
         public Builder bashDamage(double value) {
-            this.bashDamage = value;
+            this.bashDamage = Tiers.flat(value);
+            return this;
+        }
+
+        public Builder bashDamage(double tier0, double tier1, double tier2) {
+            this.bashDamage = new Tiers(tier0, tier1, tier2);
             return this;
         }
 
@@ -296,18 +324,23 @@ public final class ArchetypeType {
             return this;
         }
 
-        public Builder medkitMultiplier(int value) {
-            this.medkitMultiplier = value;
+        public Builder medkitMultiplier(double tier0, double tier1, double tier2) {
+            this.medkitMultiplier = new Tiers(tier0, tier1, tier2);
             return this;
         }
 
-        public Builder knockbackResistance(double value) {
-            this.knockbackResistance = value;
+        public Builder knockbackResistance(double tier0, double tier1, double tier2) {
+            this.knockbackResistance = new Tiers(tier0, tier1, tier2);
             return this;
         }
 
-        public Builder passiveHealInterval(int value) {
-            this.passiveHealInterval = value;
+        public Builder passiveHealInterval(int tier0, int tier1, int tier2) {
+            this.passiveHealInterval = new Tiers(tier0, tier1, tier2);
+            return this;
+        }
+
+        public Builder riddenSpeedBonus(double tier0, double tier1, double tier2) {
+            this.riddenSpeedBonus = new Tiers(tier0, tier1, tier2);
             return this;
         }
 
@@ -350,7 +383,7 @@ public final class ArchetypeType {
                     defaultChestRows, allowsChestAndRiders, allowsLargeCart, suppressesRear,
                     medkitMultiplier, knockbackResistance, passiveHealInterval, walksOnPowderSnow,
                     pathSpeedBonusTier0, pathSpeedBonusTier1, pathSpeedBonusTier2,
-                    fallDamageWaiver, stepHeight, armor);
+                    fallDamageWaiver, stepHeight, armor, riddenSpeedBonus);
         }
 
         public ArchetypeType build() {

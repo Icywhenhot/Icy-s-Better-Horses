@@ -34,48 +34,48 @@
     {"id": "shire_intimidate_upgrade", "tier": 1, "ability": "SHIRE_INTIMIDATE"},
     {"id": "shire_brick", "tier": 2, "ability": "SHIRE_BRICK"}
   ],
-  "belgian": [
-    {"id": "belgian_brick", "tier": 2, "ability": "BELGIAN_BRICK"}
+  "clydesdale": [
+    {"id": "clydesdale_armor", "tier": 0, "ability": "CLYDESDALE_ARMOR"},
+    {"id": "clydesdale_resist", "tier": 1, "ability": "CLYDESDALE_RESIST"},
+    {"id": "clydesdale_deflect", "tier": 2, "ability": "CLYDESDALE_DEFLECT"}
   ],
   "percheron": [
     {"id": "percheron_momentum", "tier": 0, "ability": "PERCHERON_MOMENTUM"},
     {"id": "percheron_momentum_upgrade", "tier": 1, "ability": "PERCHERON_MOMENTUM"},
     {"id": "percheron_chain", "tier": 2, "ability": "PERCHERON_CHAIN"}
   ],
-  "clydesdale": [
-    {"id": "clydesdale_armor", "tier": 0, "ability": "CLYDESDALE_ARMOR"},
-    {"id": "clydesdale_resist", "tier": 1, "ability": "CLYDESDALE_RESIST"},
-    {"id": "clydesdale_deflect", "tier": 2, "ability": "CLYDESDALE_DEFLECT"}
+  "belgian": [
+    {"id": "belgian_saddlebag_supreme", "tier": 0, "ability": null},
+    {"id": "belgian_broad_back", "tier": 1, "ability": null},
+    {"id": "belgian_brick", "tier": 2, "ability": "BELGIAN_BRICK"}
+  ],
+  "haflinger": [
+    {"id": "haflinger_saddlebag_plus", "tier": 0, "ability": null},
+    {"id": "haflinger_haul", "tier": 1, "ability": "HAFLINGER_HAUL"},
+    {"id": "haflinger_light", "tier": 2, "ability": "HAFLINGER_LIGHT"}
   ],
   "icelandic": [
     {"id": "icelandic_momentum", "tier": 0, "ability": "ICELANDIC_MOMENTUM"},
     {"id": "icelandic_freeze", "tier": 1, "ability": "ICELANDIC_FREEZE"},
     {"id": "icelandic_clear", "tier": 2, "ability": "ICELANDIC_CLEAR"}
   ],
-  "haflinger": [
-    {"id": "haflinger_haul", "tier": 1, "ability": "HAFLINGER_HAUL"},
-    {"id": "haflinger_light", "tier": 2, "ability": "HAFLINGER_LIGHT"}
-  ],
   "morgan": [
     {"id": "morgan_bond", "tier": 0, "ability": "MORGAN_BOND"},
     {"id": "morgan_bond_upgrade", "tier": 1, "ability": "MORGAN_BOND"},
     {"id": "morgan_adapt", "tier": 2, "ability": "MORGAN_ADAPT"}
-  ],
-  "american_paint": [
-    {"id": "paint_scan", "tier": 0, "ability": "PAINT_SCAN"},
-    {"id": "paint_looting", "tier": 0, "ability": "PAINT_LOOTING"},
-    {"id": "paint_looting_upgrade", "tier": 1, "ability": "PAINT_LOOTING"},
-    {"id": "paint_looting_full", "tier": 2, "ability": "PAINT_LOOTING"},
-    {"id": "paint_structures", "tier": 2, "ability": "PAINT_STRUCTURES"}
   ],
   "appaloosa": [
     {"id": "appaloosa_night", "tier": 0, "ability": "APPALOOSA_NIGHT"},
     {"id": "appaloosa_herd", "tier": 1, "ability": "APPALOOSA_HERD"},
     {"id": "appaloosa_feed", "tier": 2, "ability": "APPALOOSA_FEED"}
   ],
+  "american_paint": [
+    {"id": "paint_scan", "tier": 0, "ability": "PAINT_SCAN"},
+    {"id": "paint_looting_upgrade", "tier": 1, "ability": "PAINT_LOOTING"},
+    {"id": "paint_structures", "tier": 2, "ability": "PAINT_STRUCTURES"}
+  ],
   "giganteus": [
     {"id": "giganteus_cart", "tier": 0, "ability": "GIGANTEUS_CART"},
-    {"id": "giganteus_forager", "tier": 0, "ability": "GIGANTEUS_FORAGER"},
     {"id": "giganteus_broad_back", "tier": 1, "ability": "GIGANTEUS_BROAD_BACK"},
     {"id": "giganteus_quake", "tier": 2, "ability": "GIGANTEUS_QUAKE"}
   ],
@@ -86,51 +86,8 @@
   ],
   "tarpan": [
     {"id": "tarpan_fury", "tier": 0, "ability": "TARPAN_FURY"},
-    {"id": "tarpan_rush", "tier": 0, "ability": "TARPAN_RUSH"},
     {"id": "tarpan_rush_upgrade", "tier": 1, "ability": "TARPAN_RUSH"},
     {"id": "tarpan_vanish", "tier": 2, "ability": "TARPAN_VANISH"}
-  ],
-  "zombie": [
-    {"id": "zombie_rations", "tier": 0, "ability": "ZOMBIE_RATIONS"},
-    {"id": "zombie_fuel", "tier": 1, "ability": "ZOMBIE_FUEL"},
-    {"id": "zombie_rot", "tier": 1, "ability": "ZOMBIE_ROT"},
-    {"id": "zombie_rot_full", "tier": 2, "ability": "ZOMBIE_ROT"}
-  ],
-  "husk": [
-    {"id": "zombie_rations", "tier": 0, "ability": "ZOMBIE_RATIONS"},
-    {"id": "husk_fireproof", "tier": 0, "ability": "HUSK_FIREPROOF"},
-    {"id": "zombie_fuel", "tier": 1, "ability": "ZOMBIE_FUEL"},
-    {"id": "zombie_rot", "tier": 1, "ability": "ZOMBIE_ROT"},
-    {"id": "zombie_rot_full", "tier": 2, "ability": "ZOMBIE_ROT"},
-    {"id": "husk_share", "tier": 2, "ability": "HUSK_SHARE"}
-  ],
-  "drowned": [
-    {"id": "drowned_gills", "tier": 0, "ability": "DROWNED_GILLS"},
-    {"id": "drowned_swim", "tier": 0, "ability": "DROWNED_SWIM"},
-    {"id": "zombie_rations", "tier": 0, "ability": "ZOMBIE_RATIONS"},
-    {"id": "zombie_fuel", "tier": 1, "ability": "ZOMBIE_FUEL"},
-    {"id": "zombie_rot", "tier": 1, "ability": "ZOMBIE_ROT"},
-    {"id": "zombie_rot_full", "tier": 2, "ability": "ZOMBIE_ROT"},
-    {"id": "drowned_dash", "tier": 2, "ability": "DROWNED_DASH"}
-  ],
-  "skeleton": [
-    {"id": "skeleton_breath", "tier": 0, "ability": "SKELETON_BREATH"},
-    {"id": "skeleton_dive", "tier": 1, "ability": "SKELETON_DIVE"},
-    {"id": "skeleton_dash", "tier": 2, "ability": "SKELETON_DASH"}
-  ],
-  "stray": [
-    {"id": "skeleton_breath", "tier": 0, "ability": "SKELETON_BREATH"},
-    {"id": "stray_chill", "tier": 0, "ability": "STRAY_CHILL"},
-    {"id": "skeleton_dive", "tier": 1, "ability": "SKELETON_DIVE"},
-    {"id": "skeleton_dash", "tier": 2, "ability": "SKELETON_DASH"}
-  ],
-  "sculk": [
-    {"id": "skeleton_breath", "tier": 0, "ability": "SKELETON_BREATH"},
-    {"id": "sculk_hush", "tier": 0, "ability": "SCULK_HUSH"},
-    {"id": "sculk_kin", "tier": 0, "ability": "SCULK_KIN"},
-    {"id": "skeleton_dive", "tier": 1, "ability": "SKELETON_DIVE"},
-    {"id": "skeleton_dash", "tier": 2, "ability": "SKELETON_DASH"},
-    {"id": "sculk_lull", "tier": 2, "ability": "SCULK_LULL"}
   ],
   "andalusian_donkey": [
     {"id": "andalusian_farm", "tier": 0, "ability": "ANDALUSIAN_FARM"},
@@ -140,27 +97,20 @@
   "asinara_donkey": [
     {"id": "asinara_water", "tier": 0, "ability": "ASINARA_WATER"},
     {"id": "asinara_fish", "tier": 1, "ability": "ASINARA_FISH"},
-    {"id": "asinara_treasure", "tier": 2, "ability": "ASINARA_TREASURE"},
-    {"id": "asinara_bite", "tier": 2, "ability": "ASINARA_BITE"}
+    {"id": "asinara_treasure", "tier": 2, "ability": "ASINARA_TREASURE"}
   ],
   "mammoth_donkey": [
     {"id": "mammoth_rubble", "tier": 0, "ability": "MAMMOTH_RUBBLE"},
-    {"id": "mammoth_sire", "tier": 0, "ability": "MAMMOTH_SIRE"},
     {"id": "mammoth_work", "tier": 1, "ability": "MAMMOTH_WORK"},
     {"id": "mammoth_brace", "tier": 2, "ability": "MAMMOTH_BRACE"}
   ],
   "miniature_donkey": [
     {"id": "miniature_farm", "tier": 0, "ability": "MINIATURE_FARM"},
-    {"id": "miniature_pickup", "tier": 0, "ability": "MINIATURE_PICKUP"},
-    {"id": "miniature_skittish", "tier": 0, "ability": "MINIATURE_SKITTISH"},
     {"id": "miniature_basket", "tier": 1, "ability": "MINIATURE_BASKET"},
-    {"id": "miniature_farm_upgrade", "tier": 1, "ability": "MINIATURE_FARM"},
     {"id": "miniature_farm_full", "tier": 2, "ability": "MINIATURE_FARM"}
   ],
   "pega_donkey": [
     {"id": "pega_seat", "tier": 0, "ability": "PEGA_SEAT"},
-    {"id": "pega_medkit", "tier": 0, "ability": "PEGA_MEDKIT"},
-    {"id": "pega_sire", "tier": 0, "ability": "PEGA_SIRE"},
     {"id": "pega_share", "tier": 1, "ability": "PEGA_SHARE"},
     {"id": "pega_rally", "tier": 2, "ability": "PEGA_RALLY"}
   ],
@@ -174,11 +124,67 @@
     {"id": "zamorano_snow", "tier": 1, "ability": "ZAMORANO_SNOW"},
     {"id": "zamorano_snow_full", "tier": 2, "ability": "ZAMORANO_SNOW"}
   ],
+  "husk": [
+    {"id": "husk_fireproof", "tier": 0, "ability": "HUSK_FIREPROOF"},
+    {"id": "husk_share", "tier": 2, "ability": "HUSK_SHARE"}
+  ],
+  "drowned": [
+    {"id": "drowned_gills", "tier": 0, "ability": "DROWNED_GILLS"},
+    {"id": "drowned_dash", "tier": 2, "ability": "DROWNED_DASH"}
+  ],
+  "stray": [
+    {"id": "stray_chill", "tier": 0, "ability": "STRAY_CHILL"},
+    {"id": "skeleton_dash", "tier": 2, "ability": "SKELETON_DASH"}
+  ],
+  "sculk": [
+    {"id": "sculk_hush", "tier": 0, "ability": "SCULK_HUSH"},
+    {"id": "sculk_lull", "tier": 2, "ability": "SCULK_LULL"}
+  ],
   "medium_mule": [
     {"id": "mule_sure_foot", "tier": 0, "ability": "MULE_SURE_FOOT"},
     {"id": "mule_inheritance", "tier": 0, "ability": null},
     {"id": "mule_ironclad", "tier": 0, "ability": "CLYDESDALE_ARMOR"},
     {"id": "mule_work", "tier": 1, "ability": "MAMMOTH_WORK"},
     {"id": "mule_deflect", "tier": 2, "ability": "CLYDESDALE_DEFLECT"}
+  ],
+  "class.zombie": [
+    {"id": "zombie_rotten_rations", "tier": 0, "ability": null},
+    {"id": "zombie_corpse_fuel", "tier": 1, "ability": null},
+    {"id": "zombie_deepening_rot", "tier": 2, "ability": null}
+  ],
+  "class.skeleton": [
+    {"id": "skeleton_borrowed_breath", "tier": 0, "ability": null},
+    {"id": "skeleton_deathless_dive", "tier": 1, "ability": null},
+    {"id": "skeleton_deep_run", "tier": 2, "ability": null}
+  ],
+  "class.war": [
+    {"id": "class_war_0", "tier": 0, "ability": "WAR_STEADY"},
+    {"id": "class_war_1", "tier": 1, "ability": "WAR_MEDKIT"},
+    {"id": "class_war_2", "tier": 2, "ability": "WAR_MEDKIT"}
+  ],
+  "class.race": [
+    {"id": "class_race_0", "tier": 0, "ability": null},
+    {"id": "class_race_1", "tier": 1, "ability": "RACE_STRIDE"},
+    {"id": "class_race_2", "tier": 2, "ability": "RACE_STRIDE"}
+  ],
+  "class.draft": [
+    {"id": "class_draft_0", "tier": 0, "ability": "DRAFT_HAUL"},
+    {"id": "class_draft_1", "tier": 1, "ability": "DRAFT_MASS"},
+    {"id": "class_draft_2", "tier": 2, "ability": "DRAFT_MASS"}
+  ],
+  "class.pony": [
+    {"id": "class_pony_0", "tier": 0, "ability": null},
+    {"id": "class_pony_1", "tier": 1, "ability": "PONY_HEAL"},
+    {"id": "class_pony_2", "tier": 2, "ability": "PONY_HEAL"}
+  ],
+  "class.western": [
+    {"id": "class_western_0", "tier": 0, "ability": "WESTERN_ROAD"},
+    {"id": "class_western_1", "tier": 1, "ability": "WESTERN_ROAD"},
+    {"id": "class_western_2", "tier": 2, "ability": "WESTERN_ROAD"}
+  ],
+  "class.wild": [
+    {"id": "class_wild_0", "tier": 0, "ability": null},
+    {"id": "class_wild_1", "tier": 1, "ability": null},
+    {"id": "class_wild_2", "tier": 2, "ability": null}
   ]
 }
