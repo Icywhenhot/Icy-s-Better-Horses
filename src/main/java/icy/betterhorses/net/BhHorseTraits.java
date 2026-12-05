@@ -1,36 +1,36 @@
 package icy.betterhorses.net;
 
+import icy.betterhorses.net.tuning.Tune;
 import icy.betterhorses.net.entity.BhBreedEntity;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.equine.Horse;
-import net.minecraft.world.entity.player.Player;
+import icy.betterhorses.net.entity.BhBreedEntity;
 import icy.betterhorses.net.registry.BhContent;
+import icy.betterhorses.net.tuning.BondRules;
+import icy.betterhorses.net.tuning.Tuning;
 
 import java.util.List;
-import java.util.Objects;
 
 public final class BhHorseTraits {
-
-    public static final int TIER_TWO_BOND = 40;
-    public static final int TIER_THREE_BOND = 100;
 
     private BhHorseTraits() {}
 
     public static int bondTier(int bond) {
-        if (bond >= TIER_THREE_BOND) return 2;
-        if (bond >= TIER_TWO_BOND) return 1;
-        return 0;
+        return Tuning.bond().tier(bond);
     }
+
+    private static final Tune MORGAN_RATE = Tune.of("easy_keeper", "bond_multiplier", 1.5D, 2.0D, 2.0D).within(0.0D, 10.0D);
 
     public static void grantBond(IHorseData data, int amount) {
         int gain = amount;
-        if (Objects.equals(data.bh_getBreedKey(), BhContent.MORGAN.key()) && BhAbility.MORGAN_BOND.on()) {
-            int halves = amount * (bondTier(data.bh_getBond()) >= 1 ? 4 : 3) + data.bh_getBondRemainder();
+        int quick = BhAbility.MORGAN_BOND.tier(data, BhContent.MORGAN.key());
+        double rate = quick >= 0 ? MORGAN_RATE.at(quick)
+                : amount > 0 ? icy.betterhorses.net.feature.breed.WildTraits.bondRate(data) : 1.0D;
+        if (quick >= 0 || rate != 1.0D) {
+            int halves = amount * (int) Math.round(rate * 2.0D) + data.bh_getBondRemainder();
             gain = halves / 2;
             data.bh_setBondRemainder(halves % 2);
         }
@@ -38,13 +38,20 @@ public final class BhHorseTraits {
     }
 
     public static void applyBondAttributes(AbstractHorse horse, int bond) {
-        double bonus = Math.min(bond / 20, 5) * 0.15D;
+        BondRules rules = Tuning.bond();
         BhHorseAttributes.apply(horse, Attributes.MOVEMENT_SPEED,
                 BhHorseAttributes.Source.BOND, "growth",
-                bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                rules.speedBonus(bond), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         BhHorseAttributes.apply(horse, Attributes.JUMP_STRENGTH,
                 BhHorseAttributes.Source.BOND, "growth",
-                bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                rules.jumpBonus(bond), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        float hp = horse.getHealth();
+        BhHorseAttributes.apply(horse, Attributes.MAX_HEALTH,
+                BhHorseAttributes.Source.BOND, "growth",
+                rules.healthBonus(bond), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        if (horse.getHealth() > horse.getMaxHealth() || hp > horse.getMaxHealth()) {
+            horse.setHealth(horse.getMaxHealth());
+        }
     }
 
     public static HorseBreed pickBreed(AbstractHorse horse, RandomSource random) {

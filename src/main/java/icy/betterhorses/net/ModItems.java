@@ -1,8 +1,11 @@
 package icy.betterhorses.net;
 
 import icy.betterhorses.net.item.UpgradedSaddleItem;
+import icy.lib.GuideBookItem;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,7 +17,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
 import icy.betterhorses.net.item.HorseCartItem;
+import icy.betterhorses.net.item.UndeadEggItem;
 import java.util.List;
 
 public final class ModItems {
@@ -42,6 +52,10 @@ public final class ModItems {
     public static final Item WHEEL = register("wheel",
             new Item(itemProperties("wheel")));
 
+    public static final Item STABLE_HANDBOOK = register("stable_handbook",
+            new GuideBookItem(itemProperties("stable_handbook"),
+                    Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook")));
+
     public static final Item ICELANDIC_HORSE_SPAWN_EGG = register("icelandic_horse_spawn_egg",
             new SpawnEggItem(itemProperties("icelandic_horse_spawn_egg")
                     .spawnEgg(ModEntities.ICELANDIC_HORSE)));
@@ -49,6 +63,18 @@ public final class ModItems {
     public static final Item FRIESIAN_HORSE_SPAWN_EGG = register("friesian_horse_spawn_egg",
             new SpawnEggItem(itemProperties("friesian_horse_spawn_egg")
                     .spawnEgg(ModEntities.FRIESIAN_HORSE)));
+
+    public static final Item GIGANTEUS_HORSE_SPAWN_EGG = register("giganteus_horse_spawn_egg",
+            new SpawnEggItem(itemProperties("giganteus_horse_spawn_egg")
+                    .spawnEgg(ModEntities.GIGANTEUS_HORSE)));
+
+    public static final Item PRZEWALSKI_HORSE_SPAWN_EGG = register("przewalski_horse_spawn_egg",
+            new SpawnEggItem(itemProperties("przewalski_horse_spawn_egg")
+                    .spawnEgg(ModEntities.PRZEWALSKI_HORSE)));
+
+    public static final Item TARPAN_HORSE_SPAWN_EGG = register("tarpan_horse_spawn_egg",
+            new SpawnEggItem(itemProperties("tarpan_horse_spawn_egg")
+                    .spawnEgg(ModEntities.TARPAN_HORSE)));
 
     public static final Item HAFLINGER_HORSE_SPAWN_EGG = register("haflinger_horse_spawn_egg",
             new SpawnEggItem(itemProperties("haflinger_horse_spawn_egg")
@@ -102,6 +128,64 @@ public final class ModItems {
             new SpawnEggItem(itemProperties("clydesdale_horse_spawn_egg")
                     .spawnEgg(ModEntities.CLYDESDALE_HORSE)));
 
+    public static final Item ANDALUSIAN_DONKEY_SPAWN_EGG = register("andalusian_donkey_spawn_egg",
+            new SpawnEggItem(itemProperties("andalusian_donkey_spawn_egg")
+                    .spawnEgg(ModEntities.ANDALUSIAN_DONKEY)));
+
+    public static final Item ASINARA_DONKEY_SPAWN_EGG = register("asinara_donkey_spawn_egg",
+            new SpawnEggItem(itemProperties("asinara_donkey_spawn_egg")
+                    .spawnEgg(ModEntities.ASINARA_DONKEY)));
+
+    public static final Item MAMMOTH_DONKEY_SPAWN_EGG = register("mammoth_donkey_spawn_egg",
+            new SpawnEggItem(itemProperties("mammoth_donkey_spawn_egg")
+                    .spawnEgg(ModEntities.MAMMOTH_DONKEY)));
+
+    public static final Item MINIATURE_DONKEY_SPAWN_EGG = register("miniature_donkey_spawn_egg",
+            new SpawnEggItem(itemProperties("miniature_donkey_spawn_egg")
+                    .spawnEgg(ModEntities.MINIATURE_DONKEY)));
+
+    public static final Item PEGA_DONKEY_SPAWN_EGG = register("pega_donkey_spawn_egg",
+            new SpawnEggItem(itemProperties("pega_donkey_spawn_egg")
+                    .spawnEgg(ModEntities.PEGA_DONKEY)));
+
+    public static final Item POITOU_DONKEY_SPAWN_EGG = register("poitou_donkey_spawn_egg",
+            new SpawnEggItem(itemProperties("poitou_donkey_spawn_egg")
+                    .spawnEgg(ModEntities.POITOU_DONKEY)));
+
+    public static final Item ZAMORANO_DONKEY_SPAWN_EGG = register("zamorano_donkey_spawn_egg",
+            new SpawnEggItem(itemProperties("zamorano_donkey_spawn_egg")
+                    .spawnEgg(ModEntities.ZAMORANO_DONKEY)));
+
+    public static final Item SKELETON_HORSE_SPAWN_EGG = register("skeleton_horse_spawn_egg",
+            new SpawnEggItem(itemProperties("skeleton_horse_spawn_egg")
+                    .spawnEgg(EntityTypes.SKELETON_HORSE)));
+
+    public static final Item ZOMBIE_HORSE_SPAWN_EGG = register("zombie_horse_spawn_egg",
+            new SpawnEggItem(itemProperties("zombie_horse_spawn_egg")
+                    .spawnEgg(EntityTypes.ZOMBIE_HORSE)));
+
+    public static final Item STRAY_HORSE_SPAWN_EGG = register("stray_horse_spawn_egg",
+            new UndeadEggItem(ModEntities.STRAYS,
+                    itemProperties("stray_horse_spawn_egg")));
+
+    public static final Item SCULK_HORSE_SPAWN_EGG = register("sculk_horse_spawn_egg",
+            new UndeadEggItem(ModEntities.SCULKS,
+                    itemProperties("sculk_horse_spawn_egg")));
+
+    public static final Item HUSK_HORSE_SPAWN_EGG = register("husk_horse_spawn_egg",
+            new UndeadEggItem(ModEntities.HUSKS,
+                    itemProperties("husk_horse_spawn_egg")));
+
+    public static final Item DROWNED_HORSE_SPAWN_EGG = register("drowned_horse_spawn_egg",
+            new UndeadEggItem(ModEntities.DROWNEDS,
+                    itemProperties("drowned_horse_spawn_egg")));
+
+    public static final List<Item> UNDEAD_VARIANT_EGGS = List.of(
+            STRAY_HORSE_SPAWN_EGG,
+            SCULK_HORSE_SPAWN_EGG,
+            HUSK_HORSE_SPAWN_EGG,
+            DROWNED_HORSE_SPAWN_EGG);
+
     public static final List<Item> BREED_SPAWN_EGGS = List.of(
             ICELANDIC_HORSE_SPAWN_EGG,
             FRIESIAN_HORSE_SPAWN_EGG,
@@ -117,7 +201,19 @@ public final class ModItems {
             SHIRE_HORSE_SPAWN_EGG,
             BELGIAN_HORSE_SPAWN_EGG,
             CLYDESDALE_HORSE_SPAWN_EGG,
-            HAFLINGER_HORSE_SPAWN_EGG);
+            GIGANTEUS_HORSE_SPAWN_EGG,
+            PRZEWALSKI_HORSE_SPAWN_EGG,
+            TARPAN_HORSE_SPAWN_EGG,
+            HAFLINGER_HORSE_SPAWN_EGG,
+            ANDALUSIAN_DONKEY_SPAWN_EGG,
+            ASINARA_DONKEY_SPAWN_EGG,
+            MAMMOTH_DONKEY_SPAWN_EGG,
+            MINIATURE_DONKEY_SPAWN_EGG,
+            PEGA_DONKEY_SPAWN_EGG,
+            POITOU_DONKEY_SPAWN_EGG,
+            ZAMORANO_DONKEY_SPAWN_EGG,
+            SKELETON_HORSE_SPAWN_EGG,
+            ZOMBIE_HORSE_SPAWN_EGG);
 
     public static final CreativeModeTab STABLE_SUPPLIES_TAB = Registry.register(
             BuiltInRegistries.CREATIVE_MODE_TAB,
@@ -133,9 +229,33 @@ public final class ModItems {
                         entries.accept(HORSE_STABILIZER);
                         entries.accept(WHEEL);
                         entries.accept(HORSE_CART);
+                        entries.accept(STABLE_HANDBOOK);
                         BREED_SPAWN_EGGS.forEach(entries::accept);
+                        UNDEAD_VARIANT_EGGS.forEach(entries::accept);
                     })
                     .build());
+
+    public static void registerEggDispensing() {
+        DispenseItemBehavior spawn = (source, stack) -> {
+            Direction face = source.state().getValue(DispenserBlock.FACING);
+            EntityType<?> type = stack.getItem() instanceof UndeadEggItem undead
+                    ? undead.roll(stack, source.level().getRandom()) : SpawnEggItem.getType(stack);
+            if (type == null) {
+                return stack;
+            }
+            try {
+                type.spawn(source.level(), stack, null, source.pos().relative(face), EntitySpawnReason.DISPENSER, face != Direction.UP, false);
+            } catch (Exception e) {
+                IcysBetterHorses.LOGGER.error("egg dispense failed at {}", source.pos(), e);
+                return ItemStack.EMPTY;
+            }
+            stack.shrink(1);
+            source.level().gameEvent(GameEvent.ENTITY_PLACE, source.pos(), GameEvent.Context.of(source.state()));
+            return stack;
+        };
+        BREED_SPAWN_EGGS.forEach(egg -> DispenserBlock.registerBehavior(egg, spawn));
+        UNDEAD_VARIANT_EGGS.forEach(egg -> DispenserBlock.registerBehavior(egg, spawn));
+    }
 
     public static void init() {
     }

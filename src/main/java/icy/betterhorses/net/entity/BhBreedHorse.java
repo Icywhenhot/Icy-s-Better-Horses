@@ -11,10 +11,14 @@ import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import icy.betterhorses.net.BreedArchetype;
 import icy.betterhorses.net.BhBreedData;
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.ModEntities;
+import icy.betterhorses.net.feature.breed.MuleLine;
+import icy.betterhorses.net.feature.breed.MuleSire;
 import icy.betterhorses.net.registry.ArchetypeType;
+import icy.betterhorses.net.tuning.FoalRules;
+import icy.betterhorses.net.tuning.Tuning;
 import icy.betterhorses.net.registry.BhRegistries;
 import icy.betterhorses.net.registry.BreedCoatSet;
 import icy.betterhorses.net.registry.BreedType;
@@ -52,6 +56,15 @@ public abstract class BhBreedHorse extends Horse implements BhBreedEntity {
         return type.coats();
     }
 
+    protected boolean bhIsDonkey() {
+        return false;
+    }
+
+    public int bhSize() {
+        BreedType type = BhRegistries.breedTypeRegistry().getValue(bhFixedBreed().identifier());
+        return type == null ? BreedType.MEDIUM : type.size();
+    }
+
     public static AttributeSupplier.Builder bhAttributes(ArchetypeType arch) {
         return AbstractHorse.createBaseHorseAttributes()
                 .add(Attributes.MAX_HEALTH, arch.midHealth())
@@ -60,12 +73,12 @@ public abstract class BhBreedHorse extends Horse implements BhBreedEntity {
                 .add(Attributes.STEP_HEIGHT, arch.stepHeight());
     }
 
-    private ArchetypeType bhArchetype() {
-        return BhBreedData.of(bhFixedBreed()).archetype();
+    private BhBreedData bhStats() {
+        return BhBreedData.of(bhFixedBreed());
     }
 
     private void bhRollStats() {
-        ArchetypeType arch = bhArchetype();
+        BhBreedData arch = bhStats();
         setBase(Attributes.MAX_HEALTH, arch.rollHealth(this.random));
         setBase(Attributes.MOVEMENT_SPEED, arch.rollSpeed(this.random));
         setBase(Attributes.JUMP_STRENGTH, arch.rollJump(this.random));
@@ -73,16 +86,15 @@ public abstract class BhBreedHorse extends Horse implements BhBreedEntity {
     }
 
     private void bhInheritStats(BhBreedHorse a, BhBreedHorse b) {
-        ArchetypeType arch = bhArchetype();
-        setBase(Attributes.MAX_HEALTH, arch.clampHealth(better(a, b, Attributes.MAX_HEALTH, 1.0D)));
-        setBase(Attributes.MOVEMENT_SPEED, arch.clampSpeed(better(a, b, Attributes.MOVEMENT_SPEED, 43.2D)));
-        setBase(Attributes.JUMP_STRENGTH, arch.clampJump(better(a, b, Attributes.JUMP_STRENGTH, 6.0D)));
+        BhBreedData arch = bhStats();
+        setBase(Attributes.MAX_HEALTH, arch.clampHealth(foal(a, b, Attributes.MAX_HEALTH, FoalRules.Stat.HEALTH)));
+        setBase(Attributes.MOVEMENT_SPEED, arch.clampSpeed(foal(a, b, Attributes.MOVEMENT_SPEED, FoalRules.Stat.SPEED)));
+        setBase(Attributes.JUMP_STRENGTH, arch.clampJump(foal(a, b, Attributes.JUMP_STRENGTH, FoalRules.Stat.JUMP)));
         setHealth(getMaxHealth());
     }
 
-    private double better(BhBreedHorse a, BhBreedHorse b, Holder<Attribute> attr, double shownPerRaw) {
-        double best = Math.max(a.getAttributeBaseValue(attr), b.getAttributeBaseValue(attr));
-        return best + (this.random.nextDouble() * 1.5D - 0.5D) / shownPerRaw;
+    private double foal(BhBreedHorse a, BhBreedHorse b, Holder<Attribute> attr, FoalRules.Stat stat) {
+        return Tuning.foals().inherit(a.getAttributeBaseValue(attr), b.getAttributeBaseValue(attr), stat, this.random);
     }
 
     private void setBase(Holder<Attribute> attr, double value) {
@@ -90,6 +102,11 @@ public abstract class BhBreedHorse extends Horse implements BhBreedEntity {
         if (inst != null) {
             inst.setBaseValue(value);
         }
+    }
+
+    @Override
+    public int getMaxTemper() {
+        return icy.betterhorses.net.feature.breed.WildTraits.maxTemper(this, super.getMaxTemper());
     }
 
     @Override
@@ -134,7 +151,7 @@ public abstract class BhBreedHorse extends Horse implements BhBreedEntity {
     }
 
     public void bhConvertFrom(AbstractHorse from) {
-        ArchetypeType arch = bhArchetype();
+        BhBreedData arch = bhStats();
         setBase(Attributes.MAX_HEALTH,
                 arch.clampHealth(from.getAttributeBaseValue(Attributes.MAX_HEALTH)));
         setBase(Attributes.MOVEMENT_SPEED,
@@ -160,7 +177,23 @@ public abstract class BhBreedHorse extends Horse implements BhBreedEntity {
     public AgeableMob getBreedOffspring(
             ServerLevel level,
             AgeableMob partner) {
+        if (partner instanceof AbstractHorse horse && IHorseData.of(horse).bh_getBreed().isUndead()) {
+            return null;
+        }
         if (partner instanceof BhBreedHorse other) {
+            if (bhIsDonkey() != other.bhIsDonkey()) {
+                int sum = bhSize() + other.bhSize();
+                int size = sum / 2 + (sum % 2 == 0 ? 0 : this.random.nextInt(2));
+                BhBreedMule mule = ModEntities.MULES.get(size).create(level, EntitySpawnReason.BREEDING);
+                if (mule == null) {
+                    return null;
+                }
+                ((BhBreedHorse) mule).bhInheritStats(this, other);
+                MuleSire.apply(this, other, mule);
+                mule.bhSetLine(MuleLine.born(IHorseData.of(this).bh_getBreed(), IHorseData.of(other).bh_getBreed(), this.random));
+                mule.bhSetCoat(mule.bhCoatSet().roll(this.random));
+                return mule;
+            }
             boolean sameBreed = other.getType() == this.getType();
             BhBreedHorse source = sameBreed || this.random.nextBoolean() ? this : other;
             Entity created =
