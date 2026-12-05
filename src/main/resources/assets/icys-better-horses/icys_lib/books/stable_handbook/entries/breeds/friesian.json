@@ -1,0 +1,24 @@
+{
+  "class": "war",
+  "sort": 0,
+  "stamps": "horses",
+  "icon": {
+    "texture": "portraits/friesian"
+  },
+  "portrait_item": "icys-better-horses:friesian_horse_spawn_egg",
+  "build": 4,
+  "biomes": [
+    {
+      "item": "minecraft:dark_oak_sapling",
+      "name": "handbook.icys-better-horses.biome.dark_forest"
+    },
+    {
+      "item": "minecraft:oak_sapling",
+      "name": "handbook.icys-better-horses.biome.forest"
+    },
+    {
+      "item": "minecraft:spruce_sapling",
+      "name": "handbook.icys-better-horses.biome.taiga"
+    }
+  ]
+}

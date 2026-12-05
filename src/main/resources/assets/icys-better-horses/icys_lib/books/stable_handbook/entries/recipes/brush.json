@@ -1,0 +1,9 @@
+{
+  "sort": 12,
+  "icon": {
+    "item": "minecraft:brush"
+  },
+  "examples": [
+    "minecraft:brush"
+  ]
+}

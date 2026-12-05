@@ -1,0 +1,16 @@
+{
+  "class": "zombie",
+  "sort": 3,
+  "stamps": "undead",
+  "icon": {
+    "texture": "portraits/drowned"
+  },
+  "portrait_item": "icys-better-horses:drowned_horse_spawn_egg",
+  "build": 3,
+  "biomes": [
+    {
+      "item": "minecraft:kelp",
+      "name": "handbook.icys-better-horses.biome.ocean"
+    }
+  ]
+}

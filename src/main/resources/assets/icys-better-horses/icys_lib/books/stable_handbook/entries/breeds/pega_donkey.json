@@ -1,0 +1,20 @@
+{
+  "row": "lower",
+  "sort": 4,
+  "stamps": "donkeys",
+  "icon": {
+    "texture": "portraits/pega_donkey"
+  },
+  "portrait_item": "icys-better-horses:pega_donkey_spawn_egg",
+  "build": 4,
+  "biomes": [
+    {
+      "item": "minecraft:acacia_sapling",
+      "name": "handbook.icys-better-horses.biome.savanna"
+    },
+    {
+      "item": "minecraft:acacia_log",
+      "name": "handbook.icys-better-horses.biome.savanna_plateau"
+    }
+  ]
+}

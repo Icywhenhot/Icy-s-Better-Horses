@@ -1,0 +1,17 @@
+{
+  "sort": 6,
+  "icon": {
+    "item": "icys-better-horses:canister"
+  },
+  "recipe": [
+    "minecraft:copper_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:copper_ingot"
+  ]
+}

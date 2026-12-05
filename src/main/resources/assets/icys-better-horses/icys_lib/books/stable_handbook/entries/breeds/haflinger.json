@@ -1,0 +1,20 @@
+{
+  "class": "pony",
+  "sort": 30,
+  "stamps": "horses",
+  "icon": {
+    "texture": "portraits/haflinger"
+  },
+  "portrait_item": "icys-better-horses:haflinger_horse_spawn_egg",
+  "build": 2,
+  "biomes": [
+    {
+      "item": "minecraft:powder_snow_bucket",
+      "name": "handbook.icys-better-horses.biome.peaks"
+    },
+    {
+      "item": "minecraft:cornflower",
+      "name": "handbook.icys-better-horses.biome.meadow"
+    }
+  ]
+}
