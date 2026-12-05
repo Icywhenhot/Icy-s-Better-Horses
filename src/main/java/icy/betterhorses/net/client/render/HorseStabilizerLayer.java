@@ -12,45 +12,44 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.EquineRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import java.util.EnumMap;
 import java.util.Map;
-import net.minecraft.world.entity.EntityType;
 
 public final class HorseStabilizerLayer<S extends EquineRenderState, M extends EntityModel<? super S>>
         extends RenderLayer<S, M> {
 
-    private record Variant(HorseStabilizerGeoRenderer renderer, double feetY, double zOffset) {}
+    private record Variant(HorseStabilizerRenderer renderer, double feetY, double zOffset) {}
 
     private static final Variant GENERIC = new Variant(
-            new HorseStabilizerGeoRenderer(), 1.35D, -1.0D / 16.0D);
+            HorseStabilizerRenderer.generic(), 1.35D, -1.0D / 16.0D);
 
     private static final Variant ICELANDIC = new Variant(
-            new HorseStabilizerGeoRenderer(new IcelandicStabilizerGeoModel()), 24.0D / 16.0D, 0.0D);
+            HorseStabilizerRenderer.breed("icelandic"), 24.0D / 16.0D, 0.0D);
 
     private static final Variant FRIESIAN = new Variant(
-            new HorseStabilizerGeoRenderer(new FriesianStabilizerGeoModel()), 24.0D / 16.0D, 0.0D);
+            HorseStabilizerRenderer.breed("friesian"), 24.0D / 16.0D, 0.0D);
 
     private static final Variant MEDIUM = new Variant(
-            new HorseStabilizerGeoRenderer(new MediumStabilizerGeoModel()), 24.0D / 16.0D, 0.0D);
+            HorseStabilizerRenderer.breed("medium"), 24.0D / 16.0D, 0.0D);
 
     private static final Variant SMALL = new Variant(
-            new HorseStabilizerGeoRenderer(new SmallStabilizerGeoModel()), 24.0D / 16.0D, 0.0D);
+            HorseStabilizerRenderer.breed("small"), 24.0D / 16.0D, 0.0D);
 
     private static final Variant HAFLINGER = new Variant(
-            new HorseStabilizerGeoRenderer(new HaflingerStabilizerGeoModel()), 24.0D / 16.0D, 0.0D);
+            HorseStabilizerRenderer.breed("haflinger"), 24.0D / 16.0D, 0.0D);
 
     private static final Variant PERCHERON = new Variant(
-            new HorseStabilizerGeoRenderer(new PercheronStabilizerGeoModel()), 24.0D / 16.0D, 0.0D);
+            HorseStabilizerRenderer.breed("percheron"), 24.0D / 16.0D, 0.0D);
 
     private static final Variant SHIRE = new Variant(
-            new HorseStabilizerGeoRenderer(new ShireStabilizerGeoModel()), 24.0D / 16.0D, 0.0D);
+            HorseStabilizerRenderer.breed("shire"), 24.0D / 16.0D, 0.0D);
 
     private static final Variant BELGIAN = new Variant(
-            new HorseStabilizerGeoRenderer(new BelgianStabilizerGeoModel()), 24.0D / 16.0D, 0.0D);
+            HorseStabilizerRenderer.breed("belgian"), 24.0D / 16.0D, 0.0D);
 
-    private static final Map<StabilizerBody, Variant> BY_BODY = Map.of(
+    private static final Map<StabilizerBody, Variant> BY_BODY = new EnumMap<>(Map.of(
             StabilizerBody.ICELANDIC, ICELANDIC,
             StabilizerBody.FRIESIAN, FRIESIAN,
             StabilizerBody.MEDIUM, MEDIUM,
@@ -58,7 +57,36 @@ public final class HorseStabilizerLayer<S extends EquineRenderState, M extends E
             StabilizerBody.HAFLINGER, HAFLINGER,
             StabilizerBody.PERCHERON, PERCHERON,
             StabilizerBody.SHIRE, SHIRE,
-            StabilizerBody.BELGIAN, BELGIAN);
+            StabilizerBody.BELGIAN, BELGIAN));
+
+    static {
+        BY_BODY.put(StabilizerBody.GIGANTEUS, new Variant(
+                HorseStabilizerRenderer.breed("giganteus"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.PRZEWALSKI, new Variant(
+                HorseStabilizerRenderer.breed("przewalski"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.TARPAN, new Variant(
+                HorseStabilizerRenderer.breed("tarpan"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.ANDALUSIAN_DONKEY, new Variant(
+                HorseStabilizerRenderer.breed("andalusian_donkey"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.ASINARA_DONKEY, new Variant(
+                HorseStabilizerRenderer.breed("asinara_donkey"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.MAMMOTH_DONKEY, new Variant(
+                HorseStabilizerRenderer.breed("mammoth_donkey"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.MINIATURE_DONKEY, new Variant(
+                HorseStabilizerRenderer.breed("miniature_donkey"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.PEGA_DONKEY, new Variant(
+                HorseStabilizerRenderer.breed("pega_donkey"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.POITOU_DONKEY, new Variant(
+                HorseStabilizerRenderer.breed("poitou_donkey"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.ZAMORANO_DONKEY, new Variant(
+                HorseStabilizerRenderer.breed("zamorano_donkey"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.MULE, new Variant(
+                HorseStabilizerRenderer.breed("mule"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.SMALL_MULE, new Variant(
+                HorseStabilizerRenderer.breed("small_mule"), 24.0D / 16.0D, 0.0D));
+        BY_BODY.put(StabilizerBody.LARGE_MULE, new Variant(
+                HorseStabilizerRenderer.breed("large_mule"), 24.0D / 16.0D, 0.0D));
+    }
 
     private static Variant variantFor(EquineRenderState state) {
         Identifier type = BuiltInRegistries.ENTITY_TYPE.getKey(state.entityType);
@@ -93,8 +121,7 @@ public final class HorseStabilizerLayer<S extends EquineRenderState, M extends E
             return;
         }
 
-        CameraRenderState camera = BhRenderContext.currentCamera();
-        if (camera == null) {
+        if (BhRenderContext.currentCamera() == null) {
             return;
         }
 
@@ -125,14 +152,7 @@ public final class HorseStabilizerLayer<S extends EquineRenderState, M extends E
                 -restZ / 16.0F + variant.zOffset());
         poseStack.rotate(Axis.ZP.rotationDegrees(MODEL_ROLL_DEGREES));
 
-        variant.renderer().performRenderPass(
-                animatable,
-                null,
-                poseStack,
-                collector,
-                camera,
-                packedLight,
-                0);
+        variant.renderer().submit(animatable, poseStack, collector, packedLight);
 
         poseStack.popPose();
     }
