@@ -1,0 +1,24 @@
+{
+  "row": "upper",
+  "sort": 3,
+  "stamps": "donkeys",
+  "icon": {
+    "texture": "portraits/miniature_donkey"
+  },
+  "portrait_item": "icys-better-horses:miniature_donkey_spawn_egg",
+  "build": 2,
+  "biomes": [
+    {
+      "item": "minecraft:allium",
+      "name": "handbook.icys-better-horses.biome.flower_forest"
+    },
+    {
+      "item": "minecraft:poppy",
+      "name": "handbook.icys-better-horses.biome.meadow"
+    },
+    {
+      "item": "minecraft:cherry_sapling",
+      "name": "handbook.icys-better-horses.biome.cherry_grove"
+    }
+  ]
+}
