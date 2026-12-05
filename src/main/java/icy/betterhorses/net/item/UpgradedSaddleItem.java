@@ -27,7 +27,7 @@ public class UpgradedSaddleItem extends Item {
         }
 
         if (!player.level().isClientSide()) {
-            horse.setItemSlot(EquipmentSlot.SADDLE, stack.copyWithCount(1));
+            horse.createEquipmentSlotContainer(EquipmentSlot.SADDLE).setItem(0, stack.copyWithCount(1));
             horse.level().playSound(null, horse.getX(), horse.getY(), horse.getZ(),
                     SoundEvents.HORSE_SADDLE, SoundSource.NEUTRAL, 0.5F, 1.0F);
             if (!player.getAbilities().instabuild) {

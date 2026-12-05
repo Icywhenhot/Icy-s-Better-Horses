@@ -21,7 +21,7 @@ public final class BhBreedCoats {
 
     public static final BhBreedCoats FRIESIAN = new BhBreedCoats(
             "friesian",
-            List.of("black", "star", "chocolate", "jet_black", "jet_black_blaze", "brown_black"),
+            List.of("black", "star", "chocolate", "jet_black", "jet_black_blaze"),
             true);
 
     public static final BhBreedCoats APPALOOSA = new BhBreedCoats(
@@ -104,11 +104,47 @@ public final class BhBreedCoats {
                     "liver_chestnut", "kohlfuchs"),
             true);
 
+    public static final BhBreedCoats GIGANTEUS = new BhBreedCoats(
+            "giganteus",
+            List.of("dun", "grullo", "red_dun", "pale_dun"),
+            true);
+
+    public static final BhBreedCoats PRZEWALSKI = new BhBreedCoats(
+            "przewalski",
+            List.of("dun", "light_dun", "bay_dun"),
+            true);
+
+    public static final BhBreedCoats TARPAN = new BhBreedCoats(
+            "tarpan",
+            List.of("mouse_grey", "bay", "dark_grullo", "blanket", "varnish"),
+            true);
+
     public static final BhBreedCoats CLYDESDALE = new BhBreedCoats(
             "clydesdale",
             List.of("bay_sabino", "seal_brown", "black_sabino", "red_bay",
                     "chestnut_roan", "dapple_bay", "sooty_bay", "rose_roan"),
             true);
+
+    public static final BhBreedCoats ANDALUSIAN_DONKEY = new BhBreedCoats(
+            "andalusian_donkey", List.of("grey", "rucio", "dapple_grey"), true);
+
+    public static final BhBreedCoats ASINARA_DONKEY = new BhBreedCoats(
+            "asinara_donkey", List.of("white"), true);
+
+    public static final BhBreedCoats MAMMOTH_DONKEY = new BhBreedCoats(
+            "mammoth_donkey", List.of("spotted", "black_spotted", "sorrel"), true);
+
+    public static final BhBreedCoats MINIATURE_DONKEY = new BhBreedCoats(
+            "miniature_donkey", List.of("grey_dun", "brown", "black", "sorrel"), true);
+
+    public static final BhBreedCoats PEGA_DONKEY = new BhBreedCoats(
+            "pega_donkey", List.of("silver", "rosilho", "tordilho_escuro"), true);
+
+    public static final BhBreedCoats POITOU_DONKEY = new BhBreedCoats(
+            "poitou_donkey", List.of("dark_bay", "black"), true);
+
+    public static final BhBreedCoats ZAMORANO_DONKEY = new BhBreedCoats(
+            "zamorano_donkey", List.of("brown", "mohino"), true);
 
     private final String folder;
     private final List<String> coatIds;
