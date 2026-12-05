@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "icys-better-horses-gametest",
+	"version": "1.0.0",
+	"name": "Icy's Better Horses GameTests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"icy.betterhorses.net.gametest.SmokeGameTest",
+            "icy.betterhorses.net.gametest.OverhaulGameTest",
+			"icy.betterhorses.net.gametest.HandlerSecurityGameTest",
+			"icy.betterhorses.net.gametest.DeathAndGearLossGameTest",
+			"icy.betterhorses.net.gametest.VanillaSwapFidelityGameTest",
+			"icy.betterhorses.net.gametest.BreedingGameTest",
+			"icy.betterhorses.net.gametest.ProjectileDeflectGameTest",
+			"icy.betterhorses.net.gametest.SpawnEggDispenserGameTest",
+			"icy.betterhorses.net.gametest.AbsorptionGameTest",
+			"icy.betterhorses.net.gametest.HorseCombatGameTest",
+			"icy.betterhorses.net.gametest.LootTableGameTest",
+			"icy.betterhorses.net.gametest.HorseKindGameTest",
+			"icy.betterhorses.net.gametest.DimensionChangeGameTest",
+			"icy.betterhorses.net.gametest.AdvancementsGameTest",
+			"icy.betterhorses.net.gametest.HorseTrackerGameTest",
+			"icy.betterhorses.net.gametest.MountStateGameTest",
+			"icy.betterhorses.net.gametest.HorsePersistenceGameTest",
+			"icy.betterhorses.net.gametest.HorseStateRoundTripGameTest",
+			"icy.betterhorses.net.gametest.SaddleSlotLockGameTest",
+			"icy.betterhorses.net.gametest.TrustGameTest",
+			"icy.betterhorses.net.gametest.RiderSeatingGameTest",
+			"icy.betterhorses.net.gametest.HazardEscapeGameTest"
+		]
+	},
+	"depends": {
+		"icys-better-horses": "*",
+		"fabric-gametest-api-v1": "*"
+	}
+}
