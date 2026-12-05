@@ -1,14 +1,13 @@
 package icy.betterhorses.net.entity;
 
 import icy.betterhorses.net.IcysBetterHorses;
+import icy.betterhorses.net.anim.Sequence;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
-
-import software.bernie.geckolib.animation.RawAnimation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,11 +47,11 @@ public enum CartType {
     private final String chestBone;
     private final String bedBone;
 
-    private final RawAnimation wheelsRolling;
-    private final RawAnimation chestOpening;
-    private final RawAnimation chestClosing;
-    private final RawAnimation standing;
-    private final @Nullable RawAnimation tilling;
+    private final Sequence wheelsRolling;
+    private final Sequence chestOpening;
+    private final Sequence chestClosing;
+    private final Sequence standing;
+    private final @Nullable Sequence tilling;
 
     private final double bedCenterBehind;
     private final double bedHalfLength;
@@ -75,16 +74,16 @@ public enum CartType {
              List<Attachment> attachments, List<Part> parts) {
         this.id = id;
         this.large = large;
-        this.model = id("geo/" + asset + ".geo.json");
+        this.model = id(asset);
         this.texture = id("textures/entity/" + asset + ".png");
-        this.animation = id("animations/" + asset + ".animation.json");
+        this.animation = id(asset);
         this.chestBone = chestBone;
         this.bedBone = bedBone;
-        this.wheelsRolling = RawAnimation.begin().thenLoop(wheelAnim);
-        this.chestOpening = RawAnimation.begin().thenPlayAndHold(chestOpenAnim);
-        this.chestClosing = RawAnimation.begin().thenPlayAndHold(chestCloseAnim);
-        this.standing = RawAnimation.begin().thenLoop(standAnim);
-        this.tilling = tillAnim == null ? null : RawAnimation.begin().thenLoop(tillAnim);
+        this.wheelsRolling = Sequence.loop(wheelAnim);
+        this.chestOpening = Sequence.hold(chestOpenAnim);
+        this.chestClosing = Sequence.hold(chestCloseAnim);
+        this.standing = Sequence.loop(standAnim);
+        this.tilling = tillAnim == null ? null : Sequence.loop(tillAnim);
         this.bedCenterBehind = bedCenterBehind;
         this.bedHalfLength = bedHalfLength;
         this.benchHeight = benchHeight;
@@ -99,7 +98,7 @@ public enum CartType {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, path);
+        return ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, path);
     }
 
     public static @Nullable CartType byId(String id) {
@@ -192,23 +191,23 @@ public enum CartType {
         return this.bedBone;
     }
 
-    public RawAnimation wheelsRolling() {
+    public Sequence wheelsRolling() {
         return this.wheelsRolling;
     }
 
-    public RawAnimation chestOpening() {
+    public Sequence chestOpening() {
         return this.chestOpening;
     }
 
-    public RawAnimation chestClosing() {
+    public Sequence chestClosing() {
         return this.chestClosing;
     }
 
-    public RawAnimation standing() {
+    public Sequence standing() {
         return this.standing;
     }
 
-    public @Nullable RawAnimation tilling() {
+    public @Nullable Sequence tilling() {
         return this.tilling;
     }
 

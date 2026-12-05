@@ -1,25 +1,30 @@
 package icy.betterhorses.net.entity;
 
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhFeature;
 import icy.betterhorses.net.IcysBetterHorses;
 import icy.betterhorses.net.BhHorseSteering;
 import icy.betterhorses.net.BhRiderSeat;
 import icy.betterhorses.net.BhWaterline;
+import icy.betterhorses.net.feature.SwimBoost;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.ModEntities;
 import icy.betterhorses.net.ModItems;
 import icy.betterhorses.net.inventory.CartMenu;
 import icy.betterhorses.net.item.HorseCartItem;
 import net.minecraft.network.chat.Component;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.BlockPos;
+import icy.betterhorses.net.mixin.ShovelItemAccessor;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -33,9 +38,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -43,6 +48,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -52,36 +58,30 @@ import net.minecraft.world.entity.player.Player;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import icy.betterhorses.net.mixin.ShovelItemAccessor;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.core.component.DataComponents;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jetbrains.annotations.Nullable;
 
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import icy.betterhorses.net.anim.BonePose;
+import icy.betterhorses.net.anim.Clip;
+import icy.betterhorses.net.anim.ClipPlayer;
+import icy.betterhorses.net.anim.Sequence;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 
-public final class HorseCartEntity extends Entity implements GeoEntity {
+public final class HorseCartEntity extends Entity {
 
     public static final float WIDTH = 2.0F;
     public static final float HEIGHT = 1.5F;
@@ -117,15 +117,15 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
     private static final double FOLLOWER_BOARD_RANGE = 3.0D;
 
     private static final TagKey<Block> PLOUGHABLE = TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "ploughable"));
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "ploughable"));
     private static final TagKey<Block> PLOUGH_CLEARS = TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "plough_clears"));
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "plough_clears"));
     private static final TagKey<EntityType<?>> CARGO_BLOCKED = TagKey.create(Registries.ENTITY_TYPE,
-            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "cart_cargo_blocked"));
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "cart_cargo_blocked"));
     private static final TagKey<EntityType<?>> CARGO_ALLOWED = TagKey.create(Registries.ENTITY_TYPE,
-            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "cart_cargo_allowed"));
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "cart_cargo_allowed"));
     private static final TagKey<EntityType<?>> NEUTRAL = TagKey.create(Registries.ENTITY_TYPE,
-            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "cart_pickup_neutral"));
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "cart_pickup_neutral"));
 
     public static final int PICKUP_ON = 1;
     public static final int PICKUP_PASSIVE = 2;
@@ -167,7 +167,10 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_PICKUP =
             SynchedEntityData.defineId(HorseCartEntity.class, EntityDataSerializers.INT);
 
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ClipPlayer wheelPlayer = new ClipPlayer();
+    private final ClipPlayer chestPlayer = new ClipPlayer();
+    private final ClipPlayer posePlayer = new ClipPlayer();
+    private final ClipPlayer ploughPlayer = new ClipPlayer();
 
     private @Nullable UUID horseUuid;
     private @Nullable AbstractHorse horse;
@@ -521,7 +524,8 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
         if (boundHorse == null && this.horseUuid != null) {
             this.closeViewers();
             if (this.horse != null && this.horse.getRemovalReason() != null
-                    && this.horse.getRemovalReason().shouldDestroy()) this.discard();
+                    && (this.horse.getRemovalReason().shouldDestroy()
+                    || this.horse.getRemovalReason() == Entity.RemovalReason.CHANGED_DIMENSION)) this.discard();
             return;
         }
         if (boundHorse == null || !boundHorse.isAlive() || boundHorse.isRemoved()
@@ -534,7 +538,7 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
         this.updateRollSpeed();
         IHorseData data = IHorseData.of(boundHorse);
         if (data.bh_getCartId() != null && !getUUID().equals(data.bh_getCartId())
-                && this.level() instanceof ServerLevel serverLevel
+                && level() instanceof ServerLevel serverLevel
                 && serverLevel.getEntity(data.bh_getCartId()) instanceof HorseCartEntity replacement) {
             for (Entity passenger : List.copyOf(getPassengers())) passenger.startRiding(replacement, true);
             discard();
@@ -597,6 +601,35 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
         }
     }
 
+    private void boardFollowers() {
+        if (!this.rearSeatsFree()) {
+            return;
+        }
+        for (LivingEntity mob : this.level().getEntitiesOfClass(LivingEntity.class,
+                this.getBoundingBox().inflate(FOLLOWER_BOARD_RANGE), this::followsRearRider)) {
+            if (!this.rearSeatsFree()) {
+                return;
+            }
+            if (!mob.isPassenger() && !mob.isVehicle() && mob.isAlive() && this.canCarry(mob)) {
+                mob.startRiding(this, false);
+            }
+        }
+    }
+
+    private boolean followsRearRider(LivingEntity mob) {
+        if (!mob.getType().is(BhRiderSeat.SELF_SEATED) || !(mob instanceof OwnableEntity pet)
+                || pet.getOwnerUUID() == null
+                || mob instanceof TamableAnimal tamable && tamable.isOrderedToSit()) {
+            return false;
+        }
+        for (Entity rider : this.getPassengers()) {
+            if (rider instanceof Player && pet.getOwnerUUID().equals(rider.getUUID())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void releaseFollowersOf(Player owner) {
         List<Entity> riders = new ArrayList<>(this.getPassengers());
         riders.addAll(this.benchCargo());
@@ -647,7 +680,9 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
     }
 
     private static void setSeatedPose(Entity passenger, boolean seated) {
-        if (passenger.getType().is(BhRiderSeat.SELF_SEATED)) return;
+        if (passenger.getType().is(BhRiderSeat.SELF_SEATED)) {
+            return;
+        }
         if (passenger instanceof TamableAnimal tamable) {
             tamable.setInSittingPose(seated || tamable.isOrderedToSit());
         } else if (passenger instanceof Fox fox) {
@@ -708,6 +743,13 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
         this.setDeltaMovement(Vec3.ZERO);
     }
 
+    public void followTeleport(AbstractHorse boundHorse) {
+        this.ejectPassengers();
+        this.settled = false;
+        this.teleportTo(boundHorse.getX(), boundHorse.getY(), boundHorse.getZ());
+        this.followHorse(boundHorse);
+    }
+
     private void settle(AbstractHorse boundHorse, Vec3 hitch) {
         float horseYaw = boundHorse.yBodyRot + YAW_OFFSET;
         if (!this.settled) {
@@ -726,7 +768,7 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
             this.slackYaw = horseYaw - Math.copySign(MAX_SLACK, lag);
         }
 
-        boolean swimming = boundHorse.isInWater() && !boundHorse.onGround();
+        boolean swimming = boundHorse.isInWater() && !boundHorse.onGround() && !SwimBoost.sinks(boundHorse);
         double surface = swimming ? BhWaterline.surface(this.level(), hitch.x, hitch.y, hitch.z) : Double.NaN;
         float floatTarget = Double.isNaN(surface) ? 0.0F : (float) Math.max(0.0D, surface - FLOAT_DRAFT - hitch.y);
         this.lift += (floatTarget - this.lift) * FLOAT_EASE;
@@ -900,35 +942,6 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
         return this.carriageSeatOffset(seatIndex, this.getYRot());
     }
 
-    private void boardFollowers() {
-        if (!this.rearSeatsFree()) {
-            return;
-        }
-        for (LivingEntity mob : this.level().getEntitiesOfClass(LivingEntity.class,
-                this.getBoundingBox().inflate(FOLLOWER_BOARD_RANGE), this::followsRearRider)) {
-            if (!this.rearSeatsFree()) {
-                return;
-            }
-            if (!mob.isPassenger() && !mob.isVehicle() && mob.isAlive() && this.canCarry(mob)) {
-                mob.startRiding(this, false);
-            }
-        }
-    }
-
-    private boolean followsRearRider(LivingEntity mob) {
-        if (!mob.getType().is(BhRiderSeat.SELF_SEATED) || !(mob instanceof OwnableEntity pet)
-                || pet.getOwnerUUID() == null
-                || mob instanceof TamableAnimal tamable && tamable.isOrderedToSit()) {
-            return false;
-        }
-        for (Entity rider : this.getPassengers()) {
-            if (rider instanceof Player && pet.getOwnerUUID().equals(rider.getUUID())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private boolean canCarry(Entity candidate) {
         if (candidate instanceof Player) {
             return true;
@@ -990,7 +1003,7 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
                     || candidate.isVehicle()
                     || !candidate.isAlive()
                     || !this.canCarry(candidate)
-                    || !restoring && !wanted(candidate, pickup)) {
+                    || !restoring && (!wanted(candidate, pickup) || candidate.getType().is(BhRiderSeat.SELF_SEATED))) {
                 continue;
             }
             if (this.rearSeatsFree()) {
@@ -1619,72 +1632,68 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
         output.put("BhChestItems", items);
     }
 
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "wheels", 0, this::wheelPredicate));
-        controllers.add(new AnimationController<>(this, "chest", 0, this::chestPredicate));
-        controllers.add(new AnimationController<>(this, "pose", 0, this::posePredicate));
-        controllers.add(new AnimationController<>(this, "plough", 0, this::ploughPredicate));
+    public void animate(double age, float partialTick, boolean frozen, Function<String, Clip> clips, BonePose pose) {
+        this.wheelPlayer.process(age, partialTick, frozen, clips, this::wheelRule);
+        this.chestPlayer.process(age, partialTick, frozen, clips, this::chestRule);
+        this.posePlayer.process(age, partialTick, frozen, clips, this::poseRule);
+        this.ploughPlayer.process(age, partialTick, frozen, clips, this::ploughRule);
+        this.wheelPlayer.pose(pose);
+        this.chestPlayer.pose(pose);
+        this.posePlayer.pose(pose);
+        this.ploughPlayer.pose(pose);
     }
 
-    private PlayState posePredicate(AnimationState<HorseCartEntity> test) {
+    private boolean poseRule(ClipPlayer player) {
         if (!this.isPlaced()) {
-            if (test.getController().getCurrentRawAnimation() != null) {
-                test.resetCurrentAnimation();
+            if (player.current() != null) {
+                player.reset();
             }
-            return PlayState.STOP;
+            return false;
         }
         if (this.easeToStand) {
-            test.getController().transitionLength(STRAND_EASE_TICKS);
+            player.transitionTicks(STRAND_EASE_TICKS);
         }
-        return test.setAndContinue(this.type().standing());
+        return player.play(this.type().standing());
     }
 
-    private PlayState ploughPredicate(AnimationState<HorseCartEntity> test) {
-        RawAnimation dragging = this.type().tilling();
+    private boolean ploughRule(ClipPlayer player) {
+        Sequence dragging = this.type().tilling();
         if (dragging == null || !this.hasPlough() || this.smoothedSpeed <= 0.0D) {
-            if (test.getController().getCurrentRawAnimation() != null) {
-                test.resetCurrentAnimation();
+            if (player.current() != null) {
+                player.reset();
             }
-            return PlayState.STOP;
+            return false;
         }
-        test.setControllerSpeed(
-                (float) Mth.clamp(this.smoothedSpeed / REFERENCE_SPEED, MIN_ANIM_SPEED, MAX_ANIM_SPEED));
-        return test.setAndContinue(dragging);
+        player.speed((float) Mth.clamp(this.smoothedSpeed / REFERENCE_SPEED, MIN_ANIM_SPEED, MAX_ANIM_SPEED));
+        return player.play(dragging);
     }
 
-    private PlayState chestPredicate(AnimationState<HorseCartEntity> test) {
+    private boolean chestRule(ClipPlayer player) {
         if (!this.hasChest()) {
             this.chestAnimPrimed = false;
-            if (test.getController().getCurrentRawAnimation() != null) {
-                test.resetCurrentAnimation();
+            if (player.current() != null) {
+                player.reset();
             }
-            return PlayState.STOP;
+            return false;
         }
         if (this.entityData.get(DATA_CHEST_OPEN)) {
             this.chestAnimPrimed = true;
-            return test.setAndContinue(this.type().chestOpening());
+            return player.play(this.type().chestOpening());
         }
         if (!this.chestAnimPrimed) {
-            return PlayState.STOP;
+            return false;
         }
-        return test.setAndContinue(this.type().chestClosing());
+        return player.play(this.type().chestClosing());
     }
 
-    private PlayState wheelPredicate(AnimationState<HorseCartEntity> test) {
+    private boolean wheelRule(ClipPlayer player) {
         if (this.smoothedSpeed <= 0.0D) {
-            test.setControllerSpeed(0.0F);
-            return PlayState.STOP;
+            player.speed(0.0F);
+            return false;
         }
         double floor = this.coastTicks > 0 ? 0.0D : MIN_ANIM_SPEED;
-        test.setControllerSpeed(
-                (float) Mth.clamp(this.smoothedSpeed / REFERENCE_SPEED, floor, MAX_ANIM_SPEED));
-        return test.setAndContinue(this.type().wheelsRolling());
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.cache;
+        player.speed((float) Mth.clamp(this.smoothedSpeed / REFERENCE_SPEED, floor, MAX_ANIM_SPEED));
+        return player.play(this.type().wheelsRolling());
     }
     private final class Rig implements Container {
 

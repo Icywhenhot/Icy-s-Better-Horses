@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
-@Mixin(targets = {"banduty.stoneycore.entity.custom.AbstractSiegeEntity", "banduty.stoneycore.entity.siege.AbstractSiegeEntity"}, remap = false)
+@Mixin(targets = "banduty.stoneycore.entity.custom.AbstractSiegeEntity", remap = false)
 public abstract class SiegeTowSpeedMixin {
 
     @Shadow

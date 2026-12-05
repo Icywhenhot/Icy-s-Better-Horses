@@ -1,13 +1,15 @@
 package icy.betterhorses.net.inventory;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.mojang.datafixers.util.Pair;
 import icy.betterhorses.net.IcysBetterHorses;
 import icy.betterhorses.net.ModMenus;
 import icy.betterhorses.net.entity.CartType;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.mixin.SlotAccessor;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
