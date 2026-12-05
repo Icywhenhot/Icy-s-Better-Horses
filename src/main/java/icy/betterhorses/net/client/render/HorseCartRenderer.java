@@ -1,80 +1,139 @@
 package icy.betterhorses.net.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import icy.betterhorses.net.anim.BonePose;
+import icy.betterhorses.net.anim.Clip;
+import icy.betterhorses.net.client.render.rig.RigAssets;
+import icy.betterhorses.net.client.render.rig.RigModel;
 import icy.betterhorses.net.entity.CartType;
 import icy.betterhorses.net.entity.HorseCartEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import org.jetbrains.annotations.Nullable;
 
-public final class HorseCartRenderer extends GeoEntityRenderer<HorseCartEntity> {
+import java.util.Map;
+
+public final class HorseCartRenderer extends EntityRenderer<HorseCartEntity> {
+
+    private static final String PLOW_BONE = "plow";
+    private static final String PROP_BONE = "bone3";
+    private static final int SPECTATOR_COLOR = (Mth.ceil(255 * 38 / 255f) << 24) | 0xFFFFFF;
 
     public HorseCartRenderer(EntityRendererProvider.Context context) {
-        super(context, new HorseCartGeoModel());
+        super(context);
     }
 
     @Override
-    public void preRender(PoseStack poseStack, HorseCartEntity cart, BakedGeoModel model,
-                          MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                          float partialTick, int packedLight, int packedOverlay, int color) {
-        super.preRender(poseStack, cart, model, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, color);
-        CartType type = cart.type();
-        showBone(model, type.chestBone(), cart.hasChest());
-        showBone(model, "plow", cart.hasPlough());
-        showBone(model, "bone3", cart.isPlaced());
-        for (int i = 0; i < type.parts().size(); i++) {
-            showBone(model, type.parts().get(i).bone(), !cart.partHidden(i));
+    public ResourceLocation getTextureLocation(HorseCartEntity entity) {
+        return entity.type().texture();
+    }
+
+    @Override
+    public void render(HorseCartEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource buffers, int light) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = minecraft.player;
+        CartType type = entity.type();
+
+        float yaw = entity.getVisualRotationYInDegrees();
+        if (entity.getVehicle() instanceof LivingEntity vehicle) {
+            yaw = -Mth.rotLerp(partialTick, vehicle.yBodyRotO, vehicle.yBodyRot);
+            float clamped = Mth.clamp(Mth.wrapDegrees(yaw), -85, 85);
+            if (Math.abs(clamped) > 50) {
+                yaw += clamped * 0.2f;
+            }
         }
+
+        poseStack.pushPose();
+        Vec3 glued = entity.gluedRenderPosition(partialTick);
+        if (glued != null) {
+            Vec3 normal = entity.getPosition(partialTick);
+            poseStack.translate(glued.x - normal.x, glued.y - normal.y, glued.z - normal.z);
+            yaw = entity.gluedRenderYaw(partialTick);
+        }
+
+        RigModel model = RigAssets.model(type.model());
+        if (model != null) {
+            BonePose pose = model.newPose();
+            if (minecraft.level != null && player != null) {
+                Map<String, Clip> clips = RigAssets.clips(type.animation());
+                entity.animate(minecraft.level.getGameTime() + partialTick, partialTick,
+                        minecraft.getTimer().getGameTimeDeltaPartialTick(false) == 1, clips::get, pose);
+            }
+            if (!entity.hasChest()) {
+                pose.hide(type.chestBone());
+            }
+            if (!entity.isPlaced()) {
+                pose.hide(PROP_BONE);
+            }
+            if (!entity.hasPlough()) {
+                pose.hide(PLOW_BONE);
+            }
+            for (int i = 0; i < type.parts().size(); i++) {
+                if (entity.partHidden(i)) {
+                    pose.hide(type.parts().get(i).bone());
+                }
+            }
+
+            boolean hiddenFromPlayer = entity.isInvisible() && (player == null || entity.isInvisibleTo(player));
+            int color = entity.isInvisible() && player != null && !entity.isInvisibleTo(player)
+                    ? SPECTATOR_COLOR
+                    : 0xFFFFFFFF;
+            RenderType renderType = renderType(entity, type, hiddenFromPlayer, minecraft);
+
+            poseStack.pushPose();
+            float spin = yaw;
+            if (entity.isFullyFrozen()) {
+                spin += (float) (Math.cos((entity.tickCount + partialTick) * 3.25d) * Math.PI * 0.4d);
+            }
+            if (entity.getPose() != Pose.SLEEPING) {
+                poseStack.mulPose(Axis.YP.rotationDegrees(180f - spin));
+            }
+            poseStack.mulPose(Axis.XP.rotationDegrees(entity.renderTilt(partialTick)));
+            poseStack.translate(0, 0.01f, 0);
+            if (renderType != null) {
+                recordBed(entity, type, pose);
+                model.render(poseStack, buffers.getBuffer(renderType), pose, light, OverlayTexture.NO_OVERLAY, color);
+            }
+            poseStack.popPose();
+        }
+        super.render(entity, entityYaw, partialTick, poseStack, buffers, light);
+        poseStack.popPose();
     }
 
-    @Override
-    public void postRender(PoseStack poseStack, HorseCartEntity cart, BakedGeoModel model,
-                           MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                           float partialTick, int packedLight, int packedOverlay, int colour) {
-        super.postRender(poseStack, cart, model, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, colour);
-        if (isReRender) return;
-        float bounce = model.getBone("cart").map(bone -> bone.getPosY()).orElse(0.0F);
+    private static @Nullable RenderType renderType(HorseCartEntity entity, CartType type, boolean hiddenFromPlayer, Minecraft minecraft) {
+        if (!entity.isInvisible()) {
+            return RenderType.entityCutout(type.texture());
+        }
+        if (!hiddenFromPlayer) {
+            return RenderType.itemEntityTranslucentCull(type.texture());
+        }
+        return minecraft.shouldEntityAppearGlowing(entity) ? RenderType.outline(type.texture()) : null;
+    }
+
+    private static void recordBed(HorseCartEntity cart, CartType type, BonePose pose) {
+        float bounce = 0.0F;
         float rock = 0.0F;
-        var bed = model.getBone(cart.type().bedBone());
-        if (bed.isPresent()) {
-            bounce += bed.get().getPosY();
-            rock = bed.get().getRotX();
+        BonePose.Bone body = pose.bone("cart");
+        if (body != null) {
+            bounce = body.get(Clip.POSITION, 1);
+        }
+        BonePose.Bone bed = pose.bone(type.bedBone());
+        if (bed != null) {
+            bounce += bed.get(Clip.POSITION, 1);
+            rock = bed.get(Clip.ROTATION, 0);
         }
         cart.recordBed(bounce / 16.0F, (float) Math.toDegrees(rock));
-    }
-
-    private static void showBone(BakedGeoModel model, String name, boolean show) {
-        model.getBone(name).ifPresent(bone -> {
-            bone.setHidden(!show);
-            bone.setChildrenHidden(!show);
-        });
-    }
-
-    @Override
-    protected void applyRotations(HorseCartEntity cart, PoseStack pose, float ageInTicks, float rotationYaw,
-                                  float partialTick, float scale) {
-        super.applyRotations(cart, pose, ageInTicks, cart.gluedRenderYaw(partialTick), partialTick, scale);
-        pose.mulPose(Axis.XP.rotationDegrees(cart.renderTilt(partialTick)));
-    }
-
-    @Override
-    public void render(HorseCartEntity cart, float yaw, float partialTick, PoseStack pose,
-                       MultiBufferSource buffers, int light) {
-        Vec3 glued = cart.gluedRenderPosition(partialTick);
-        if (glued != null) {
-            Vec3 normal = cart.getPosition(partialTick);
-            pose.pushPose();
-            pose.translate(glued.x - normal.x, glued.y - normal.y, glued.z - normal.z);
-            super.render(cart, yaw, partialTick, pose, buffers, light);
-            pose.popPose();
-            return;
-        }
-        super.render(cart, yaw, partialTick, pose, buffers, light);
     }
 }
