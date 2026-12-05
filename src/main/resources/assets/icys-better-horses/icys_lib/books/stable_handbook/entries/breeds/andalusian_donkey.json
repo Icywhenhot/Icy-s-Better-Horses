@@ -1,0 +1,24 @@
+{
+  "row": "upper",
+  "sort": 0,
+  "stamps": "donkeys",
+  "icon": {
+    "texture": "portraits/andalusian_donkey"
+  },
+  "portrait_item": "icys-better-horses:andalusian_donkey_spawn_egg",
+  "build": 3,
+  "biomes": [
+    {
+      "item": "minecraft:wheat",
+      "name": "handbook.icys-better-horses.biome.plains"
+    },
+    {
+      "item": "minecraft:sunflower",
+      "name": "handbook.icys-better-horses.biome.sunflower_plains"
+    },
+    {
+      "item": "minecraft:poppy",
+      "name": "handbook.icys-better-horses.biome.meadow"
+    }
+  ]
+}

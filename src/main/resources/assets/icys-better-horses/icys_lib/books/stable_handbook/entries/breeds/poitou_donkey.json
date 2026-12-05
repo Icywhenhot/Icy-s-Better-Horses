@@ -1,0 +1,16 @@
+{
+  "row": "lower",
+  "sort": 5,
+  "stamps": "donkeys",
+  "icon": {
+    "texture": "portraits/poitou_donkey"
+  },
+  "portrait_item": "icys-better-horses:poitou_donkey_spawn_egg",
+  "build": 4,
+  "biomes": [
+    {
+      "item": "minecraft:lily_pad",
+      "name": "handbook.icys-better-horses.biome.swamp"
+    }
+  ]
+}
