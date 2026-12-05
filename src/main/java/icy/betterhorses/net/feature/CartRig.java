@@ -2,7 +2,6 @@ package icy.betterhorses.net.feature;
 
 import icy.betterhorses.net.BhBreedData;
 import icy.betterhorses.net.BhHorseAttributes;
-import icy.betterhorses.net.BhHorseTraits;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.HorseCartEntity;
@@ -18,7 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
 
 public final class CartRig implements HorseFeature {
 
@@ -53,11 +51,17 @@ public final class CartRig implements HorseFeature {
             return;
         }
 
+        if (data.bh_hasCartGear() && !data.bh_mayPullCart()) {
+            HorseCartEntity.strand(horse);
+            return;
+        }
+
         boolean wantsCart = data.bh_hasCartGear();
         boolean hasCart = cart != null && cart.isAlive() && !cart.isRemoved();
 
         if (!wantsCart) {
             data.bh_dropCartChest();
+            data.bh_dropCartPlough();
         }
 
         if (wantsCart && !hasCart) {
@@ -101,9 +105,7 @@ public final class CartRig implements HorseFeature {
         if (BhBreedData.of(breedKey).archetype() == BhContent.DRAFT.value()) {
             return BhAbility.DRAFT_HAUL.on();
         }
-        return Objects.equals(breedKey, BhContent.HAFLINGER.key())
-                && BhHorseTraits.bondTier(data.bh_getBond()) >= 1
-                && BhAbility.HAFLINGER_HAUL.on();
+        return BhAbility.HAFLINGER_HAUL.tier(data, BhContent.HAFLINGER.key()) >= 1;
     }
 
     private void freezeWhenUnridden(AbstractHorse horse, IHorseData data) {
@@ -117,6 +119,10 @@ public final class CartRig implements HorseFeature {
                 frozen = false;
                 return;
             }
+        }
+        if (data.bh_getBreed().isMule() && data.bh_getCommand().equals(BhContent.COMMAND_FOLLOW.key())) {
+            frozen = false;
+            return;
         }
 
         if (!frozen || frozenPos != null && frozenPos.distanceToSqr(horse.position()) > 16.0D) {
