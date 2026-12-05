@@ -1,37 +1,30 @@
-package icy.betterhorses.net.mixin;
+package icy.betterhorses.net.client;
 
 import icy.betterhorses.net.BhHorseKind;
-import icy.betterhorses.net.client.HorseAutodriveController;
-import icy.betterhorses.net.client.HorseGearController;
-import icy.betterhorses.net.client.HorseFreeLookController;
+import icy.betterhorses.net.mixin.ClientInputAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.ClientInput;
-import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 
-@Mixin(KeyboardInput.class)
-public abstract class KeyboardInputMixin extends ClientInput {
+public final class HorseDriveInput {
 
-    @Inject(method = "tick", at = @At("TAIL"))
-    private void bh_applyHorseAutodrive(CallbackInfo ci) {
+    private HorseDriveInput() {
+    }
+
+    public static void onInputUpdate(MovementInputUpdateEvent event) {
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
-        Screen screen = client.screen;
-
+        Screen screen = client.gui.screen();
         boolean mounted = false;
         int horseId = 0;
         long tick = 0L;
         AbstractHorse riddenHorse = null;
-
         if (client.level != null && player != null) {
             Entity vehicle = player.getControlledVehicle();
             if (vehicle instanceof AbstractHorse horse && BhHorseKind.managed(horse)
@@ -46,8 +39,9 @@ public abstract class KeyboardInputMixin extends ClientInput {
 
         HorseFreeLookController.INSTANCE.tick(eligible ? riddenHorse : null);
 
-        Input current = this.keyPresses;
-        Vec2 currentMove = this.moveVector;
+        ClientInput input = event.getInput();
+        Input current = input.keyPresses;
+        Vec2 currentMove = input.getMoveVector();
         HorseAutodriveController.Output output = HorseAutodriveController.INSTANCE.tick(
                 tick,
                 mounted,
@@ -72,7 +66,7 @@ public abstract class KeyboardInputMixin extends ClientInput {
             forwardImpulse = 1.0F;
         }
 
-        this.keyPresses = new Input(
+        input.keyPresses = new Input(
                 forwardDown,
                 output.backDown(),
                 output.leftDown(),
@@ -81,6 +75,6 @@ public abstract class KeyboardInputMixin extends ClientInput {
                 current.shift(),
                 current.sprint()
         );
-        this.moveVector = new Vec2(leftImpulse, forwardImpulse);
+        ((ClientInputAccessor) input).bh_setMoveVector(new Vec2(leftImpulse, forwardImpulse));
     }
 }

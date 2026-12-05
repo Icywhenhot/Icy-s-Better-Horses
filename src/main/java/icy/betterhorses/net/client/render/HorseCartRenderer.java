@@ -130,9 +130,9 @@ public final class HorseCartRenderer extends EntityRenderer<HorseCartEntity, Hor
                 yaw += (float) (Math.cos(state.ageInTicks * 3.25d) * Math.PI * 0.4d);
             }
             if (!state.sleeping) {
-                poseStack.mulPose(Axis.YP.rotationDegrees(180f - yaw));
+                poseStack.rotateDegrees(Axis.YP, 180f - yaw);
             }
-            poseStack.mulPose(Axis.XP.rotationDegrees(state.tilt));
+            poseStack.rotateDegrees(Axis.XP, state.tilt);
             poseStack.translate(0, 0.01f, 0);
 
             if (renderType != null) {
@@ -160,7 +160,7 @@ public final class HorseCartRenderer extends EntityRenderer<HorseCartEntity, Hor
             return RenderTypes.entityCutout(state.type.texture());
         }
         if (!state.hiddenFromPlayer) {
-            return RenderTypes.entityTranslucentCullItemTarget(state.type.texture());
+            return RenderTypes.entityTranslucentCull(state.type.texture());
         }
         return state.appearsGlowing() ? RenderTypes.outline(state.type.texture()) : null;
     }

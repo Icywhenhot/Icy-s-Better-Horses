@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "icys-better-horses:wheel"
+        "recipes": "icys-better-horses:wheel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -10,6 +10,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.HorseInventoryMenu;
@@ -308,7 +309,7 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
                 }
                 if (type == ContainerInput.THROW && button == 1 && this.getCarried().isEmpty()) {
                     while (slot.hasItem()) {
-                        player.drop(slot.safeTake(stored.getMaxStackSize(), Integer.MAX_VALUE, player), true);
+                        player.drop(slot.safeTake(stored.getMaxStackSize(), Integer.MAX_VALUE, player), true, Prediction.PREDICTED);
                     }
                     return;
                 }

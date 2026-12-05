@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -161,11 +162,11 @@ public final class ModItems {
 
     public static final Item SKELETON_HORSE_SPAWN_EGG = register("skeleton_horse_spawn_egg",
             new SpawnEggItem(itemProperties("skeleton_horse_spawn_egg")
-                    .spawnEgg(EntityType.SKELETON_HORSE)));
+                    .spawnEgg(EntityTypes.SKELETON_HORSE)));
 
     public static final Item ZOMBIE_HORSE_SPAWN_EGG = register("zombie_horse_spawn_egg",
             new SpawnEggItem(itemProperties("zombie_horse_spawn_egg")
-                    .spawnEgg(EntityType.ZOMBIE_HORSE)));
+                    .spawnEgg(EntityTypes.ZOMBIE_HORSE)));
 
     public static final Item STRAY_HORSE_SPAWN_EGG = register("stray_horse_spawn_egg",
             new UndeadEggItem(ModEntities.STRAYS,

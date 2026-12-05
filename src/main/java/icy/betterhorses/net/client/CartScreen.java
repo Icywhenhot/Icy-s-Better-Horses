@@ -237,7 +237,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
             this.menu.layout();
             if (CartMenu.width(this.menu.type()) != this.imageWidth) {
                 RiderPanel.rememberCursor();
-                this.minecraft.setScreen(new CartScreen(this.menu, this.inventory, this.title));
+                this.minecraft.gui.setScreen(new CartScreen(this.menu, this.inventory, this.title));
                 return;
             }
             this.view = this.menu.type().ordinal();

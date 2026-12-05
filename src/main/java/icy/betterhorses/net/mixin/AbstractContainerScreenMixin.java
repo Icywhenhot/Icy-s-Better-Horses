@@ -30,7 +30,8 @@ public abstract class AbstractContainerScreenMixin {
 
     @Shadow public abstract AbstractContainerMenu getMenu();
 
-    @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V",
+            at = @At("HEAD"), cancellable = true)
     private void bh_refuseLockedSlot(
             Slot slot, int slotId, int mouseButton, ContainerInput input, CallbackInfo ci) {
         if (!(this.getMenu() instanceof HorseInventoryLayoutAccess layoutAccess)) {

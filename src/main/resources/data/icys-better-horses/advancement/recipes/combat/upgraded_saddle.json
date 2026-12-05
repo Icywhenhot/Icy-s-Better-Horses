@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "icys-better-horses:upgraded_saddle"
+        "recipes": "icys-better-horses:upgraded_saddle"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

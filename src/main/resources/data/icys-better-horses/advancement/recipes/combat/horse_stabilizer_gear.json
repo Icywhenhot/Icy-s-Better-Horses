@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "icys-better-horses:horse_stabilizer_gear"
+        "recipes": "icys-better-horses:horse_stabilizer_gear"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

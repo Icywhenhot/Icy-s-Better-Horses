@@ -14,6 +14,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -39,9 +40,9 @@ public final class BhUndeadSpawns {
     private record Kind(TagKey<Biome> biomes, List<EntityType<BhUndeadHorse>> sizes, int odds,
                         @Nullable EntityType<? extends Mob> rider, int riderOdds, Ground ground) {}
 
-    private static final Kind SCULK = new Kind(tag("sculk_horse"), ModEntities.SCULKS, 40, EntityType.SKELETON, 3, Ground.UNDERGROUND);
-    private static final Kind STRAY = new Kind(tag("stray_horse"), ModEntities.STRAYS, 60, EntityType.STRAY, 4, Ground.SURFACE);
-    private static final Kind HUSK = new Kind(tag("husk_horse"), ModEntities.HUSKS, 30, EntityType.HUSK, 4, Ground.SURFACE);
+    private static final Kind SCULK = new Kind(tag("sculk_horse"), ModEntities.SCULKS, 40, EntityTypes.SKELETON, 3, Ground.UNDERGROUND);
+    private static final Kind STRAY = new Kind(tag("stray_horse"), ModEntities.STRAYS, 60, EntityTypes.STRAY, 4, Ground.SURFACE);
+    private static final Kind HUSK = new Kind(tag("husk_horse"), ModEntities.HUSKS, 30, EntityTypes.HUSK, 4, Ground.SURFACE);
     private static final Kind DROWNED = new Kind(tag("drowned_horse"), ModEntities.DROWNEDS, 50, null, 0, Ground.SEABED);
     private static final Kind SKELETON = new Kind(tag("undead_horse"), ModEntities.SKELETONS, 80, null, 0, Ground.SURFACE);
     private static final Kind ZOMBIE = new Kind(tag("undead_horse"), ModEntities.ZOMBIES, 80, null, 0, Ground.SURFACE);

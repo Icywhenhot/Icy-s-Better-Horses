@@ -54,8 +54,8 @@ public final class MammothWorker implements BreedAbility {
     }
 
     private static boolean rubble(ItemStack stack) {
-        return stack.is(Tags.Items.STONES) || stack.is(Tags.Items.COBBLESTONES)
-                || stack.is(Tags.Items.ORES) || stack.is(Tags.Items.RAW_MATERIALS)
+        return stack.is(Tags.BlockItems.STONES.item()) || stack.is(Tags.BlockItems.COBBLESTONES.item())
+                || stack.is(Tags.BlockItems.ORES.item()) || stack.is(Tags.Items.RAW_MATERIALS)
                 || stack.is(Tags.Items.GEMS) || stack.is(Tags.Items.DUSTS_REDSTONE)
                 || stack.is(Items.COAL) || stack.is(Items.FLINT);
     }

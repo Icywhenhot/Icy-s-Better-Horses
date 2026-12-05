@@ -46,6 +46,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
@@ -114,6 +115,7 @@ public class IcysBetterHorses {
         modEventBus.addListener(this::registerSpawnPlacements);
         modEventBus.addListener(this::modifyDefaultComponents);
         modEventBus.addListener(this::onCommonSetup);
+        BhEventHooks.register();
         NeoForge.EVENT_BUS.addListener(Tuning::register);
         NeoForge.EVENT_BUS.addListener(BhBreedLoader::register);
         NeoForge.EVENT_BUS.addListener(BhCommands::register);
@@ -135,12 +137,12 @@ public class IcysBetterHorses {
     }
 
     private void modifyDefaultComponents(ModifyDefaultComponentsEvent event) {
-        event.modify(Items.LEATHER_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(15)));
-        event.modify(Items.COPPER_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(8)));
-        event.modify(Items.IRON_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(9)));
-        event.modify(Items.GOLDEN_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(25)));
-        event.modify(Items.DIAMOND_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(10)));
-        event.modify(Items.NETHERITE_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(15)));
+        event.modify(Items.LEATHER_HORSE_ARMOR, (builder, context, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(15)));
+        event.modify(Items.COPPER_HORSE_ARMOR, (builder, context, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(8)));
+        event.modify(Items.IRON_HORSE_ARMOR, (builder, context, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(9)));
+        event.modify(Items.GOLDEN_HORSE_ARMOR, (builder, context, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(25)));
+        event.modify(Items.DIAMOND_HORSE_ARMOR, (builder, context, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(10)));
+        event.modify(Items.NETHERITE_HORSE_ARMOR, (builder, context, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(15)));
     }
 
     private void onLivingDeath(LivingDeathEvent event) {
@@ -228,7 +230,7 @@ public class IcysBetterHorses {
 
     private void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
         event.register(
-                EntityType.HORSE,
+                EntityTypes.HORSE,
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 BhHorseSpawnRules::checkHorseSpawnRules,

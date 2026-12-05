@@ -37,6 +37,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -51,7 +52,6 @@ import net.minecraft.world.entity.player.Player;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import icy.betterhorses.net.mixin.ShovelItemAccessor;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -111,7 +111,7 @@ public final class HorseCartEntity extends Entity {
     private static final float CART_BREAK_DAMAGE = 40.0F;
     private static final double REAR_SEAT_SIDE = 0.45D;
     private static final double REAR_SEAT_HEIGHT = 0.75D;
-    private static final float MAX_CARGO_WIDTH = EntityType.OAK_BOAT.getWidth();
+    private static final float MAX_CARGO_WIDTH = EntityTypes.OAK_BOAT.getWidth();
     private static final double BOARD_SCAN_HEIGHT = 1.6D;
     private static final int RESTORE_BOARD_TICKS = 80;
     private static final double FOLLOWER_BOARD_RANGE = 3.0D;
@@ -1183,7 +1183,7 @@ public final class HorseCartEntity extends Entity {
             return;
         }
 
-        this.playSound(tool.is(ItemTags.SHOVELS) ? SoundEvents.SHOVEL_FLATTEN : SoundEvents.HOE_TILL, 1.0F, 1.0F);
+        this.playSound((tool.is(ItemTags.SHOVELS) ? SoundEvents.SHOVEL_FLATTEN : SoundEvents.HOE_TILL).value(), 1.0F, 1.0F);
         tool.hurtAndBreak(turned, level, null, item -> {});
         if (tool.isEmpty()) {
             this.setPlough(ItemStack.EMPTY);
@@ -1204,8 +1204,9 @@ public final class HorseCartEntity extends Entity {
         }
         BlockState turned = null;
         if (tool.is(ItemTags.SHOVELS)) {
-            turned = ShovelItemAccessor.bh_flattenables().get(ground.getBlock());
-            if (turned == ground) turned = null;
+            if (ground.is(BlockTags.TURNS_INTO_DIRT_PATH)) {
+                turned = Blocks.DIRT_PATH.defaultBlockState();
+            }
         } else if (tillable(ground)) {
             turned = Blocks.FARMLAND.defaultBlockState();
         }

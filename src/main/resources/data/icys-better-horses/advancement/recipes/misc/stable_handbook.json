@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "icys-better-horses:stable_handbook"
+        "recipes": "icys-better-horses:stable_handbook"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

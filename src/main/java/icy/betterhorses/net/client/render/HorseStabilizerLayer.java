@@ -150,7 +150,7 @@ public final class HorseStabilizerLayer<S extends EquineRenderState, M extends E
                 -restX / 16.0F,
                 variant.feetY() - restY / 16.0D,
                 -restZ / 16.0F + variant.zOffset());
-        poseStack.mulPose(Axis.ZP.rotationDegrees(MODEL_ROLL_DEGREES));
+        poseStack.rotateDegrees(Axis.ZP, MODEL_ROLL_DEGREES);
 
         variant.renderer().submit(animatable, poseStack, collector, packedLight);
 

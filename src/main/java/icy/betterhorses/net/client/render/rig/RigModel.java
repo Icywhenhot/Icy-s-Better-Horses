@@ -12,7 +12,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -89,13 +88,13 @@ public final class RigModel {
             rotZ += state.get(Clip.ROTATION, 2);
         }
         if (rotZ != 0) {
-            poseStack.mulPose(Axis.ZP.rotation(rotZ));
+            poseStack.rotate(Axis.ZP, rotZ);
         }
         if (rotY != 0) {
-            poseStack.mulPose(Axis.YP.rotation(rotY));
+            poseStack.rotate(Axis.YP, rotY);
         }
         if (rotX != 0) {
-            poseStack.mulPose(Axis.XP.rotation(rotX));
+            poseStack.rotate(Axis.XP, rotX);
         }
 
         if (state != null && state.scaled()) {
@@ -106,9 +105,9 @@ public final class RigModel {
 
     private static void drawCube(PoseStack poseStack, VertexConsumer consumer, Cube cube, int light, int overlay, int color) {
         poseStack.translate(cube.pivotX() / 16f, cube.pivotY() / 16f, cube.pivotZ() / 16f);
-        poseStack.mulPose(new Quaternionf().rotationXYZ(0, 0, (float) cube.rotZ()));
-        poseStack.mulPose(new Quaternionf().rotationXYZ(0, (float) cube.rotY(), 0));
-        poseStack.mulPose(new Quaternionf().rotationXYZ((float) cube.rotX(), 0, 0));
+        poseStack.rotate(Axis.ZP, (float) cube.rotZ());
+        poseStack.rotate(Axis.YP, (float) cube.rotY());
+        poseStack.rotate(Axis.XP, (float) cube.rotX());
         poseStack.translate(-cube.pivotX() / 16f, -cube.pivotY() / 16f, -cube.pivotZ() / 16f);
 
         Matrix3f normals = poseStack.last().normal();

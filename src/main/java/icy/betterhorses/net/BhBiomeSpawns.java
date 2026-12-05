@@ -2,13 +2,15 @@ package icy.betterhorses.net;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
@@ -48,7 +50,9 @@ public final class BhBiomeSpawns {
     }
 
     private static boolean has(Holder<Biome> biome, EntityType<?> type) {
-        return biome.value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
+        var spawns = EnvironmentAttributes.NATURAL_MOB_SPAWNS;
+        return biome.value().getAttributes().applyModifier(spawns, spawns.defaultValue())
+                .getMobsToSpawn(MobCategory.CREATURE).unwrap().stream()
                 .anyMatch(weighted -> weighted.value().type() == type);
     }
 
@@ -65,35 +69,28 @@ public final class BhBiomeSpawns {
         private static final MapCodec<SpawnModifier> CODEC = MapCodec.unit(INSTANCE);
 
         @Override
-        public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+        public void modify(RegistryAccess registries, Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
             if (phase != Phase.ADD) return;
             for (WildSpawn wild : wild()) {
                 if (biome.is(wild.biomes())) {
-                    builder.getMobSpawnSettings().addSpawn(MobCategory.CREATURE, wild.weight(),
-                            new MobSpawnSettings.SpawnerData(wild.type(), wild.min(), wild.max()));
+                    builder.getMobSpawnSettings().addSpawn(wild.type(), wild.weight(), wild.min(), wild.max());
                 }
             }
-            if (biome.is(DONKEY_SPAWNS) && !has(biome, EntityType.DONKEY)) {
-                builder.getMobSpawnSettings().addSpawn(MobCategory.CREATURE, 1,
-                        new MobSpawnSettings.SpawnerData(EntityType.DONKEY, 1, 3));
+            if (biome.is(DONKEY_SPAWNS) && !has(biome, EntityTypes.DONKEY)) {
+                builder.getMobSpawnSettings().addSpawn(EntityTypes.DONKEY, 1, 1, 3);
             }
             if (!(biome.is(SPAWNS) || moddedSpawn(biome))) return;
 
             BhTuning tuning = BhConfig.tuning();
             if (tuning.spawnWeight() <= 0) return;
 
-            MobSpawnSettings mobSettings = biome.value().getMobSettings();
-            boolean alreadyHasHorse = has(biome, EntityType.HORSE);
+            if (has(biome, EntityTypes.HORSE)) return;
             float floor = (float) tuning.spawnFloor();
 
-            if (!alreadyHasHorse) {
-                builder.getMobSpawnSettings().addSpawn(
-                        MobCategory.CREATURE,
-                        tuning.spawnWeight(),
-                        new MobSpawnSettings.SpawnerData(EntityType.HORSE, tuning.groupMin(), tuning.groupMax()));
-            }
-            if (!alreadyHasHorse && mobSettings.getCreatureProbability() < floor) {
-                builder.getMobSpawnSettings().creatureGenerationProbability(floor);
+            builder.getMobSpawnSettings().addSpawn(EntityTypes.HORSE, tuning.spawnWeight(), tuning.groupMin(), tuning.groupMax());
+            var probability = EnvironmentAttributes.CREATURE_WORLD_GEN_SPAWN_PROBABILITY;
+            if (biome.value().getAttributes().applyModifier(probability, probability.defaultValue()) < floor) {
+                builder.getAttributes().set(probability, floor);
             }
         }
 

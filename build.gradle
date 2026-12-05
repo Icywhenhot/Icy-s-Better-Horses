@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.149'
     id 'idea'
 }
 
@@ -119,7 +119,7 @@ dependencies {
     }
     implementation "maven.modrinth:cloth-config:${cloth_config_version_id}"
 
-    compileOnly "maven.modrinth:jade:Pr1h4azo"
+    compileOnly "maven.modrinth:jade:dVB8U7Td"
 
     testImplementation "org.junit.jupiter:junit-jupiter-api:5.10.0"
     testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:5.10.0"

@@ -35,7 +35,7 @@ public class BhBannerLayer<S extends EquineRenderState, M extends EntityModel<? 
         model.bh_getBody().translateAndRotate(poseStack);
         poseStack.translate(0.0F, (box[0] + 2.6F) / 16.0F,
                 (box[1] + (box[2] - box[1]) * 0.76F) / 16.0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.rotateDegrees(Axis.YP, 180.0F);
         poseStack.scale(0.625F, -0.625F, -0.625F);
         banner.submit(poseStack, collector, packedLight, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();

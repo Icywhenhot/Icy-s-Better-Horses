@@ -354,6 +354,6 @@ public final class HorseCombat implements HorseFeature {
     private static void shove(LivingEntity target, Vec3 dir, double strength, int kb) {
         Vec3 push = dir.scale((strength + 0.6D * kb) * 0.5D);
         target.setDeltaMovement(target.getDeltaMovement().add(push.x, kb >= 2 ? 0.55D : 0.15D, push.z));
-        target.hurtMarked = true;
+        target.syncVelocity = true;
     }
 }

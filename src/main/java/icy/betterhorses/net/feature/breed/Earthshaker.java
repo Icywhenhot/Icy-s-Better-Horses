@@ -82,7 +82,7 @@ public final class Earthshaker implements BreedAbility {
             e.hurt(src, DAMAGE.f());
             Vec3 dir = d < 1.0E-4D ? Vec3.ZERO : away.scale(1.0D / d);
             e.setDeltaMovement(dir.x * LAUNCH.get(), LAUNCH.get(), dir.z * LAUNCH.get());
-            e.hurtMarked = true;
+            e.syncVelocity = true;
         }
         level.playSound(null, horse.getX(), horse.getY(), horse.getZ(), SoundEvents.GENERIC_EXPLODE,
                 horse.getSoundSource(), 0.7F, 0.55F);

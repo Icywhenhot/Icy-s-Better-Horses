@@ -27,6 +27,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -366,7 +367,7 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
                     : ModItems.HORSE_CART;
             this.bh_drawGearHint(gfx, x, y, GearSlot.STABILIZER, stabilizerSlotHint);
         }
-        this.bh_drawGearHint(gfx, x, y, GearSlot.CARPET, Items.WHITE_CARPET);
+        this.bh_drawGearHint(gfx, x, y, GearSlot.CARPET, Items.CARPET.pick(DyeColor.WHITE));
         this.bh_drawLockedSlotFlash(gfx);
     }
 
@@ -386,7 +387,7 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
         if (slot.hasItem()) {
             return;
         }
-        gfx.item(new ItemStack(Items.WHITE_BANNER), x, y);
+        gfx.item(new ItemStack(Items.BANNER.pick(DyeColor.WHITE)), x, y);
         gfx.fill(x, y, x + 16, y + 16,
                 layoutAccess.bh_isBannerSlotLocked() ? BH_BANNER_LOCKED_TINT : BH_BANNER_HINT_TINT);
         if (BhSlotFlash.flashingSlot() == index && !this.bh_hasUpgradedSaddleInMenu()) {

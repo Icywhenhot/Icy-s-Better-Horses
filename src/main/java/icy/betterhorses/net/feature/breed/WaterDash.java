@@ -29,7 +29,7 @@ public final class WaterDash {
             return false;
         }
         horse.setDeltaMovement(rider.getLookAngle().scale(DASH_SPEED.get()));
-        horse.hurtMarked = true;
+        horse.syncVelocity = true;
         if (rider instanceof ServerPlayer player) {
             player.connection.send(new ClientboundSetEntityMotionPacket(horse));
         }

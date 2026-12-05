@@ -53,6 +53,8 @@ import icy.betterhorses.net.network.ConfigSyncPayload;
 import icy.betterhorses.net.network.TrustSyncPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import icy.betterhorses.net.client.RiderPanel;
+import icy.betterhorses.net.client.BhHudLayers;
+import icy.betterhorses.net.client.HorseDriveInput;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -70,6 +72,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
@@ -80,6 +83,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -95,7 +99,6 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.UUID;
 import icy.betterhorses.net.network.TuningPayload;
@@ -131,7 +134,9 @@ public class IcysBetterHorsesClient {
         modEventBus.addListener(this::registerMenuScreens);
         modEventBus.addListener(this::registerClientHandlers);
         modEventBus.addListener(this::registerReloadListeners);
+        modEventBus.addListener(BhHudLayers::register);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, HorseDriveInput::onInputUpdate);
         NeoForge.EVENT_BUS.addListener(this::onLogin);
         NeoForge.EVENT_BUS.addListener(this::onDisconnect);
         NeoForge.EVENT_BUS.addListener(this::onEntityLeave);
@@ -143,7 +148,7 @@ public class IcysBetterHorsesClient {
         IcyBooks.action(Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "open_config"), () -> {
             Minecraft mc = Minecraft.getInstance();
             if (ModList.get().isLoaded("cloth_config")) {
-                mc.setScreen(icy.betterhorses.net.client.BhConfigScreen.create(mc.screen));
+                mc.gui.setScreen(icy.betterhorses.net.client.BhConfigScreen.create(mc.gui.screen()));
             } else if (mc.player != null) {
                 mc.player.sendSystemMessage(Component.translatable("handbook.icys-better-horses.settings.no_cloth"));
             }
@@ -155,7 +160,7 @@ public class IcysBetterHorsesClient {
                 "modrinth", "https://modrinth.com/mod/icys-better-horses",
                 "curseforge", "https://www.curseforge.com/minecraft/mc-mods/icys-better-horses"
         ).forEach((key, url) -> IcyBooks.action(Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "credits_" + key),
-                () -> ConfirmLinkScreen.confirmLinkNow(Minecraft.getInstance().screen, url)));
+                () -> ConfirmLinkScreen.confirmLinkNow(Minecraft.getInstance().gui.screen(), URI.create(url))));
         if (ModList.get().isLoaded("cloth_config")) {
             modContainer.registerExtensionPoint(IConfigScreenFactory.class,
                     (container, parent) -> icy.betterhorses.net.client.BhConfigScreen.create(parent));
@@ -166,53 +171,53 @@ public class IcysBetterHorsesClient {
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
         CALL_KEY = new KeyMapping(
                 "key.icys-better-horses.call",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_P,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_P,
                 CATEGORY);
         RADIAL_KEY = new KeyMapping(
                 "key.icys-better-horses.radial",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_R,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_R,
                 CATEGORY);
         MANAGE_KEY = new KeyMapping(
                 "key.icys-better-horses.manage",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_G,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_G,
                 CATEGORY);
 
         GEAR_KEY = new KeyMapping(
                 "key.icys-better-horses.gear",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_V,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_V,
                 CATEGORY);
         GEAR_DOWN_KEY = new KeyMapping(
                 "key.icys-better-horses.gear_down",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_Z,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_Z,
                 CATEGORY);
 
         REAR_KEY = new KeyMapping(
                 "key.icys-better-horses.rear",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_H,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_H,
                 CATEGORY);
 
         FREE_LOOK_KEY = new KeyMapping(
                 "key.icys-better-horses.free_look",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_LEFT_CONTROL,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_LCONTROL,
                 CATEGORY);
 
         CART_MENU_KEY = new KeyMapping(
                 "key.icys-better-horses.cart_menu",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_LEFT_ALT,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_LALT,
                 CATEGORY);
 
         CHARGE_KEY = new KeyMapping(
                 "key.icys-better-horses.charge",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_B,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_B,
                 CATEGORY);
 
         event.register(CALL_KEY);
@@ -476,11 +481,11 @@ public class IcysBetterHorsesClient {
         }
 
         while (MANAGE_KEY.consumeClick()) {
-            if (client.screen != null) continue;
+            if (client.gui.screen() != null) continue;
             if (BhFeature.HORSE_MANAGEMENT.on()) {
                 client.setScreenAndShow(new HorseRosterScreen());
             } else {
-                client.gui.setOverlayMessage(Component.translatable("message.icys-better-horses.manage.disabled"), false);
+                client.gui.hud.setOverlayMessage(Component.translatable("message.icys-better-horses.manage.disabled"), false);
             }
         }
 
@@ -508,14 +513,14 @@ public class IcysBetterHorsesClient {
     private static void bh_toggleCharge(Minecraft client) {
         if (!BhFeature.HORSE_COMBAT.on()
                 || BhConfig.serverManaged() && !BhConfig.featureEnabled(BhFeature.HORSE_CHARGE)) {
-            client.getChatListener().handleOverlay(
+            client.gui.chatListener().handleOverlay(
                     Component.translatable("message.icys-better-horses.charge.blocked"));
             return;
         }
         boolean on = !BhConfig.ownFeature(BhFeature.HORSE_CHARGE);
         BhConfig.setOwnFeature(BhFeature.HORSE_CHARGE, on);
         sendChargeChoice();
-        client.getChatListener().handleOverlay(Component.translatable(on
+        client.gui.chatListener().handleOverlay(Component.translatable(on
                 ? "message.icys-better-horses.charge.on"
                 : "message.icys-better-horses.charge.off"));
     }
@@ -528,7 +533,7 @@ public class IcysBetterHorsesClient {
 
     private static void bh_shiftGear(Minecraft client, int by) {
         LocalPlayer player = client.player;
-        if (player == null || client.screen != null) {
+        if (player == null || client.gui.screen() != null) {
             return;
         }
         if (!BhHorseKind.managed(player.getControlledVehicle())
@@ -545,12 +550,12 @@ public class IcysBetterHorsesClient {
             case BhGears.GALLOP_GEAR -> "gallop";
             default -> "halt";
         };
-        client.gui.setOverlayMessage(Component.translatable("message.icys-better-horses.gait." + gait), false);
+        client.gui.hud.setOverlayMessage(Component.translatable("message.icys-better-horses.gait." + gait), false);
     }
 
     private static void bh_tryRear(Minecraft client) {
         LocalPlayer player = client.player;
-        if (player == null || client.screen != null) {
+        if (player == null || client.gui.screen() != null) {
             return;
         }
 
@@ -567,7 +572,7 @@ public class IcysBetterHorsesClient {
 
     private static void bh_tryOpenCart(Minecraft client) {
         LocalPlayer player = client.player;
-        if (player == null || client.screen != null) {
+        if (player == null || client.gui.screen() != null) {
             return;
         }
 
@@ -610,7 +615,7 @@ public class IcysBetterHorsesClient {
 
     private static void bh_tryOpenRadial(Minecraft client) {
         LocalPlayer player = client.player;
-        if (player == null || client.screen != null) {
+        if (player == null || client.gui.screen() != null) {
             return;
         }
         AbstractHorse horse = bh_lookedAtHorse(player);
