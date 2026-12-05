@@ -1,0 +1,20 @@
+{
+  "class": "draft",
+  "sort": 23,
+  "stamps": "horses",
+  "icon": {
+    "texture": "portraits/belgian"
+  },
+  "portrait_item": "icys-better-horses:belgian_horse_spawn_egg",
+  "build": 4,
+  "biomes": [
+    {
+      "item": "minecraft:spruce_sapling",
+      "name": "handbook.icys-better-horses.biome.taiga"
+    },
+    {
+      "item": "minecraft:oak_sapling",
+      "name": "handbook.icys-better-horses.biome.forest"
+    }
+  ]
+}

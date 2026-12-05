@@ -1,5 +1,5 @@
 plugins {
-	id 'fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
 }
 
@@ -11,9 +11,8 @@ base {
 }
 
 repositories {
-	maven {
-		url = 'https://jitpack.io'
-		content { includeGroup 'com.github.Chocohead' }
+	mavenLocal {
+		content { includeGroup 'icy.lib' }
 	}
 	maven {
 		name = 'GeckoLib'
@@ -22,6 +21,10 @@ repositories {
 			includeGroupAndSubgroups 'software.bernie.geckolib'
 			includeGroupAndSubgroups 'com.eliotlash.mclib'
 		}
+	}
+	maven {
+		url = 'https://jitpack.io'
+		content { includeGroup 'com.github.Chocohead' }
 	}
 	exclusiveContent {
 		forRepository {
@@ -71,12 +74,12 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	modImplementation "software.bernie.geckolib:geckolib-fabric-1.20.1:${project.geckolib_version}"
-	modImplementation "maven.modrinth:patchouli:${project.patchouli_version}"
+	modImplementation "icy.lib:icys_lib-fabric-${project.minecraft_version}:${project.icys_lib_version}"
 	modCompileOnly "maven.modrinth:jade:ahavHbAT"
 	modLocalRuntime "maven.modrinth:jade:ahavHbAT"
 	modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "maven.modrinth:vics-point-blank:YSzjIQd7"
+	modLocalRuntime "software.bernie.geckolib:geckolib-fabric-1.20.1:4.7.2"
 	modCompileOnly "maven.modrinth:galosphere:Jqxb7gnx"
 	modLocalRuntime "maven.modrinth:galosphere:Jqxb7gnx"
 	modLocalRuntime "com.github.Chocohead:Fabric-ASM:v2.3"
@@ -99,33 +102,6 @@ dependencies {
 	testImplementation "org.junit.jupiter:junit-jupiter-api:5.10.0"
 	testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:5.10.0"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.0"
-}
-
-configurations {
-	patchouliBundle {
-		canBeConsumed = false
-		transitive = false
-	}
-}
-
-dependencies {
-	patchouliBundle "maven.modrinth:patchouli:${project.patchouli_version}"
-}
-
-def patchouliFiberDir = layout.buildDirectory.dir('patchouliFiber')
-
-def extractPatchouliFiber = tasks.register('extractPatchouliFiber', Copy) {
-	from { zipTree(configurations.patchouliBundle.singleFile) }
-	include 'META-INF/jars/fiber-*.jar'
-	includeEmptyDirs = false
-	eachFile { fcd -> fcd.path = fcd.name }
-	into patchouliFiberDir
-}
-
-dependencies {
-	localRuntime fileTree(patchouliFiberDir.get().asFile) {
-		include '*.jar'
-	}.builtBy(extractPatchouliFiber)
 }
 
 processResources {

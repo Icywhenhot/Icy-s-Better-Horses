@@ -42,7 +42,9 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.DispenserBlock;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -69,6 +71,8 @@ public final class IcysBetterHorses implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static final float COMMAND_ANSWER_CHANCE = 0.5F;
+    private static final int WHISTLE_COOLDOWN_TICKS = 32;
+    private static final Map<UUID, Integer> lastWhistle = new HashMap<>();
     private static final int DISENGAGE_TICKS = 60;
     private static final double CART_REACH = 12.0D;
     private static final double DEFLECT_BOUNCE = 0.5D;
@@ -79,6 +83,7 @@ public final class IcysBetterHorses implements ModInitializer {
     @Override
     public void onInitialize() {
         BhConfig.load();
+        BhStamps.init();
         ModBlocks.register();
         ModEntities.register();
         ModItems.register();
@@ -322,12 +327,6 @@ public final class IcysBetterHorses implements ModInitializer {
             if (!abilityId.isEmpty()) {
                 ResourceLocation id = ResourceLocation.tryParse(abilityId);
                 if (id == null || !host.bh_activateAbility(ResourceKey.create(BhRegistries.ABILITY_TYPES, id))) return;
-            } else if (CommandType.toggleable(data.bh_getBreedKey())) {
-                boolean paused = !data.bh_isAbilityPaused();
-                data.bh_setAbilityPaused(paused);
-                player.sendSystemMessage(Component.translatable(paused
-                        ? "message.icys-better-horses.ability_off"
-                        : "message.icys-better-horses.ability_on"));
             } else {
                 var active = host.bh_activeAbilities();
                 if (active.isEmpty() || !host.bh_activateAbility(active.get(0))) return;
@@ -379,7 +378,7 @@ public final class IcysBetterHorses implements ModInitializer {
             data.bh_setSpookTicks(DISENGAGE_TICKS);
             any = true;
         }
-        if (any) {
+        if (any && whistleReady(player)) {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.CALL_WHISTLE, player.getSoundSource(), 1.0F, 1.0F);
         }
@@ -392,7 +391,9 @@ public final class IcysBetterHorses implements ModInitializer {
             BhCriteria.fire(player, BhCriteria.OWN_HORSE);
             BhCriteria.fire(player, BhCriteria.HORSE_COUNT, roster.size());
             for (HorseRosterEntry entry : roster) {
-                BhCriteria.fireBreed(player, HorseBreed.byId(entry.breedId()));
+                HorseBreed breed = HorseBreed.byId(entry.breedId());
+                BhCriteria.fireBreed(player, breed);
+                BhStamps.award(player, breed, BhStamps.TAMED);
             }
         }
     }
@@ -465,7 +466,16 @@ public final class IcysBetterHorses implements ModInitializer {
         }
     }
 
+    private static boolean whistleReady(ServerPlayer player) {
+        int now = player.level().getServer().getTickCount();
+        Integer last = lastWhistle.get(player.getUUID());
+        if (last != null && now - last >= 0 && now - last < WHISTLE_COOLDOWN_TICKS) return false;
+        lastWhistle.put(player.getUUID(), now);
+        return true;
+    }
+
     private static void playWhistle(ServerPlayer player) {
+        if (!whistleReady(player)) return;
         player.level().playSound(
                 null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.CALL_WHISTLE, SoundSource.PLAYERS, 0.5F, 1.0F);

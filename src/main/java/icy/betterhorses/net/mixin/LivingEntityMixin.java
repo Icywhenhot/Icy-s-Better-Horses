@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,6 +26,7 @@ public abstract class LivingEntityMixin extends Entity {
 
     @Unique private static final float BH_MEDKIT_HEALTH_THRESHOLD_FRACTION = 0.5F;
     @Unique private static final int BH_MEDKIT_EFFECT_DURATION = 20 * 30;
+    @Unique private static final float BH_AIR_MOMENTUM = 0.198F;
     @Unique private boolean bh_triggerHorseMedkitAfterDamage = false;
 
     protected LivingEntityMixin(EntityType<?> entityType, Level level) {
@@ -36,6 +38,15 @@ public abstract class LivingEntityMixin extends Entity {
 
     @Shadow
     protected abstract float getDamageAfterMagicAbsorb(DamageSource source, float amount);
+
+    @Inject(method = "getFlyingSpeed", at = @At("RETURN"), cancellable = true)
+    private void bh_carryMomentumInAir(CallbackInfoReturnable<Float> cir) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (self instanceof AbstractHorse horse && BhHorseKind.managed(horse)
+                && horse.getControllingPassenger() instanceof Player) {
+            cir.setReturnValue(horse.getSpeed() * BH_AIR_MOMENTUM);
+        }
+    }
 
     @Inject(method = "actuallyHurt", at = @At("HEAD"))
     private void bh_queueHorseMedkit(DamageSource source, float amount, CallbackInfo ci) {

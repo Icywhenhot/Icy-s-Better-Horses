@@ -17,6 +17,7 @@
   "heal_interval": 0,
   "powder_snow": false,
   "road_bonus": [0.1, 0.2, 0.5],
+  "ridden_speed_bonus": [0, 0, 0],
   "fall_damage_waiver": 0,
   "step_height": 1.125,
   "armor_multiplier": 0

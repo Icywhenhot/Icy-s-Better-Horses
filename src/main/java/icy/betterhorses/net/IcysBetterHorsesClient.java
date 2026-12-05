@@ -1,5 +1,14 @@
 package icy.betterhorses.net;
 
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import icy.betterhorses.net.client.BhHandbookPreview;
+import icy.betterhorses.net.client.BhHandbookNotes;
+import icy.betterhorses.net.client.render.AsinaraDonkeyModel;
+import icy.betterhorses.net.client.render.rig.RigAssets;
+import icy.lib.IcyBooks;
+import java.util.Map;
+import net.fabricmc.loader.api.FabricLoader;
+import icy.betterhorses.net.client.BhConfigScreen;
 import icy.betterhorses.net.client.render.GiganteusHorseRenderer;
 import icy.betterhorses.net.client.render.PrzewalskiHorseRenderer;
 import icy.betterhorses.net.client.render.TarpanHorseRenderer;
@@ -175,6 +184,25 @@ public final class IcysBetterHorsesClient implements ClientModInitializer {
         });
         HudRenderCallback.EVENT.register((gfx, delta) -> BhHorseHud.render(gfx));
         RiderPanel.register();
+        IcyBooks.preview(new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "breed_preview"), new BhHandbookPreview());
+        IcyBooks.state(new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "stable_handbook"), BhHandbookPreview::stamps);
+        IcyBooks.state(new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "stable_handbook"), BhHandbookNotes::fill);
+        IcyBooks.action(new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "open_config"), () -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (FabricLoader.getInstance().isModLoaded("cloth-config")) {
+                mc.setScreen(BhConfigScreen.create(mc.screen));
+            } else if (mc.player != null) {
+                mc.player.sendSystemMessage(Component.translatable("handbook.icys-better-horses.settings.no_cloth"));
+            }
+        });
+        Map.of(
+                "kofi", "https://ko-fi.com/icywhenhot_icy",
+                "patreon", "https://www.patreon.com/Icywhenhot",
+                "youtube", "https://www.youtube.com/@IcywhenhotMC",
+                "modrinth", "https://modrinth.com/mod/icys-better-horses",
+                "curseforge", "https://www.curseforge.com/minecraft/mc-mods/icys-better-horses"
+        ).forEach((key, url) -> IcyBooks.action(new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "credits_" + key),
+                () -> ConfirmLinkScreen.confirmLinkNow(url, Minecraft.getInstance().screen, true)));
         ItemTooltipCallback.EVENT.register((stack, context, lines) -> {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
             if (!id.getNamespace().equals(IcysBetterHorses.RESOURCE_NAMESPACE) || lines.isEmpty()) {
@@ -198,6 +226,7 @@ public final class IcysBetterHorsesClient implements ClientModInitializer {
                         BhNamedCoats.clearCache();
                         BhBreedCarpets.clearCache();
                         BhJumpClips.load(manager);
+                        RigAssets.load(manager);
                     }
                 });
     }
@@ -261,7 +290,7 @@ public final class IcysBetterHorsesClient implements ClientModInitializer {
                 BhModelLayers.ANDALUSIAN_DONKEY_ARMOR, BhModelLayers.ANDALUSIAN_DONKEY_ARMOR_BABY,
                 BhModelLayers.ANDALUSIAN_DONKEY_CHEST, BhModelLayers.ANDALUSIAN_DONKEY_CHEST_BABY,
                 BhTackTextures.ANDALUSIAN_DONKEY));
-        EntityRendererRegistry.register(ModEntities.ASINARA_DONKEY, context -> new DonkeyRenderer(context,
+        EntityRendererRegistry.register(ModEntities.ASINARA_DONKEY, context -> new DonkeyRenderer(context, AsinaraDonkeyModel::new,
                 BhModelLayers.ASINARA_DONKEY, BhModelLayers.ASINARA_DONKEY_BABY,
                 BhModelLayers.ASINARA_DONKEY_SADDLE, BhModelLayers.ASINARA_DONKEY_SADDLE_BABY,
                 BhModelLayers.ASINARA_DONKEY_CARPET, BhModelLayers.ASINARA_DONKEY_CARPET_BABY,

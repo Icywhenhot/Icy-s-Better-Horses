@@ -10,6 +10,7 @@ import icy.betterhorses.net.BhSiegeTow;
 import icy.betterhorses.net.BhSurge;
 import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.BhCriteria;
+import icy.betterhorses.net.BhStamps;
 import icy.betterhorses.net.HorseBreed;
 import icy.betterhorses.net.HorseStabilizerState;
 import icy.betterhorses.net.HorseTracker;
@@ -211,7 +212,6 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Unique private int bh_gear = 0;
     @Unique private int bh_jumpCue;
     @Unique private @Nullable UUID bh_combatTarget = null;
-    @Unique private boolean bh_abilityPaused = false;
     @Unique private int bh_spookTicks = 0;
     // block damage that a horse nobody is riding walks away from; lava is left to vanilla panic
     @Unique private static final TagKey<DamageType> BH_FLEES_BLOCK = TagKey.create(Registries.DAMAGE_TYPE,
@@ -478,7 +478,17 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         bh_applyBondAttributes();
         if (previous < max && this.bh_bond >= max) {
             bh_awardOwner(BhCriteria.BOND_MAX);
+            bh_stampOwner(BhStamps.BONDED);
         }
+    }
+
+    @Unique
+    private void bh_stampOwner(String kind) {
+        AbstractHorse self = (AbstractHorse) (Object) this;
+        UUID owner = this.bh_getOwner();
+        MinecraftServer server = self.level().getServer();
+        if (self.level().isClientSide() || owner == null || server == null) return;
+        BhStamps.award(server.getPlayerList().getPlayer(owner), this.bh_getBreed(), kind);
     }
 
     @Unique
@@ -892,7 +902,6 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         if (bh_owner != null) {
             output.putUUID("BH_Owner", bh_owner);
         }
-        output.putInt("BH_AbilityPaused", bh_abilityPaused ? 1 : 0);
         output.putString("BH_CommandId", bh_command.location().toString());
         output.putInt("BH_Bond", bh_bond);
         output.putInt("BH_BondRemainder", bh_bondRemainder);
@@ -943,7 +952,6 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         bh_extra = input.getCompound("BH_Extra").copy();
         bh_owner = input.hasUUID("BH_Owner") ? input.getUUID("BH_Owner") : null;
         bh_cartId = input.hasUUID("BH_CartId") ? input.getUUID("BH_CartId") : null;
-        bh_abilityPaused = input.getInt("BH_AbilityPaused") != 0;
         if (bh_owner == null) {
             bh_owner = ((AbstractHorse) (Object) this).getOwnerUUID();
         }
@@ -1197,16 +1205,6 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Override
     public boolean bh_activateAbility(ResourceKey<AbilityType> ability) {
         return this.bh_abilities.activate((AbstractHorse) (Object) this, this, ability);
-    }
-
-    @Override
-    public boolean bh_isAbilityPaused() {
-        return this.bh_abilityPaused;
-    }
-
-    @Override
-    public void bh_setAbilityPaused(boolean paused) {
-        this.bh_abilityPaused = paused;
     }
 
     @Override
@@ -1775,6 +1773,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             BhCriteria.fire(serverPlayer, BhCriteria.OWN_HORSE);
             BhCriteria.fireBreed(serverPlayer, this.bh_getBreed());
             BhCriteria.fireOwnedHorseCount(serverPlayer);
+            BhStamps.award(serverPlayer, this.bh_getBreed(), BhStamps.TAMED);
         }
     }
 

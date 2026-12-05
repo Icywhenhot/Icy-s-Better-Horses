@@ -27,6 +27,12 @@ public final class BhMountedHorseVisibility {
         return CURRENT_OPACITY.get();
     }
 
+    public static int applyOpacity(int color, float opacity) {
+        int base = color == -1 ? 0xFFFFFFFF : color;
+        int alpha = Math.round(((base >>> 24) & 0xFF) * opacity);
+        return (base & 0x00FFFFFF) | (alpha << 24);
+    }
+
     public static float red(int color) {
         return color == -1 ? 1.0F : ((color >> 16) & 0xFF) / 255.0F;
     }

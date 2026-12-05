@@ -10,6 +10,7 @@ import java.util.Objects;
 
 public enum BhAbility {
 
+    RACE_STRIDE(BreedArchetype.RACE),
     WAR_STEADY(BreedArchetype.WAR),
     WAR_MEDKIT(BreedArchetype.WAR),
     DRAFT_MASS(BreedArchetype.DRAFT),

@@ -14,9 +14,10 @@
   "steady": false,
   "medkit_multiplier": 1,
   "knockback_resistance": 0,
-  "heal_interval": 400,
+  "heal_interval": [400, 300, 200],
   "powder_snow": true,
   "road_bonus": [0, 0, 0],
+  "ridden_speed_bonus": [0, 0, 0],
   "fall_damage_waiver": 15,
   "step_height": 2,
   "armor_multiplier": 0

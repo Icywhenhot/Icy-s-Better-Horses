@@ -6,6 +6,7 @@
 	"mixins": [
 		"FarmlandTrampleMixin",
 		"PlayerEventsMixin",
+		"PlayerStampsMixin",
 		"LivingEventsMixin",
 		"DepthStriderMixin",
 		"ChestedOtherFeedMixin",

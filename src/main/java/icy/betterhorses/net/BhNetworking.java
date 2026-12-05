@@ -19,6 +19,7 @@ import icy.betterhorses.net.network.HorseRosterSyncPayload;
 import icy.betterhorses.net.network.OpenHorseRosterPayload;
 import icy.betterhorses.net.network.RadialCommandPayload;
 import icy.betterhorses.net.network.TrustSyncPayload;
+import icy.betterhorses.net.network.StampSyncPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -70,6 +71,7 @@ public final class BhNetworking {
         channel(HorseRosterSyncPayload.class, "horse_roster_sync", HorseRosterSyncPayload::encode);
         channel(HorseManageResultPayload.class, "horse_manage_result", HorseManageResultPayload::encode);
         channel(TrustSyncPayload.class, "trust_sync", TrustSyncPayload::encode);
+        channel(StampSyncPayload.class, "stamp_sync", StampSyncPayload::encode);
         channel(HorseChargeShakePayload.class, "charge_shake", HorseChargeShakePayload::encode);
         channel(HorseJumpPayload.class, "horse_jump", HorseJumpPayload::encode);
         channel(ConfigSyncPayload.class, "config_sync", ConfigSyncPayload::encode);
@@ -113,6 +115,8 @@ public final class BhNetworking {
                 IcysBetterHorsesClient::receiveManageResult);
         toClient(TrustSyncPayload.class, TrustSyncPayload::decode,
                 IcysBetterHorsesClient::receiveTrust);
+        toClient(StampSyncPayload.class, StampSyncPayload::decode,
+                BhStamps::receive);
         toClient(HorseChargeShakePayload.class, HorseChargeShakePayload::decode,
                 IcysBetterHorsesClient::receiveChargeShake);
         toClient(HorseJumpPayload.class, HorseJumpPayload::decode,

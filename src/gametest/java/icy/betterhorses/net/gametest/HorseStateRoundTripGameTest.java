@@ -62,7 +62,6 @@ public class HorseStateRoundTripGameTest implements FabricGameTest {
         data.bh_setMixedBreed(true);
         int generation = 1 + index;
         data.bh_setGeneration(generation);
-        data.bh_setAbilityPaused(true);
         long rescueReadyAt = 1000L + index;
         data.bh_setRescueReadyAt(rescueReadyAt);
 
@@ -100,7 +99,6 @@ public class HorseStateRoundTripGameTest implements FabricGameTest {
         helper.assertTrue(loadedData.bh_getBreed() == breed, ctx + "breed should survive");
         helper.assertTrue(loadedData.bh_isMixedBreed(), ctx + "mixed-breed flag should survive");
         helper.assertTrue(loadedData.bh_getGeneration() == generation, ctx + "generation should survive");
-        helper.assertTrue(loadedData.bh_isAbilityPaused(), ctx + "ability-paused should survive");
         helper.assertTrue(loadedData.bh_getRescueReadyAt() == rescueReadyAt, ctx + "rescue-ready-at should survive");
 
         helper.assertTrue(loadedData.bh_getGearContainer().getItem(GearSlot.CHEST.ordinal()).is(Items.CHEST),

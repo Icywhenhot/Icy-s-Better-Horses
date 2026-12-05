@@ -54,11 +54,12 @@ class ArchetypeTypeTest {
         ArchetypeType arch = race();
         assertEquals(1.125D, arch.stepHeight(), 1e-9);
         assertEquals(3, arch.defaultChestRows());
-        assertEquals(1, arch.medkitMultiplier());
-        assertEquals(0, arch.passiveHealInterval());
+        assertEquals(1.0D, arch.medkitMultiplier(0), 1e-9);
+        assertEquals(0, arch.passiveHealInterval(0));
         assertEquals(0.0D, arch.fallDamageWaiver(), 1e-9);
-        assertEquals(0.0D, arch.knockbackResistance(), 1e-9);
-        assertEquals(0.6D, arch.kickDamage(), 1e-9);
+        assertEquals(0.0D, arch.knockbackResistance(0), 1e-9);
+        assertEquals(0.6D, arch.kickDamage(0), 1e-9);
+        assertEquals(0.0D, arch.riddenSpeedBonus(2), 1e-9);
     }
 
     @Test

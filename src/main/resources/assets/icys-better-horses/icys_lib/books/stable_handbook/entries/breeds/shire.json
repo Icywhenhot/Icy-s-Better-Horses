@@ -1,0 +1,24 @@
+{
+  "class": "draft",
+  "sort": 20,
+  "stamps": "horses",
+  "icon": {
+    "texture": "portraits/shire"
+  },
+  "portrait_item": "icys-better-horses:shire_horse_spawn_egg",
+  "build": 5,
+  "biomes": [
+    {
+      "item": "minecraft:oak_sapling",
+      "name": "handbook.icys-better-horses.biome.forest"
+    },
+    {
+      "item": "minecraft:emerald",
+      "name": "handbook.icys-better-horses.biome.windswept"
+    },
+    {
+      "item": "minecraft:dark_oak_sapling",
+      "name": "handbook.icys-better-horses.biome.dark_forest"
+    }
+  ]
+}
