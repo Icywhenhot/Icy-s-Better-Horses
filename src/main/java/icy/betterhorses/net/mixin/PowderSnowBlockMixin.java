@@ -1,10 +1,10 @@
 package icy.betterhorses.net.mixin;
 
 import icy.betterhorses.net.BhHorseKind;
-import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhBreedData;
-import icy.betterhorses.net.feature.breed.ArchetypePerks;
+import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.feature.breed.ArchetypePerks;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
