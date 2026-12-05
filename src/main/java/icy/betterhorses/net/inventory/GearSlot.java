@@ -26,7 +26,7 @@ public enum GearSlot {
     public static final int COUNT = values().length;
 
     private final TagKey<Item> items = TagKey.create(Registries.ITEM,
-            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID,
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE,
                     "gear/" + name().toLowerCase(java.util.Locale.ROOT)));
 
     public TagKey<Item> items() {
@@ -45,8 +45,12 @@ public enum GearSlot {
         return stack.is(CHEST.items);
     }
 
+    public static boolean isEnderChest(ItemStack stack) {
+        return stack.is(Items.ENDER_CHEST);
+    }
+
     public static boolean isChest(ItemStack stack) {
-        return isStorageChest(stack) || stack.is(Items.ENDER_CHEST);
+        return isStorageChest(stack) || isEnderChest(stack);
     }
 
     public static @Nullable DyeColor carpetColor(ItemStack stack) {
@@ -62,7 +66,7 @@ public enum GearSlot {
         if (stack.is(ModItems.HORSE_STABILIZER) && !BhConfig.stabilizerEnabled()) return false;
         if (stack.is(items)) return true;
         return switch (this) {
-            case CHEST -> stack.is(Items.ENDER_CHEST);
+            case CHEST -> isEnderChest(stack);
             case HOOVES -> stack.is(ModItems.HORSE_HOOVES);
             case MEDKIT -> stack.is(ModItems.HORSE_MEDKIT);
             case STABILIZER -> stack.is(ModItems.HORSE_STABILIZER) || stack.is(ModItems.HORSE_CART);

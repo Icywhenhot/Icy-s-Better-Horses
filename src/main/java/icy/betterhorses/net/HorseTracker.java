@@ -70,6 +70,17 @@ public final class HorseTracker {
         }
     }
 
+    public static void adoptRevived(AbstractHorse horse) {
+        HorseTrackerState state = state();
+        if (state == null || !BhHorseKind.managed(horse)) return;
+        int generation = state.getGeneration(horse.getUUID()) + 1;
+        IHorseData.of(horse).bh_setGeneration(generation);
+        state.setGeneration(horse.getUUID(), generation);
+        state.forgetDeadHorse(horse.getUUID());
+        IcysBetterHorses.LOGGER.info("[revive] adopted horse {} brought back by another mod (generation {})",
+                horse.getUUID(), generation);
+    }
+
     public static void unregister(AbstractHorse horse) {
         boolean tracked = ownedHorses.remove(horse.getUUID(), horse);
         HorseTrackerState state = state();

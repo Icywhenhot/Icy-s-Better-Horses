@@ -2,6 +2,7 @@ package icy.betterhorses.net;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import icy.betterhorses.net.entity.BhBreedHorse;
+import icy.betterhorses.net.entity.BhUndeadHorse;
 import icy.betterhorses.net.registry.BhRegistries;
 import icy.betterhorses.net.registry.BreedType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 public final class BhHorseBackup {
 
-    private static final String PREFIX = IcysBetterHorses.MOD_ID + ":backup=";
+    private static final String PREFIX = IcysBetterHorses.RESOURCE_NAMESPACE + ":backup=";
     private static final String ENTITY_ID = "BH_EntityId";
     private static final String SADDLE = "SaddleItem";
     private static final String VANILLA_HORSE = "minecraft:horse";
@@ -26,7 +27,8 @@ public final class BhHorseBackup {
 
     public static void write(BhBreedHorse horse, CompoundTag saved) {
         saved.putString(ENTITY_ID, EntityType.getKey(horse.getType()).toString());
-        saved.putString("id", VANILLA_HORSE);
+        saved.putString("id", horse instanceof BhUndeadHorse undead
+                ? undead.bhIsSkeleton() ? "minecraft:skeleton_horse" : "minecraft:zombie_horse" : VANILLA_HORSE);
 
         CompoundTag backup = new CompoundTag();
         for (String key : saved.getAllKeys()) {

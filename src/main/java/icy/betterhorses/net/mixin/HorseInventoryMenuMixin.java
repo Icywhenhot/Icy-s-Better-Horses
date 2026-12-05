@@ -1,8 +1,10 @@
 package icy.betterhorses.net.mixin;
 
+import icy.betterhorses.net.BhBanners;
 import icy.betterhorses.net.HorseInventoryLayoutAccess;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.BhBreedHorse;
+import icy.betterhorses.net.entity.BhBreedDonkey;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -10,17 +12,13 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.HorseInventoryMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.entity.animal.horse.Llama;
-import net.minecraft.world.entity.EquipmentSlot;
-import java.util.IdentityHashMap;
-import java.util.Map;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,7 +28,12 @@ import icy.betterhorses.net.BhCriteria;
 import icy.betterhorses.net.ModItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.EquipmentSlot;
 import org.jetbrains.annotations.Nullable;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Mixin(HorseInventoryMenu.class)
 public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu implements HorseInventoryLayoutAccess {
@@ -90,11 +93,14 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
         }
         final Container extraStorage = new Container() {
             private Container bh_active() {
-                return HorseInventoryMenuMixin.this.bh_isEnderChestGear(gear.getItem(GearSlot.CHEST.ordinal()))
-                        ? (HorseInventoryMenuMixin.this.bh_playerEnderChest == null
-                                ? HorseInventoryMenuMixin.this.bh_enderChestView
-                                : HorseInventoryMenuMixin.this.bh_playerEnderChest)
-                        : chest;
+                ItemStack stack = gear.getItem(GearSlot.CHEST.ordinal());
+                if (!HorseInventoryMenuMixin.this.bh_isEnderChestGear(stack)) {
+                    return chest;
+                }
+                if (HorseInventoryMenuMixin.this.bh_playerEnderChest == null) {
+                    return HorseInventoryMenuMixin.this.bh_enderChestView;
+                }
+                return HorseInventoryMenuMixin.this.bh_playerEnderChest;
             }
 
             @Override
@@ -131,6 +137,11 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
                 if (this.bh_holds(slot)) {
                     this.bh_active().setItem(slot, stack);
                 }
+            }
+
+            @Override
+            public int getMaxStackSize(ItemStack stack) {
+                return this.bh_active().getMaxStackSize(stack);
             }
 
             @Override
@@ -175,6 +186,11 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
                             && !(horse instanceof Horse)) {
                         return false;
                     }
+                    if (type == GearSlot.STABILIZER
+                            && stack.is(ModItems.HORSE_CART)
+                            && !data.bh_mayPullCart()) {
+                        return false;
+                    }
                     return this.isActive() && type.accepts(stack);
                 }
 
@@ -216,6 +232,23 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
                 final int chestSlot = col + row * 9;
                 this.addSlot(new Slot(extraStorage, chestSlot, BH_CHEST_SLOT_X + col * 18, BH_CHEST_SLOT_Y + row * 18) {
                     @Override
+                    public int getMaxStackSize(ItemStack stack) {
+                        return extraStorage.getMaxStackSize(stack);
+                    }
+
+                    @Override
+                    public ItemStack remove(int amount) {
+                        return super.remove(Math.min(amount, this.getItem().getMaxStackSize()));
+                    }
+
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        ItemStack stored = this.getItem();
+                        return this.isActive() && (stored.getCount() <= stored.getMaxStackSize()
+                                || ItemStack.isSameItemSameComponents(stored, stack));
+                    }
+
+                    @Override
                     public boolean isActive() {
                         return chestSlot < HorseInventoryMenuMixin.this.bh_chestRows * 9
                                 && HorseInventoryMenuMixin.this.bh_hasUpgradedSaddleInMenu()
@@ -229,7 +262,7 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
         this.addSlot(new Slot(data.bh_getBannerContainer(), 0, BH_BANNER_SLOT_X, BH_BANNER_SLOT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.getItem() instanceof BannerItem && !HorseInventoryMenuMixin.this.bh_isBannerSlotLocked();
+                return BhBanners.fits(stack) && !HorseInventoryMenuMixin.this.bh_isBannerSlotLocked();
             }
 
             @Override
@@ -246,6 +279,48 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
         this.bh_refreshLayout();
     }
 
+    @Override
+    protected boolean moveItemStackTo(ItemStack stack, int start, int end, boolean reverse) {
+        int count = stack.getCount();
+        if (this.bh_horse instanceof BhBreedDonkey && !stack.isStackable()
+                && start >= this.bh_chestStartIndex && end <= this.bh_chestStartIndex + this.bh_chestRows * 9) {
+            for (int i = reverse ? end - 1 : start; !stack.isEmpty() && (reverse ? i >= start : i < end); i += reverse ? -1 : 1) {
+                Slot slot = this.slots.get(i);
+                if (slot.hasItem() && ItemStack.isSameItemSameComponents(slot.getItem(), stack)) {
+                    slot.safeInsert(stack);
+                }
+            }
+        }
+        return super.moveItemStackTo(stack, start, end, reverse) || count != stack.getCount();
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ClickType type, Player player) {
+        if (this.bh_horse instanceof BhBreedDonkey && slotId >= this.bh_chestStartIndex
+                && slotId < this.bh_chestStartIndex + this.bh_chestRows * 9) {
+            Slot slot = this.slots.get(slotId);
+            ItemStack stored = slot.getItem();
+            if (slot.isActive() && stored.getCount() > stored.getMaxStackSize()) {
+                if (type == ClickType.SWAP && (button >= 0 && button < 9 || button == 40)) {
+                    ItemStack held = player.getInventory().getItem(button);
+                    if (held.isEmpty()) {
+                        player.getInventory().setItem(button, slot.safeTake(stored.getMaxStackSize(), Integer.MAX_VALUE, player));
+                    } else if (ItemStack.isSameItemSameComponents(held, stored)) {
+                        held.grow(slot.safeTake(held.getMaxStackSize() - held.getCount(), Integer.MAX_VALUE, player).getCount());
+                    }
+                    return;
+                }
+                if (type == ClickType.THROW && button == 1 && this.getCarried().isEmpty()) {
+                    while (slot.hasItem()) {
+                        player.drop(slot.safeTake(stored.getMaxStackSize(), Integer.MAX_VALUE, player), true);
+                    }
+                    return;
+                }
+            }
+        }
+        super.clicked(slotId, button, type, player);
+    }
+
     @Unique
     private boolean bh_takesBanner() {
         return this.bh_horse != null && this.bh_horse.canUseSlot(EquipmentSlot.BODY) && !(this.bh_horse instanceof Llama);
@@ -259,6 +334,11 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
     @Override
     public boolean bh_isBannerSlotLocked() {
         return this.slots.size() < 2 || !this.slots.get(1).hasItem();
+    }
+
+    @Override
+    public @Nullable AbstractHorse bh_mount() {
+        return this.bh_horse;
     }
 
     @Override
@@ -327,11 +407,6 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
     }
 
     @Override
-    public @Nullable AbstractHorse bh_mount() {
-        return this.bh_horse;
-    }
-
-    @Override
     public int bh_getChestRows() {
         this.bh_chestRows = this.bh_resolveChestRows();
         return this.bh_chestRows;
@@ -348,6 +423,19 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
             rows = Math.min(rows, BH_ENDER_SLOT_COUNT / 9);
         }
         return rows;
+    }
+
+    @Override
+    public List<Storage> bh_storage() {
+        List<Storage> out = new ArrayList<>();
+        if (this.bh_hasChestStorageLayout()) {
+            out.add(new Storage(this.slots.get(this.bh_chestStartIndex).container, 0, this.bh_getChestRows() * 9));
+        }
+        Container inv = this.slots.get(0).container;
+        if (inv.getContainerSize() > AbstractHorse.INV_BASE_COUNT) {
+            out.add(new Storage(inv, AbstractHorse.INV_BASE_COUNT, inv.getContainerSize()));
+        }
+        return out;
     }
 
     @Override
@@ -372,7 +460,7 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
 
     @Unique
     private boolean bh_isEnderChestGear(ItemStack stack) {
-        return stack.is(Items.ENDER_CHEST);
+        return GearSlot.isEnderChest(stack);
     }
 
     @Unique

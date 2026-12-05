@@ -2,11 +2,11 @@ package icy.betterhorses.net.mixin;
 
 import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhHorseBackup;
-import icy.betterhorses.net.BhHorseKind;
-import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.entity.BhBreedHorse;
 import net.minecraft.nbt.CompoundTag;
+import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhSurge;
+import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.HorseTracker;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.HorseCartEntity;
@@ -123,10 +123,7 @@ public abstract class EntityMixin {
     private void bh_removeMountedHorseBonuses(CallbackInfo ci) {
         if (!((Object) this instanceof ServerPlayer player)
                 || !(player.getVehicle() instanceof AbstractHorse horse)
-                || !BhHorseKind.managed(horse)) {
-            return;
-        }
-
+                || !BhHorseKind.managed(horse)) return;
         if (horse.getPassengers().size() == 1) {
             @Nullable AttributeInstance stepHeight = horse.getAttribute(Attributes.STEP_HEIGHT);
             if (stepHeight != null) {
@@ -165,11 +162,11 @@ public abstract class EntityMixin {
 
         HorseTracker.setLastRidden(player.getUUID(), horse);
         switch (BhConfig.tuning().dismount()) {
-            case FOLLOW -> data.bh_setCommandKey(BhContent.COMMAND_FOLLOW.key());
-            case STAY -> data.bh_setCommandKey(BhContent.COMMAND_STAY.key());
+            case FOLLOW -> data.bh_setCommand(BhContent.COMMAND_FOLLOW.key());
+            case STAY -> data.bh_setCommand(BhContent.COMMAND_STAY.key());
             case WANDER -> {
                 data.bh_setWanderCenter(horse.blockPosition());
-                data.bh_setCommandKey(BhContent.COMMAND_WANDER.key());
+                data.bh_setCommand(BhContent.COMMAND_WANDER.key());
             }
         }
     }
