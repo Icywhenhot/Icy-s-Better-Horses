@@ -7,6 +7,7 @@ import icy.betterhorses.net.BhFeature;
 import icy.betterhorses.net.IcysBetterHorses;
 import icy.betterhorses.net.BhHorseSteering;
 import icy.betterhorses.net.BhWaterline;
+import icy.betterhorses.net.feature.SwimBoost;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.BhRiderSeat;
 import icy.betterhorses.net.ModEntities;
@@ -68,23 +69,20 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jetbrains.annotations.Nullable;
 
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
-import com.geckolib.animation.object.PlayState;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.util.GeckoLibUtil;
+import icy.betterhorses.net.anim.BonePose;
+import icy.betterhorses.net.anim.Clip;
+import icy.betterhorses.net.anim.ClipPlayer;
+import icy.betterhorses.net.anim.Sequence;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-public final class HorseCartEntity extends Entity implements GeoEntity {
+public final class HorseCartEntity extends Entity {
 
     public static final float WIDTH = 2.0F;
     public static final float HEIGHT = 1.5F;
@@ -170,7 +168,10 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_PICKUP =
             SynchedEntityData.defineId(HorseCartEntity.class, EntityDataSerializers.INT);
 
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final ClipPlayer wheelPlayer = new ClipPlayer();
+    private final ClipPlayer chestPlayer = new ClipPlayer();
+    private final ClipPlayer posePlayer = new ClipPlayer();
+    private final ClipPlayer ploughPlayer = new ClipPlayer();
 
     private @Nullable UUID horseUuid;
     private @Nullable AbstractHorse horse;
@@ -710,6 +711,13 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
         this.setDeltaMovement(Vec3.ZERO);
     }
 
+    public void followTeleport(AbstractHorse boundHorse) {
+        this.ejectPassengers();
+        this.settled = false;
+        this.teleportTo(boundHorse.getX(), boundHorse.getY(), boundHorse.getZ());
+        this.followHorse(boundHorse);
+    }
+
     private void settle(AbstractHorse boundHorse, Vec3 hitch) {
         float horseYaw = boundHorse.yBodyRot + YAW_OFFSET;
         if (!this.settled) {
@@ -728,7 +736,7 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
             this.slackYaw = horseYaw - Math.copySign(MAX_SLACK, lag);
         }
 
-        boolean swimming = boundHorse.isInWater() && !boundHorse.onGround();
+        boolean swimming = boundHorse.isInWater() && !boundHorse.onGround() && !SwimBoost.sinks(boundHorse);
         double surface = swimming ? BhWaterline.surface(this.level(), hitch.x, hitch.y, hitch.z) : Double.NaN;
         float floatTarget = Double.isNaN(surface) ? 0.0F : (float) Math.max(0.0D, surface - FLOAT_DRAFT - hitch.y);
         this.lift += (floatTarget - this.lift) * FLOAT_EASE;
@@ -1624,72 +1632,68 @@ public final class HorseCartEntity extends Entity implements GeoEntity {
                 ).apply(instance, BhCartSlot::new));
     }
 
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>("wheels", 0, this::wheelPredicate));
-        controllers.add(new AnimationController<>("chest", 0, this::chestPredicate));
-        controllers.add(new AnimationController<>("pose", 0, this::posePredicate));
-        controllers.add(new AnimationController<>("plough", 0, this::ploughPredicate));
+    public void animate(double age, float partialTick, boolean frozen, Function<String, Clip> clips, BonePose pose) {
+        this.wheelPlayer.process(age, partialTick, frozen, clips, this::wheelRule);
+        this.chestPlayer.process(age, partialTick, frozen, clips, this::chestRule);
+        this.posePlayer.process(age, partialTick, frozen, clips, this::poseRule);
+        this.ploughPlayer.process(age, partialTick, frozen, clips, this::ploughRule);
+        this.wheelPlayer.pose(pose);
+        this.chestPlayer.pose(pose);
+        this.posePlayer.pose(pose);
+        this.ploughPlayer.pose(pose);
     }
 
-    private PlayState posePredicate(AnimationTest<HorseCartEntity> test) {
+    private boolean poseRule(ClipPlayer player) {
         if (!this.isPlaced()) {
-            if (test.controller().getCurrentRawAnimation() != null) {
-                test.controller().reset();
+            if (player.current() != null) {
+                player.reset();
             }
-            return PlayState.STOP;
+            return false;
         }
         if (this.easeToStand) {
-            test.controller().setTransitionTicks(STRAND_EASE_TICKS);
+            player.transitionTicks(STRAND_EASE_TICKS);
         }
-        return test.setAndContinue(this.type().standing());
+        return player.play(this.type().standing());
     }
 
-    private PlayState ploughPredicate(AnimationTest<HorseCartEntity> test) {
-        RawAnimation dragging = this.type().tilling();
+    private boolean ploughRule(ClipPlayer player) {
+        Sequence dragging = this.type().tilling();
         if (dragging == null || !this.hasPlough() || this.smoothedSpeed <= 0.0D) {
-            if (test.controller().getCurrentRawAnimation() != null) {
-                test.controller().reset();
+            if (player.current() != null) {
+                player.reset();
             }
-            return PlayState.STOP;
+            return false;
         }
-        test.setControllerSpeed(
-                (float) Mth.clamp(this.smoothedSpeed / REFERENCE_SPEED, MIN_ANIM_SPEED, MAX_ANIM_SPEED));
-        return test.setAndContinue(dragging);
+        player.speed((float) Mth.clamp(this.smoothedSpeed / REFERENCE_SPEED, MIN_ANIM_SPEED, MAX_ANIM_SPEED));
+        return player.play(dragging);
     }
 
-    private PlayState chestPredicate(AnimationTest<HorseCartEntity> test) {
+    private boolean chestRule(ClipPlayer player) {
         if (!this.hasChest()) {
             this.chestAnimPrimed = false;
-            if (test.controller().getCurrentRawAnimation() != null) {
-                test.controller().reset();
+            if (player.current() != null) {
+                player.reset();
             }
-            return PlayState.STOP;
+            return false;
         }
         if (this.entityData.get(DATA_CHEST_OPEN)) {
             this.chestAnimPrimed = true;
-            return test.setAndContinue(this.type().chestOpening());
+            return player.play(this.type().chestOpening());
         }
         if (!this.chestAnimPrimed) {
-            return PlayState.STOP;
+            return false;
         }
-        return test.setAndContinue(this.type().chestClosing());
+        return player.play(this.type().chestClosing());
     }
 
-    private PlayState wheelPredicate(AnimationTest<HorseCartEntity> test) {
+    private boolean wheelRule(ClipPlayer player) {
         if (this.smoothedSpeed <= 0.0D) {
-            test.setControllerSpeed(0.0F);
-            return PlayState.STOP;
+            player.speed(0.0F);
+            return false;
         }
         double floor = this.coastTicks > 0 ? 0.0D : MIN_ANIM_SPEED;
-        test.setControllerSpeed(
-                (float) Mth.clamp(this.smoothedSpeed / REFERENCE_SPEED, floor, MAX_ANIM_SPEED));
-        return test.setAndContinue(this.type().wheelsRolling());
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.cache;
+        player.speed((float) Mth.clamp(this.smoothedSpeed / REFERENCE_SPEED, floor, MAX_ANIM_SPEED));
+        return player.play(this.type().wheelsRolling());
     }
     private final class Rig implements Container {
 
