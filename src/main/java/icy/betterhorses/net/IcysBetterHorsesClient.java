@@ -13,19 +13,31 @@ import icy.betterhorses.net.client.render.BhJumpClips;
 import icy.betterhorses.net.client.render.BhBreedCarpets;
 import icy.betterhorses.net.client.render.BhNamedCoats;
 import icy.betterhorses.net.client.render.BhTackTextures;
+import icy.betterhorses.net.client.render.DonkeyRenderer;
+import icy.betterhorses.net.client.render.MuleRenderer;
+import icy.betterhorses.net.client.render.AsinaraDonkeyModel;
+import icy.betterhorses.net.client.render.MiniatureDonkeyModel;
+import icy.betterhorses.net.client.render.LargeDonkeyModel;
+import icy.betterhorses.net.client.render.UndeadHorseRenderer;
 import icy.betterhorses.net.client.render.FriesianHorseRenderer;
 import icy.betterhorses.net.client.render.PercheronHorseRenderer;
 import icy.betterhorses.net.client.render.BelgianHorseRenderer;
+import icy.betterhorses.net.client.render.GiganteusHorseRenderer;
+import icy.betterhorses.net.client.render.PrzewalskiHorseRenderer;
+import icy.betterhorses.net.client.render.TarpanHorseRenderer;
 import icy.betterhorses.net.client.render.ClydesdaleHorseRenderer;
 import icy.betterhorses.net.client.render.ShireHorseRenderer;
 import icy.betterhorses.net.client.render.HorseCartRenderer;
+import icy.betterhorses.net.client.render.rig.RigAssets;
 import icy.betterhorses.net.client.render.HaflingerHorseRenderer;
 import icy.betterhorses.net.client.render.IcelandicHorseRenderer;
 import icy.betterhorses.net.client.render.MediumHorseRenderer;
 import icy.betterhorses.net.client.render.SmallHorseRenderer;
 import icy.betterhorses.net.entity.IcelandicHorse;
+import icy.betterhorses.net.entity.BhUndeadHorse;
 import icy.betterhorses.net.ModMenus;
 import icy.betterhorses.net.client.CartScreen;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
 import icy.betterhorses.net.network.BhRearPayload;
 import icy.betterhorses.net.network.BhChargePayload;
@@ -50,12 +62,20 @@ import icy.betterhorses.net.client.RiderPanel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.ChatFormatting;
+import icy.betterhorses.net.client.BhHandbookPreview;
+import icy.betterhorses.net.client.BhHandbookNotes;
+import icy.betterhorses.net.client.BhModMenuIntegration;
+import icy.lib.IcyBooks;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.locale.Language;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import net.minecraft.world.entity.Entity;
@@ -67,20 +87,9 @@ import org.jetbrains.annotations.Nullable;
 
 
 import java.util.UUID;
-import com.klikli_dev.modonomicon.client.render.page.PageRendererRegistry;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.PackType;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import com.klikli_dev.modonomicon.data.BookDataManager;
-import icy.betterhorses.net.registry.ArchetypeType;
-import icy.betterhorses.net.book.BhBreedCoatsPage;
-import icy.betterhorses.net.book.BhCartModelsPage;
-import icy.betterhorses.net.book.BhChargeMeterPage;
+import icy.betterhorses.net.network.TuningPayload;
+import icy.betterhorses.net.tuning.Tuning;
 import icy.betterhorses.net.client.BhClientCaches;
-import icy.betterhorses.net.client.book.BhBreedCoatsPageRenderer;
-import icy.betterhorses.net.client.book.BhCartModelsPageRenderer;
-import icy.betterhorses.net.client.book.BhChargeMeterPageRenderer;
 
 public class IcysBetterHorsesClient implements ClientModInitializer {
 
@@ -105,6 +114,25 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        IcyBooks.preview(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "breed_preview"), new BhHandbookPreview());
+        IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhHandbookPreview::stamps);
+        IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhHandbookNotes::fill);
+        IcyBooks.action(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "open_config"), () -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (FabricLoader.getInstance().isModLoaded("cloth-config")) {
+                mc.gui.setScreen(BhModMenuIntegration.buildScreen(mc.gui.screen()));
+            } else if (mc.player != null) {
+                mc.player.sendSystemMessage(Component.translatable("handbook.icys-better-horses.settings.no_cloth"));
+            }
+        });
+        Map.of(
+                "kofi", "https://ko-fi.com/icywhenhot_icy",
+                "patreon", "https://www.patreon.com/Icywhenhot",
+                "youtube", "https://www.youtube.com/@IcywhenhotMC",
+                "modrinth", "https://modrinth.com/mod/icys-better-horses",
+                "curseforge", "https://www.curseforge.com/minecraft/mc-mods/icys-better-horses"
+        ).forEach((key, url) -> IcyBooks.action(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "credits_" + key),
+                () -> ConfirmLinkScreen.confirmLinkNow(Minecraft.getInstance().gui.screen(), java.net.URI.create(url))));
         CALL_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.icys-better-horses.call",
                 InputConstants.Type.KEYBOARD,
@@ -165,22 +193,38 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
         BhTackTextures.register();
         BhNamedCoats.register();
         BhBreedCarpets.register();
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
-                new SimpleSynchronousResourceReloadListener() {
-                    @Override
-                    public Identifier getFabricId() {
-                        return Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "book_text");
-                    }
-
-                    @Override
-                    public void onResourceManagerReload(ResourceManager manager) {
-                        Minecraft mc = Minecraft.getInstance();
-                        if (mc.level != null && BookDataManager.get().areBooksBuilt()) {
-                            BookDataManager.get().prerenderMarkdown(mc.level.registryAccess());
-                        }
-                    }
-                });
         BhJumpClips.register();
+        RigAssets.register();
+        EntityRendererRegistry.register(ModEntities.LARGE_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
+                BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
+        EntityRendererRegistry.register(ModEntities.MEDIUM_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.MEDIUM_UNDEAD_HORSE, BhModelLayers.MEDIUM_SADDLE, BhModelLayers.MEDIUM_CARPET,
+                BhModelLayers.MEDIUM_ARMOR, BhModelLayers.MEDIUM_CHEST, BhTackTextures.MEDIUM));
+        EntityRendererRegistry.register(ModEntities.SMALL_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.SMALL_UNDEAD_HORSE, BhModelLayers.SMALL_SADDLE, BhModelLayers.SMALL_CARPET,
+                BhModelLayers.SMALL_ARMOR, BhModelLayers.SMALL_CHEST, BhTackTextures.SMALL));
+        EntityRendererRegistry.register(ModEntities.LARGE_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
+                BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
+        EntityRendererRegistry.register(ModEntities.MEDIUM_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.MEDIUM_UNDEAD_HORSE, BhModelLayers.MEDIUM_SADDLE, BhModelLayers.MEDIUM_CARPET,
+                BhModelLayers.MEDIUM_ARMOR, BhModelLayers.MEDIUM_CHEST, BhTackTextures.MEDIUM));
+        EntityRendererRegistry.register(ModEntities.SMALL_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
+                BhModelLayers.SMALL_UNDEAD_HORSE, BhModelLayers.SMALL_SADDLE, BhModelLayers.SMALL_CARPET,
+                BhModelLayers.SMALL_ARMOR, BhModelLayers.SMALL_CHEST, BhTackTextures.SMALL));
+        for (List<EntityType<BhUndeadHorse>> kind : List.of(ModEntities.STRAYS, ModEntities.SCULKS,
+                ModEntities.HUSKS, ModEntities.DROWNEDS)) {
+            EntityRendererRegistry.register(kind.get(0), context -> new UndeadHorseRenderer(context,
+                    BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
+                    BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
+            EntityRendererRegistry.register(kind.get(1), context -> new UndeadHorseRenderer(context,
+                    BhModelLayers.MEDIUM_UNDEAD_HORSE, BhModelLayers.MEDIUM_SADDLE, BhModelLayers.MEDIUM_CARPET,
+                    BhModelLayers.MEDIUM_ARMOR, BhModelLayers.MEDIUM_CHEST, BhTackTextures.MEDIUM));
+            EntityRendererRegistry.register(kind.get(2), context -> new UndeadHorseRenderer(context,
+                    BhModelLayers.SMALL_UNDEAD_HORSE, BhModelLayers.SMALL_SADDLE, BhModelLayers.SMALL_CARPET,
+                    BhModelLayers.SMALL_ARMOR, BhModelLayers.SMALL_CHEST, BhTackTextures.SMALL));
+        }
         EntityRendererRegistry.register(ModEntities.ICELANDIC_HORSE, context ->
                 new IcelandicHorseRenderer(context,
                         BhModelLayers.ICELANDIC_HORSE,
@@ -191,13 +235,68 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
                         BhModelLayers.FRIESIAN_HORSE_BABY));
 
         EntityRendererRegistry.register(ModEntities.HAFLINGER_HORSE, HaflingerHorseRenderer::new);
+        EntityRendererRegistry.register(ModEntities.PRZEWALSKI_HORSE, PrzewalskiHorseRenderer::new);
+        EntityRendererRegistry.register(ModEntities.TARPAN_HORSE, TarpanHorseRenderer::new);
+        EntityRendererRegistry.register(ModEntities.GIGANTEUS_HORSE, context ->
+                new GiganteusHorseRenderer(context,
+                        BhModelLayers.GIGANTEUS_HORSE, BhModelLayers.GIGANTEUS_HORSE_BABY));
 
-        EntityRendererRegistry.register(ModEntities.APPALOOSA_HORSE, MediumHorseRenderer::new);
+        EntityRendererRegistry.register(ModEntities.ANDALUSIAN_DONKEY, context -> new DonkeyRenderer(context,
+                BhModelLayers.ANDALUSIAN_DONKEY, BhModelLayers.ANDALUSIAN_DONKEY_BABY,
+                BhModelLayers.ANDALUSIAN_DONKEY_SADDLE, BhModelLayers.ANDALUSIAN_DONKEY_SADDLE_BABY,
+                BhModelLayers.ANDALUSIAN_DONKEY_CARPET, BhModelLayers.ANDALUSIAN_DONKEY_CARPET_BABY,
+                BhModelLayers.ANDALUSIAN_DONKEY_ARMOR, BhModelLayers.ANDALUSIAN_DONKEY_ARMOR_BABY,
+                BhModelLayers.ANDALUSIAN_DONKEY_CHEST, BhModelLayers.ANDALUSIAN_DONKEY_CHEST_BABY,
+                BhTackTextures.ANDALUSIAN_DONKEY));
+        EntityRendererRegistry.register(ModEntities.ASINARA_DONKEY, context -> new DonkeyRenderer(context, AsinaraDonkeyModel::new,
+                BhModelLayers.ASINARA_DONKEY, BhModelLayers.ASINARA_DONKEY_BABY,
+                BhModelLayers.ASINARA_DONKEY_SADDLE, BhModelLayers.ASINARA_DONKEY_SADDLE_BABY,
+                BhModelLayers.ASINARA_DONKEY_CARPET, BhModelLayers.ASINARA_DONKEY_CARPET_BABY,
+                BhModelLayers.ASINARA_DONKEY_ARMOR, BhModelLayers.ASINARA_DONKEY_ARMOR_BABY,
+                BhModelLayers.ASINARA_DONKEY_CHEST, BhModelLayers.ASINARA_DONKEY_CHEST_BABY,
+                BhTackTextures.ASINARA_DONKEY));
+        EntityRendererRegistry.register(ModEntities.MAMMOTH_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.MAMMOTH_DONKEY, BhModelLayers.MAMMOTH_DONKEY_BABY,
+                BhModelLayers.MAMMOTH_DONKEY_SADDLE, BhModelLayers.MAMMOTH_DONKEY_SADDLE_BABY,
+                BhModelLayers.MAMMOTH_DONKEY_CARPET, BhModelLayers.MAMMOTH_DONKEY_CARPET_BABY,
+                BhModelLayers.MAMMOTH_DONKEY_ARMOR, BhModelLayers.MAMMOTH_DONKEY_ARMOR_BABY,
+                BhModelLayers.MAMMOTH_DONKEY_CHEST, BhModelLayers.MAMMOTH_DONKEY_CHEST_BABY,
+                BhTackTextures.MAMMOTH_DONKEY));
+        EntityRendererRegistry.register(ModEntities.MINIATURE_DONKEY, context -> new DonkeyRenderer(context, MiniatureDonkeyModel::new, BhModelLayers.MINIATURE_DONKEY, BhModelLayers.MINIATURE_DONKEY_BABY,
+                BhModelLayers.MINIATURE_DONKEY_SADDLE, BhModelLayers.MINIATURE_DONKEY_SADDLE_BABY,
+                BhModelLayers.MINIATURE_DONKEY_CARPET, BhModelLayers.MINIATURE_DONKEY_CARPET_BABY,
+                BhModelLayers.MINIATURE_DONKEY_ARMOR, BhModelLayers.MINIATURE_DONKEY_ARMOR_BABY,
+                BhModelLayers.MINIATURE_DONKEY_CHEST, BhModelLayers.MINIATURE_DONKEY_CHEST_BABY,
+                BhTackTextures.MINIATURE_DONKEY));
+        EntityRendererRegistry.register(ModEntities.PEGA_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.PEGA_DONKEY, BhModelLayers.PEGA_DONKEY_BABY,
+                BhModelLayers.PEGA_DONKEY_SADDLE, BhModelLayers.PEGA_DONKEY_SADDLE_BABY,
+                BhModelLayers.PEGA_DONKEY_CARPET, BhModelLayers.PEGA_DONKEY_CARPET_BABY,
+                BhModelLayers.PEGA_DONKEY_ARMOR, BhModelLayers.PEGA_DONKEY_ARMOR_BABY,
+                BhModelLayers.PEGA_DONKEY_CHEST, BhModelLayers.PEGA_DONKEY_CHEST_BABY,
+                BhTackTextures.PEGA_DONKEY));
+        EntityRendererRegistry.register(ModEntities.POITOU_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.POITOU_DONKEY, BhModelLayers.POITOU_DONKEY_BABY,
+                BhModelLayers.POITOU_DONKEY_SADDLE, BhModelLayers.POITOU_DONKEY_SADDLE_BABY,
+                BhModelLayers.POITOU_DONKEY_CARPET, BhModelLayers.POITOU_DONKEY_CARPET_BABY,
+                BhModelLayers.POITOU_DONKEY_ARMOR, BhModelLayers.POITOU_DONKEY_ARMOR_BABY,
+                BhModelLayers.POITOU_DONKEY_CHEST, BhModelLayers.POITOU_DONKEY_CHEST_BABY,
+                BhTackTextures.POITOU_DONKEY));
+        EntityRendererRegistry.register(ModEntities.ZAMORANO_DONKEY, context -> new DonkeyRenderer(context,
+                BhModelLayers.ZAMORANO_DONKEY, BhModelLayers.ZAMORANO_DONKEY_BABY,
+                BhModelLayers.ZAMORANO_DONKEY_SADDLE, BhModelLayers.ZAMORANO_DONKEY_SADDLE_BABY,
+                BhModelLayers.ZAMORANO_DONKEY_CARPET, BhModelLayers.ZAMORANO_DONKEY_CARPET_BABY,
+                BhModelLayers.ZAMORANO_DONKEY_ARMOR, BhModelLayers.ZAMORANO_DONKEY_ARMOR_BABY,
+                BhModelLayers.ZAMORANO_DONKEY_CHEST, BhModelLayers.ZAMORANO_DONKEY_CHEST_BABY,
+                BhTackTextures.ZAMORANO_DONKEY));
+
+        EntityRendererRegistry.register(ModEntities.APPALOOSA_HORSE, context ->
+                new MediumHorseRenderer<>(context, BhModelLayers.APPALOOSA_HORSE));
         EntityRendererRegistry.register(ModEntities.THOROUGHBRED_HORSE, MediumHorseRenderer::new);
         EntityRendererRegistry.register(ModEntities.AMERICAN_PAINT_HORSE, MediumHorseRenderer::new);
         EntityRendererRegistry.register(ModEntities.ANDALUSIAN_HORSE, MediumHorseRenderer::new);
         EntityRendererRegistry.register(ModEntities.MUSTANG_HORSE, MediumHorseRenderer::new);
         EntityRendererRegistry.register(ModEntities.QUARTER_HORSE, MediumHorseRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SMALL_MULE, ctx -> new MuleRenderer(ctx, 0));
+        EntityRendererRegistry.register(ModEntities.MEDIUM_MULE, ctx -> new MuleRenderer(ctx, 1));
+        EntityRendererRegistry.register(ModEntities.LARGE_MULE, ctx -> new MuleRenderer(ctx, 2));
         EntityRendererRegistry.register(ModEntities.ARABIAN_HORSE, SmallHorseRenderer::new);
         EntityRendererRegistry.register(ModEntities.MORGAN_HORSE, SmallHorseRenderer::new);
 
@@ -220,21 +319,6 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
                 new ClydesdaleHorseRenderer(context,
                         BhModelLayers.CLYDESDALE_HORSE,
                         BhModelLayers.CLYDESDALE_HORSE_BABY));
-
-        PageRendererRegistry.registerPageRenderer(
-                BhBreedCoatsPage.ID,
-                page -> new BhBreedCoatsPageRenderer(
-                        (BhBreedCoatsPage) page));
-
-        PageRendererRegistry.registerPageRenderer(
-                BhCartModelsPage.ID,
-                page -> new BhCartModelsPageRenderer(
-                        (BhCartModelsPage) page));
-
-        PageRendererRegistry.registerPageRenderer(
-                BhChargeMeterPage.ID,
-                page -> new BhChargeMeterPageRenderer(
-                        (BhChargeMeterPage) page));
 
         registerClientHandlers();
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
@@ -292,13 +376,24 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
                             payload.breedAbilities(), payload.disabledAbilities(), payload.tuning(), payload.breedingFoods());
                 }));
 
+        ClientPlayNetworking.registerGlobalReceiver(TuningPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> {
+                    if (context.client().hasSingleplayerServer()) {
+                        return;
+                    }
+                    int warned = Tuning.apply(payload.files(), msg -> IcysBetterHorses.LOGGER.debug("[tuning] server {}", msg));
+                    if (warned > 0) {
+                        IcysBetterHorses.LOGGER.info("[tuning] server tuning had {} warnings", warned);
+                    }
+                    tookServerBreeds = true;
+                }));
+
         ClientPlayNetworking.registerGlobalReceiver(BreedDataPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> {
                     if (context.client().hasSingleplayerServer()) {
                         return;
                     }
                     BhBreedData.replaceAll(payload.toMap());
-                    payload.applyClassSpeeds();
                     tookServerBreeds = true;
                 }));
 
@@ -308,7 +403,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
             BhConfig.dropServer();
             if (tookServerBreeds) {
                 BhBreedData.resetToBuiltIn();
-                ArchetypeType.resetSpeeds();
+                Tuning.reset();
                 tookServerBreeds = false;
             }
             BhClientCaches.resetAll();
