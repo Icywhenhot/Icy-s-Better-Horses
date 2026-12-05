@@ -28,6 +28,7 @@ public class BhHorseRenderState extends EquineRenderState {
 
     public boolean onGround;
     public boolean isPassenger;
+    public boolean horseshoes;
 
     public float hurt;
 
