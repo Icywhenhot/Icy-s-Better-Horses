@@ -26,6 +26,7 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -75,6 +76,7 @@ public abstract class EntityMixin {
         }
         if (!mount.level().isClientSide()) {
             BhSurge.pulse(IHorseData.of(mount), 0, 1);
+            if (projectile instanceof AbstractArrow arrow) ((AbstractArrowAccessor) arrow).bh_setPierceLevel((byte) 0);
         }
         cir.setReturnValue(ProjectileDeflection.REVERSE);
     }
@@ -201,7 +203,7 @@ public abstract class EntityMixin {
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(Component.translatable(cartHitched
                     ? "message.icys-better-horses.saddle_cart_attached"
-                    : "message.icys-better-horses.not_shear_owner"));
+                    : IHorseData.of(horse).bh_getBreed().noun("message.icys-better-horses.not_shear_owner")));
         }
         cir.setReturnValue(InteractionResult.CONSUME);
     }
