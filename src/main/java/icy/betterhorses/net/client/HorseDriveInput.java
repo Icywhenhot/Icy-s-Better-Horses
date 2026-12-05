@@ -1,10 +1,6 @@
-package icy.betterhorses.net.mixin;
+package icy.betterhorses.net.client;
 
 import icy.betterhorses.net.BhHorseKind;
-import icy.betterhorses.net.client.HccThrottle;
-import icy.betterhorses.net.client.HorseAutodriveController;
-import icy.betterhorses.net.client.HorseGearController;
-import icy.betterhorses.net.client.HorseFreeLookController;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.Input;
@@ -12,16 +8,18 @@ import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 
-@Mixin(KeyboardInput.class)
-public abstract class KeyboardInputMixin extends Input {
+public final class HorseDriveInput {
 
-    @Inject(method = "tick(ZF)V", at = @At("TAIL"))
-    private void bh_applyHorseAutodrive(boolean sneaking, float sneakingSpeedMultiplier, CallbackInfo ci) {
+    private HorseDriveInput() {
+    }
+
+    public static void onInputUpdate(MovementInputUpdateEvent event) {
+        if (!(event.getInput() instanceof KeyboardInput)) {
+            return;
+        }
+        Input input = event.getInput();
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         Screen screen = client.screen;
@@ -49,15 +47,15 @@ public abstract class KeyboardInputMixin extends Input {
                 tick,
                 mounted,
                 horseId,
-                this.up,
-                this.down,
-                this.left,
-                this.right,
-                this.forwardImpulse,
-                this.leftImpulse
+                input.up,
+                input.down,
+                input.left,
+                input.right,
+                input.forwardImpulse,
+                input.leftImpulse
         );
 
-        boolean held = this.up;
+        boolean held = input.up;
         boolean forwardDown = output.forwardDown();
         float forwardImpulse = output.forwardImpulse();
         float leftImpulse = output.leftImpulse();
@@ -65,7 +63,7 @@ public abstract class KeyboardInputMixin extends Input {
         if (output.active()) {
             HorseGearController.INSTANCE.reset();
         } else if (HorseGearController.INSTANCE
-                .tick(mounted, riddenHorse, this.up, this.down)
+                .tick(mounted, riddenHorse, input.up, input.down)
                 .geared()) {
             geared = true;
             forwardDown = true;
@@ -74,11 +72,11 @@ public abstract class KeyboardInputMixin extends Input {
         HccThrottle.tick(riddenHorse, output.active() || geared, held);
         HorseGearController.INSTANCE.driving(output.active() || geared ? forwardImpulse : Float.NaN);
 
-        this.up = forwardDown;
-        this.down = output.backDown();
-        this.left = output.leftDown();
-        this.right = output.rightDown();
-        this.leftImpulse = leftImpulse;
-        this.forwardImpulse = forwardImpulse;
+        input.up = forwardDown;
+        input.down = output.backDown();
+        input.left = output.leftDown();
+        input.right = output.rightDown();
+        input.leftImpulse = leftImpulse;
+        input.forwardImpulse = forwardImpulse;
     }
 }

@@ -74,6 +74,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -94,6 +95,8 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import icy.betterhorses.net.client.RiderPanel;
+import icy.betterhorses.net.client.BhHudOverlay;
+import icy.betterhorses.net.client.HorseDriveInput;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 
@@ -143,6 +146,8 @@ public class IcysBetterHorsesClient {
         modEventBus.addListener(this::registerReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onItemTooltip);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, HorseDriveInput::onInputUpdate);
+        BhHudOverlay.register();
         NeoForge.EVENT_BUS.addListener(this::onDisconnect);
         NeoForge.EVENT_BUS.addListener(this::onLogin);
         NeoForge.EVENT_BUS.addListener(this::onEntityLeave);

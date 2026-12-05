@@ -115,6 +115,7 @@ public class IcysBetterHorses {
         modEventBus.addListener(BhRegistries::onNewRegistry);
         BhContent.register(modEventBus);
         modEventBus.addListener(this::onCommonSetup);
+        BhEventHooks.register();
         NeoForge.EVENT_BUS.addListener(Tuning::register);
         NeoForge.EVENT_BUS.addListener(BhBreedLoader::register);
         NeoForge.EVENT_BUS.addListener(FarmCompanion::onBabySpawn);

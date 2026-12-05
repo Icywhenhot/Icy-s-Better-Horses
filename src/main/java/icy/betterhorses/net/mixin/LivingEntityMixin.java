@@ -6,7 +6,6 @@ import icy.betterhorses.net.feature.breed.ArchetypePerks;
 import icy.betterhorses.net.feature.breed.HardyNorthern;
 import icy.betterhorses.net.feature.breed.PegaCompanion;
 import icy.betterhorses.net.feature.breed.ThickHide;
-import icy.betterhorses.net.feature.breed.SlowBlockImmunity;
 import icy.betterhorses.net.IHorseData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -66,13 +65,6 @@ public abstract class LivingEntityMixin extends Entity {
             BhSurge.pulse(IHorseData.of(warden), 0, 0);
         }
         cir.setReturnValue(false);
-    }
-
-    @Inject(method = "isInvulnerableTo", at = @At("HEAD"), cancellable = true)
-    private void bh_shrugOffSlowBlocks(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-        if (SlowBlockImmunity.shrugsOffSlowBlockDamage((LivingEntity) (Object) this, source)) {
-            cir.setReturnValue(true);
-        }
     }
 
     @Inject(method = "actuallyHurt", at = @At("HEAD"), cancellable = true)
