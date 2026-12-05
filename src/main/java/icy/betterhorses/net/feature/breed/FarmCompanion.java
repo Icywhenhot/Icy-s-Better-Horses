@@ -62,7 +62,7 @@ public final class FarmCompanion {
         return !level.getEntitiesOfClass(BhBreedHorse.class, parent.getBoundingBox().inflate(RADIUS.get()), d -> {
             IHorseData data = IHorseData.of(d);
             return d.isAlive() && !d.isBaby()
-                    && d.distanceToSqr(parent) <= RADIUS.get() * RADIUS.get() && !data.bh_isAbilityPaused()
+                    && d.distanceToSqr(parent) <= RADIUS.get() * RADIUS.get()
                     && BhAbility.MINIATURE_FARM.tier(data, BhContent.MINIATURE_DONKEY.getKey()) >= tier;
         }).isEmpty();
     }

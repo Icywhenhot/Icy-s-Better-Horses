@@ -1,6 +1,7 @@
 package icy.betterhorses.net;
 
 import icy.betterhorses.net.item.BhSpawnEggItem;
+import icy.lib.GuideBookItem;
 import icy.betterhorses.net.item.UndeadEggItem;
 import icy.betterhorses.net.item.HorseCartItem;
 import icy.betterhorses.net.item.UpgradedSaddleItem;
@@ -67,6 +68,10 @@ public final class ModItems {
     public static final RegistryObject<Item> WHEEL = ITEMS.register(
             "wheel",
             () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> STABLE_HANDBOOK = ITEMS.register(
+            "stable_handbook",
+            () -> new GuideBookItem(new Item.Properties(),
+                    new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "stable_handbook")));
 
     public static final RegistryObject<Item> ICELANDIC_HORSE_SPAWN_EGG = ITEMS.register(
             "icelandic_horse_spawn_egg",
@@ -182,9 +187,6 @@ public final class ModItems {
                     .title(Component.translatable("itemGroup.icys-better-horses.stable_supplies"))
                     .icon(() -> UPGRADED_SADDLE.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
-                        net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "stable_handbook"))
-                                .filter(item -> item != Items.AIR)
-                                .ifPresent(output::accept);
                         output.accept(UPGRADED_SADDLE.get());
                         output.accept(HORSE_HOOVES.get());
                         output.accept(HORSE_MEDKIT.get());
@@ -192,6 +194,7 @@ public final class ModItems {
                         output.accept(HORSE_STABILIZER.get());
                         output.accept(WHEEL.get());
                         output.accept(HORSE_CART.get());
+                        output.accept(STABLE_HANDBOOK.get());
                         BREED_SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
                     })
                     .build());

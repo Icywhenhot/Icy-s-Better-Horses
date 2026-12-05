@@ -35,7 +35,9 @@ import icy.betterhorses.net.feature.Bonding;
 import net.minecraft.world.entity.monster.Creeper;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -82,6 +84,8 @@ public final class IcysBetterHorses {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static final float COMMAND_ANSWER_CHANCE = 0.5F;
+    private static final int WHISTLE_COOLDOWN_TICKS = 32;
+    private static final Map<UUID, Integer> lastWhistle = new HashMap<>();
     private static final int DISENGAGE_TICKS = 60;
     private static final double CART_REACH = 12.0D;
     private static final double DEFLECT_BOUNCE = 0.5D;
@@ -92,6 +96,7 @@ public final class IcysBetterHorses {
     public IcysBetterHorses() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         BhConfig.load();
+        BhStamps.init();
         ModBlocks.register(modEventBus);
         ModEntities.register(modEventBus);
         ModItems.register(modEventBus);
@@ -115,6 +120,7 @@ public final class IcysBetterHorses {
         MinecraftForge.EVENT_BUS.addListener(SculkHush::hit);
         MinecraftForge.EVENT_BUS.addListener(icy.betterhorses.net.feature.breed.Sidestep::attack);
         MinecraftForge.EVENT_BUS.addListener(icy.betterhorses.net.feature.breed.Fury::hurt);
+        BhEventHooks.register();
         MinecraftForge.EVENT_BUS.addListener(FieldHand::onTrample);
         MinecraftForge.EVENT_BUS.addListener(icy.betterhorses.net.feature.breed.FarmCompanion::onBabySpawn);
         MinecraftForge.EVENT_BUS.addListener(icy.betterhorses.net.feature.breed.FarmCompanion::onAnimalTick);
@@ -419,12 +425,6 @@ public final class IcysBetterHorses {
             if (!abilityId.isEmpty()) {
                 ResourceLocation id = ResourceLocation.tryParse(abilityId);
                 if (id == null || !host.bh_activateAbility(ResourceKey.create(BhRegistries.ABILITY_TYPES, id))) return;
-            } else if (CommandType.toggleable(data.bh_getBreedKey())) {
-                boolean paused = !data.bh_isAbilityPaused();
-                data.bh_setAbilityPaused(paused);
-                player.sendSystemMessage(Component.translatable(paused
-                        ? "message.icys-better-horses.ability_off"
-                        : "message.icys-better-horses.ability_on"));
             } else {
                 var active = host.bh_activeAbilities();
                 if (active.isEmpty() || !host.bh_activateAbility(active.get(0))) return;
@@ -476,7 +476,7 @@ public final class IcysBetterHorses {
             data.bh_setSpookTicks(DISENGAGE_TICKS);
             any = true;
         }
-        if (any) {
+        if (any && whistleReady(player)) {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.CALL_WHISTLE.get(), player.getSoundSource(), 1.0F, 1.0F);
         }
@@ -489,7 +489,9 @@ public final class IcysBetterHorses {
             BhCriteria.fire(player, BhCriteria.OWN_HORSE);
             BhCriteria.fire(player, BhCriteria.HORSE_COUNT, roster.size());
             for (HorseRosterEntry entry : roster) {
-                BhCriteria.fireBreed(player, HorseBreed.byId(entry.breedId()));
+                HorseBreed breed = HorseBreed.byId(entry.breedId());
+                BhCriteria.fireBreed(player, breed);
+                BhStamps.award(player, breed, BhStamps.TAMED);
             }
         }
     }
@@ -562,7 +564,16 @@ public final class IcysBetterHorses {
         }
     }
 
+    private static boolean whistleReady(ServerPlayer player) {
+        int now = player.level().getServer().getTickCount();
+        Integer last = lastWhistle.get(player.getUUID());
+        if (last != null && now - last >= 0 && now - last < WHISTLE_COOLDOWN_TICKS) return false;
+        lastWhistle.put(player.getUUID(), now);
+        return true;
+    }
+
     private static void playWhistle(ServerPlayer player) {
+        if (!whistleReady(player)) return;
         player.level().playSound(
                 null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.CALL_WHISTLE.get(), SoundSource.PLAYERS, 0.5F, 1.0F);

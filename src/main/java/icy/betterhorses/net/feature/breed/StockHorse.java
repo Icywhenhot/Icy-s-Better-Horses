@@ -58,7 +58,7 @@ public final class StockHorse implements BreedAbility {
         viewer = dark ? rider : null;
 
         if (BhAbility.APPALOOSA_HERD.tier(data) >= 1 && rider != null
-                && !data.bh_isAbilityPaused() && horse.tickCount % HERD_INTERVAL == 0
+                && horse.tickCount % HERD_INTERVAL == 0
                 && herd(horse)) {
             BhSurge.pulse(data, 0);
         }

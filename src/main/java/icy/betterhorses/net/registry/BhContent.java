@@ -52,13 +52,14 @@ public final class BhContent {
             .speed(0.2546D, 0.3472D).health(15.0D, 20.0D).jump(0.72D, 1.02D)
             .bashDamage(0.6D).bashKnockback(0.8D)
             .defaultChestRows(3).allowsChestAndRiders(false)
+            .riddenSpeedBonus(0.0D, 0.05D, 0.10D)
             .build());
 
     public static final RegistryObject<ArchetypeType> WAR = ARCHETYPES.register("war", () -> ArchetypeType.builder()
             .speed(0.2083D, 0.3472D).health(25.0D, 40.0D).jump(0.57D, 0.97D)
             .bashDamage(1.5D).bashKnockback(1.2D)
             .defaultChestRows(3).allowsChestAndRiders(false)
-            .suppressesRear(true).medkitMultiplier(2)
+            .suppressesRear(true).medkitMultiplier(2.0D, 2.5D, 3.0D)
             .build());
 
     public static final RegistryObject<ArchetypeType> WESTERN = ARCHETYPES.register("western", () -> ArchetypeType.builder()
@@ -72,14 +73,14 @@ public final class BhContent {
             .speed(0.1620D, 0.2315D).health(35.0D, 50.0D).jump(0.38D, 0.72D)
             .bashDamage(1.25D).bashKnockback(2.0D)
             .defaultChestRows(4).allowsChestAndRiders(true)
-            .baseSpookChance(0.05D).knockbackResistance(0.6D).allowsLargeCart(true)
+            .baseSpookChance(0.05D).knockbackResistance(0.6D, 0.75D, 0.9D).allowsLargeCart(true)
             .build());
 
     public static final RegistryObject<ArchetypeType> PONY = ARCHETYPES.register("pony", () -> ArchetypeType.builder()
             .speed(0.1852D, 0.3009D).health(25.0D, 40.0D).jump(0.57D, 0.84D)
             .bashDamage(0.75D).bashKnockback(0.8D)
             .defaultChestRows(3).allowsChestAndRiders(false)
-            .passiveHealInterval(400).walksOnPowderSnow(true)
+            .passiveHealInterval(400, 300, 200).walksOnPowderSnow(true)
             .fallDamageWaiver(15.0D).stepHeight(2.0D)
             .build());
 
@@ -93,7 +94,7 @@ public final class BhContent {
     public static final RegistryObject<ArchetypeType> MULE = ARCHETYPES.register("mule", () -> ArchetypeType.builder()
             .speed(0.1620D, 0.3472D).health(15.0D, 50.0D).jump(0.38D, 1.02D)
             .bashDamage(1.25D).bashKnockback(1.0D)
-            .defaultChestRows(4).allowsChestAndRiders(false)
+            .defaultChestRows(4).allowsChestAndRiders(false).allowsLargeCart(true)
             .fallDamageWaiver(8.0D)
             .build());
 
@@ -118,7 +119,7 @@ public final class BhContent {
 
     public static final RegistryObject<ArchetypeType> WILD = ARCHETYPES.register("wild", () -> ArchetypeType.builder()
             .speed(7.0D / 43.2D, 14.0D / 43.2D).health(25.0D, 50.0D).jump(0.45D, 0.90D)
-            .bashDamage(1.5D).bashKnockback(1.2D)
+            .bashDamage(1.5D, 1.65D, 1.8D).bashKnockback(1.2D)
             .defaultChestRows(3).allowsChestAndRiders(false)
             .baseSpookChance(0.20D)
             .build());

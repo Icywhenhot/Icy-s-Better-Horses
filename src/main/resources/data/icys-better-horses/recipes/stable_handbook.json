@@ -1,10 +1,4 @@
 {
-  "forge:conditions": [
-    {
-      "type": "forge:mod_loaded",
-      "modid": "patchouli"
-    }
-  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
@@ -16,8 +10,7 @@
     }
   ],
   "result": {
-    "item": "patchouli:guide_book",
-    "count": 1,
-    "nbt": "{\"patchouli:book\":\"icys_better_horses:stable_handbook\"}"
+    "item": "icys-better-horses:stable_handbook",
+    "count": 1
   }
 }

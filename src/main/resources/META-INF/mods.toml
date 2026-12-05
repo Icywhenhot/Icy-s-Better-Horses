@@ -29,15 +29,8 @@ ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
-modId="geckolib"
+modId="icys_lib"
 mandatory=true
-versionRange="[${geckolib_version},)"
-ordering="NONE"
-side="BOTH"
-
-[[dependencies.${mod_id}]]
-modId="patchouli"
-mandatory=false
-versionRange="[1.20.1,)"
+versionRange="[${icys_lib_version},)"
 ordering="NONE"
 side="BOTH"

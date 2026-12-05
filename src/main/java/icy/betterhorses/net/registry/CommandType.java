@@ -47,8 +47,4 @@ public final class CommandType {
                 : key.location().getNamespace();
         return Component.translatable("command." + namespace + "." + key.location().getPath());
     }
-
-    public static boolean toggleable(ResourceKey<BreedType> breedKey) {
-        return Objects.equals(breedKey, BhContent.APPALOOSA.getKey());
-    }
 }

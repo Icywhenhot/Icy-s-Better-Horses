@@ -150,9 +150,7 @@ public final class BhConfigScreen {
             if (rows.isEmpty()) {
                 continue;
             }
-            breeds.addEntry(eb.startSubCategory(Component.translatable(
-                    "book.icys-better-horses.stable_handbook.classes.breed_"
-                            + breed.name().toLowerCase(Locale.ROOT) + ".name"), rows)
+            breeds.addEntry(eb.startSubCategory(breed.displayName(), rows)
                     .setExpanded(false)
                     .build());
         }

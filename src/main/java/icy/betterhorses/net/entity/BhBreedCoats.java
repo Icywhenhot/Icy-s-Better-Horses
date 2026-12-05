@@ -21,7 +21,7 @@ public final class BhBreedCoats {
 
     public static final BhBreedCoats FRIESIAN = new BhBreedCoats(
             "friesian",
-            List.of("black", "star", "chocolate", "jet_black", "jet_black_blaze", "brown_black"),
+            List.of("black", "star", "chocolate", "jet_black", "jet_black_blaze"),
             true);
 
     public static final BhBreedCoats APPALOOSA = new BhBreedCoats(

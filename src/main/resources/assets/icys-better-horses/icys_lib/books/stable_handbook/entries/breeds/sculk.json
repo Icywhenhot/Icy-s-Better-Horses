@@ -1,0 +1,16 @@
+{
+  "class": "skeleton",
+  "sort": 13,
+  "stamps": "undead",
+  "icon": {
+    "texture": "portraits/sculk"
+  },
+  "portrait_item": "icys-better-horses:sculk_horse_spawn_egg",
+  "build": 3,
+  "biomes": [
+    {
+      "item": "minecraft:echo_shard",
+      "name": "handbook.icys-better-horses.biome.deep_dark"
+    }
+  ]
+}

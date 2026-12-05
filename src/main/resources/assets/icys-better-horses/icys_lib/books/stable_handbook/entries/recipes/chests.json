@@ -1,0 +1,13 @@
+{
+  "sort": 8,
+  "icon": {
+    "item": [
+      "minecraft:chest",
+      "minecraft:ender_chest"
+    ]
+  },
+  "examples": [
+    "minecraft:chest",
+    "minecraft:ender_chest"
+  ]
+}

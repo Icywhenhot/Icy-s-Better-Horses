@@ -15,6 +15,7 @@ import icy.betterhorses.net.network.HorseGearPayload;
 import icy.betterhorses.net.network.HorseManageResultPayload;
 import icy.betterhorses.net.network.HorseRosterSyncPayload;
 import icy.betterhorses.net.network.TrustSyncPayload;
+import icy.betterhorses.net.network.StampSyncPayload;
 import icy.betterhorses.net.network.HorseManagePayload;
 import icy.betterhorses.net.network.HorseRecallPayload;
 import icy.betterhorses.net.network.OpenHorseRosterPayload;
@@ -86,6 +87,8 @@ public final class BhNetworking {
                 payload -> () -> IcysBetterHorsesClient.receiveManageResult(payload));
         toClient(TrustSyncPayload.class, TrustSyncPayload::encode, TrustSyncPayload::decode,
                 payload -> () -> IcysBetterHorsesClient.receiveTrust(payload));
+        toClient(StampSyncPayload.class, StampSyncPayload::encode, StampSyncPayload::decode,
+                payload -> () -> BhStamps.receive(payload));
         toClient(HorseChargeShakePayload.class, HorseChargeShakePayload::encode, HorseChargeShakePayload::decode,
                 payload -> () -> IcysBetterHorsesClient.receiveChargeShake(payload));
         toClient(HorseJumpPayload.class, HorseJumpPayload::encode, HorseJumpPayload::decode,
