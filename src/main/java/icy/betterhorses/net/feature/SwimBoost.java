@@ -1,5 +1,6 @@
 package icy.betterhorses.net.feature;
 
+import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.BhWagonHitch;
 import icy.betterhorses.net.BhWaterline;
 import icy.betterhorses.net.IHorseData;
@@ -31,7 +32,7 @@ public final class SwimBoost implements HorseFeature {
 
     @Override
     public void tick(AbstractHorse horse, IHorseData data) {
-        if (!horse.isInWater()) {
+        if (!horse.isInWater() || sinks(horse)) {
             return;
         }
 
@@ -90,8 +91,16 @@ public final class SwimBoost implements HorseFeature {
     }
 
     private static boolean swimsFast(AbstractHorse horse) {
-        return horse instanceof SkeletonHorse
+        return sinks(horse)
                 || horse.hasEffect(MobEffects.DOLPHINS_GRACE)
                 || horse.getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY) > 0.0D;
+    }
+    private static boolean sinks(IHorseData data) {
+        return data.bh_getBreed().isDrowned() && BhAbility.DROWNED_SWIM.on();
+    }
+
+    public static boolean sinks(AbstractHorse horse) {
+        IHorseData data = IHorseData.of(horse);
+        return horse instanceof SkeletonHorse || data.bh_getBreed().isSkeleton() || sinks(data);
     }
 }

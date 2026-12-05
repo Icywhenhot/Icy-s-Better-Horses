@@ -14,6 +14,6 @@ public final class BhDamageTypes {
 
     private static ResourceKey<DamageType> key(String path) {
         return ResourceKey.create(Registries.DAMAGE_TYPE,
-                ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, path));
+                ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, path));
     }
 }

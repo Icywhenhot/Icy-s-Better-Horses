@@ -39,6 +39,6 @@ public final class BhHorseAttributes {
 
     private static ResourceLocation idFor(Source src, String key) {
         return ResourceLocation.fromNamespaceAndPath(
-                IcysBetterHorses.MOD_ID, src.name().toLowerCase(Locale.ROOT) + "/" + key);
+                IcysBetterHorses.RESOURCE_NAMESPACE, src.name().toLowerCase(Locale.ROOT) + "/" + key);
     }
 }

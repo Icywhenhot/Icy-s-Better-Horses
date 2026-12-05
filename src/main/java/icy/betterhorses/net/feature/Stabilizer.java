@@ -92,6 +92,15 @@ public final class Stabilizer implements HorseFeature {
         }
     }
 
+    private static void wear(IHorseData data) {
+        ItemStack harness = data.bh_getGearContainer().getItem(GearSlot.STABILIZER.ordinal());
+        if (!harness.is(ModItems.HORSE_STABILIZER) || harness.getDamageValue() >= harness.getMaxDamage() - 1) {
+            return;
+        }
+        harness.setDamageValue(harness.getDamageValue() + 1);
+        data.bh_syncStabilizerCharge();
+    }
+
     private void trackDescent(AbstractHorse horse, IHorseData data) {
         double y = horse.getY();
         this.previousStepY = this.stepY;
@@ -121,15 +130,6 @@ public final class Stabilizer implements HorseFeature {
                 verticalSpeed,
                 fallDistance,
                 data.bh_getStabilizerState());
-    }
-
-    private static void wear(IHorseData data) {
-        ItemStack harness = data.bh_getGearContainer().getItem(GearSlot.STABILIZER.ordinal());
-        if (!harness.is(ModItems.HORSE_STABILIZER) || harness.getDamageValue() >= harness.getMaxDamage() - 1) {
-            return;
-        }
-        harness.setDamageValue(harness.getDamageValue() + 1);
-        data.bh_syncStabilizerCharge();
     }
 
     public static boolean hasStabilizerGear(IHorseData data) {
