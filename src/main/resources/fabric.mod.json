@@ -3,7 +3,7 @@
 	"id": "icys-better-horses",
 	"version": "${version}",
 	"name": "Icy's Better Horses",
-	"description": "Turns horses from an early-game novelty into long-term companions: ownership and bonding, fifteen breeds with their own coats and biomes, dedicated tack, carts, and a stack of riding improvements.",
+	"description": "Turns horses from an early-game novelty into long-term companions: ownership and bonding, horse, wild horse, donkey, mule and undead breeds with their own coats and biomes, dedicated tack, carts, and a stack of riding improvements.",
 	"authors": [
 		"Icywhenhot"
 	],
@@ -31,12 +31,11 @@
 		"icys-better-horses.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.16.14",
+		"fabricloader": ">=0.19.3",
 		"minecraft": "~1.21.1",
 		"java": ">=21",
-		"fabric-api": ">=0.116.15+1.21.1",
-		"geckolib": ">=4.7.5 <5",
-		"modonomicon": ">=1.120.4"
+		"fabric-api": ">=0.116.18+1.21.1",
+		"icys_lib": ">=1.2.0"
 	},
 	"suggests": {
 		"modmenu": "*",

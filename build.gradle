@@ -8,8 +8,20 @@ base { archivesName = 'icys-better-horses' }
 loom {
     mixin { useLegacyMixinAp = true; defaultRefmapName = 'icys-better-horses-refmap.json' }
 }
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'icys-better-horses-gametest'
+        enableClientGameTests = false
+        eula = true
+    }
+}
+loom.runs.gameTest {
+    runDir = 'build/gametest'
+    property 'fabric-api.gametest.report-file', layout.buildDirectory.file('test-results/gametest/report.xml').get().asFile.absolutePath
+}
 repositories {
-    maven { url = 'https://maven.ladysnake.org/releases'; content { includeGroup 'org.ladysnake.cardinal-components-api' } }
+    mavenLocal { content { includeGroup 'icy.lib' } }
     maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
     maven { url = 'https://maven.terraformersmc.com/releases/'; content { includeGroup 'com.terraformersmc' } }
     maven { url = 'https://maven.shedaniel.me/'; content { includeGroup 'me.shedaniel.cloth' } }
@@ -19,32 +31,13 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    modImplementation "maven.modrinth:geckolib:${project.geckolib_version_id}"
+    modImplementation "icy.lib:icys_lib-fabric-${project.minecraft_version}:${project.icys_lib_version}"
+    modCompileOnly("maven.modrinth:lets-do-farm-charm:auCQEzKs") { transitive = false }
     modCompileOnly "maven.modrinth:jade:adpNvTZS"
-    modLocalRuntime "maven.modrinth:jade:adpNvTZS"
-    modImplementation "maven.modrinth:modonomicon:${project.modonomicon_version_id}"
-    modLocalRuntime "me.zeroeightsix:fiber:0.23.0-2"
-    runtimeOnly "org.openjdk.nashorn:nashorn-core:15.4"
-    runtimeOnly "com.electronwill.night-config:core:3.8.0"
-    runtimeOnly "com.electronwill.night-config:toml:3.8.0"
-    runtimeOnly "org.commonmark:commonmark:0.22.0"
-    runtimeOnly "org.commonmark:commonmark-ext-gfm-strikethrough:0.22.0"
-    runtimeOnly "org.commonmark:commonmark-ext-ins:0.22.0"
-    modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
-    modImplementation("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") { exclude group: 'net.fabricmc.fabric-api' }
     modCompileOnly "maven.modrinth:galosphere:jviVa3qz"
-    modLocalRuntime "maven.modrinth:galosphere:jviVa3qz"
-    modLocalRuntime "maven.modrinth:tooltip-overhaul:m0AJxY9X"
-    modLocalRuntime "maven.modrinth:vics-point-blank:7FaixPLu"
-    modLocalRuntime "maven.modrinth:architectury-api:Pzc2FP5K"
-    modLocalRuntime "maven.modrinth:epic-knights-shields-armor-and-weapons:dLYqLDl7"
-    modLocalRuntime "maven.modrinth:millager:n0GIQp9y"
-    modLocalRuntime "maven.modrinth:im-fast:xNGfkEBd"
     modCompileOnly "maven.modrinth:touhoulittlemaid-orihime:xBOWZa8l"
-    modLocalRuntime "maven.modrinth:touhoulittlemaid-orihime:xBOWZa8l"
-    modLocalRuntime "maven.modrinth:forge-config-api-port:N5qzq0XV"
-    modLocalRuntime "org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.2"
-    modLocalRuntime "org.ladysnake.cardinal-components-api:cardinal-components-entity:6.1.2"
+    modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") { exclude group: 'net.fabricmc.fabric-api'; exclude group: 'net.fabricmc', module: 'fabric-loader' }
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.0'
