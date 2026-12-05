@@ -1,14 +1,21 @@
 package icy.betterhorses.net.client;
 
+import java.util.List;
+import java.util.ArrayList;
+import net.minecraft.network.chat.MutableComponent;
+import icy.betterhorses.net.feature.breed.MuleLine;
+import icy.betterhorses.net.BhHorseTraits;
+import icy.betterhorses.net.BhAbility;
 import net.minecraft.core.registries.BuiltInRegistries;
 import icy.betterhorses.net.BhJumpHeight;
 import icy.betterhorses.net.HorseManageAction;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.network.HorseManagePayload;
-import icy.betterhorses.net.registry.ArchetypeType;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import icy.betterhorses.net.BhBreedData;
+import icy.betterhorses.net.tuning.Tuning;
 import icy.betterhorses.net.registry.BreedType;
 import icy.betterhorses.net.registry.GenderType;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -45,10 +52,6 @@ public class HorseInfoScreen extends Screen {
 
     private static final double SPEED_DISPLAY_FACTOR = 43.2D;
 
-    private static final double BOND_MAX_MULTIPLIER = 1.0D + 5 * 0.15D;
-    private static final double JUMP_MAX =
-            BhJumpHeight.blocks(ArchetypeType.topJump() * BOND_MAX_MULTIPLIER);
-    private static final double HEALTH_MAX = ArchetypeType.topHealth();
 
     private static final int DISOWN_BTN_WIDTH = 110;
     private static final int DISOWN_BTN_HEIGHT = 24;
@@ -157,7 +160,7 @@ public class HorseInfoScreen extends Screen {
 
         drawLabel(gfx, font, left + PADDING, y,
                 Component.translatable("screen.icys-better-horses.info.gender"),
-                GenderType.displayName(data.bh_getGenderKey()));
+                GenderType.displayName(data.bh_getGender(), data.bh_isGelded()));
         y += ROW_HEIGHT;
 
         ResourceKey<BreedType> breedKey = data.bh_getBreedKey();
@@ -167,6 +170,7 @@ public class HorseInfoScreen extends Screen {
         drawLabel(gfx, font, left + PADDING, y,
                 Component.translatable("screen.icys-better-horses.info.breed"),
                 breedName);
+        int breedY = y;
         y += ROW_HEIGHT;
 
         drawLabel(gfx, font, left + PADDING, y,
@@ -178,7 +182,7 @@ public class HorseInfoScreen extends Screen {
         drawStatRow(gfx, font, left + PADDING, y,
                 Component.translatable("screen.icys-better-horses.info.bond"),
                 Component.translatable("screen.icys-better-horses.info.bond_value", bond),
-                bond / 100.0D);
+                bond / (double) Tuning.bond().maxBond());
         y += ROW_HEIGHT;
 
         double speedBlocksPerSec = horse.getAttributeValue(Attributes.MOVEMENT_SPEED) * SPEED_DISPLAY_FACTOR * statP;
@@ -186,7 +190,7 @@ public class HorseInfoScreen extends Screen {
                 Component.translatable("screen.icys-better-horses.info.speed"),
                 Component.translatable("screen.icys-better-horses.info.speed_value",
                         String.format(Locale.ROOT, "%.1f", speedBlocksPerSec)),
-                speedBlocksPerSec / (ArchetypeType.topSpeed() * BOND_MAX_MULTIPLIER * SPEED_DISPLAY_FACTOR));
+                speedBlocksPerSec / (BhBreedData.topSpeed() * Tuning.bond().speedScale() * SPEED_DISPLAY_FACTOR));
         y += ROW_HEIGHT;
 
         double jumpBlocks = BhJumpHeight.blocks(horse.getAttributeValue(Attributes.JUMP_STRENGTH)) * statP;
@@ -194,7 +198,7 @@ public class HorseInfoScreen extends Screen {
                 Component.translatable("screen.icys-better-horses.info.jump"),
                 Component.translatable("screen.icys-better-horses.info.jump_value",
                         String.format(Locale.ROOT, "%.2f", jumpBlocks)),
-                jumpBlocks / JUMP_MAX);
+                jumpBlocks / BhJumpHeight.blocks(BhBreedData.topJump() * Tuning.bond().jumpScale()));
         y += ROW_HEIGHT;
 
         double health = horse.getMaxHealth() * statP;
@@ -202,8 +206,7 @@ public class HorseInfoScreen extends Screen {
                 Component.translatable("screen.icys-better-horses.info.health"),
                 Component.translatable("screen.icys-better-horses.info.health_value",
                         String.format(Locale.ROOT, "%.1f", health)),
-                health / HEALTH_MAX);
-
+                health / (BhBreedData.topHealth() * Tuning.bond().healthScale()));
         y += ROW_HEIGHT;
 
         String shown = data.bh_getShownTreat();
@@ -217,6 +220,13 @@ public class HorseInfoScreen extends Screen {
         renderDisownSection(gfx, font, left, top, mouseX, mouseY);
 
         pose.popPose();
+
+        MuleLine line = MuleLine.of(data);
+        if (line != null && !confirmingDisown && vis >= 1f
+                && mouseX >= left + PADDING && mouseX < left + PANEL_WIDTH - PADDING
+                && mouseY >= breedY - 4 && mouseY < breedY + ROW_HEIGHT - 4) {
+            gfx.renderComponentTooltip(font, lineage(line, data.bh_getBond()), mouseX, mouseY);
+        }
 
         if (confirmingDisown) {
             renderConfirm(gfx, font, mouseX, mouseY);
@@ -387,6 +397,33 @@ public class HorseInfoScreen extends Screen {
         Component markingsComponent = Component.translatable(
                 "coat.icys-better-horses.markings." + markings.name().toLowerCase(Locale.ROOT));
         return Component.translatable("coat.icys-better-horses.combined", colorComponent, markingsComponent);
+    }
+
+    private static List<Component> lineage(MuleLine line, int bond) {
+        List<Component> out = new ArrayList<>();
+        out.add(Component.translatable("screen.icys-better-horses.info.lineage",
+                line.horse().displayName(), line.donkey().displayName()));
+        int reached = BhHorseTraits.bondTier(bond);
+        int[] needs = {0, Tuning.bond().tierTwo(), Tuning.bond().tierThree()};
+        for (int k = 0; k < MuleLine.TIERS; k++) {
+            Component what;
+            List<BhAbility> traits = line.traits(k);
+            if (k > reached) {
+                what = Component.translatable("screen.icys-better-horses.info.trait_hidden");
+            } else if (traits.isEmpty()) {
+                what = Component.translatable("screen.icys-better-horses.info.trait_none");
+            } else {
+                MutableComponent names = Component.empty();
+                for (int i = 0; i < traits.size(); i++) {
+                    if (i > 0) names.append(", ");
+                    names.append(Component.translatable("config.icys-better-horses.ability." + traits.get(i).key()));
+                }
+                what = Component.translatable("screen.icys-better-horses.info.trait_from",
+                        names, line.from(k).displayName());
+            }
+            out.add(Component.translatable("screen.icys-better-horses.info.trait_tier", needs[k], what));
+        }
+        return out;
     }
 
     private void drawLabel(GuiGraphics gfx, Font font, int x, int y, Component label, Component value) {

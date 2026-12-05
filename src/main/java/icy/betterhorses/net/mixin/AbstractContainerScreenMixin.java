@@ -1,11 +1,13 @@
 package icy.betterhorses.net.mixin;
 
 import icy.betterhorses.net.HorseInventoryLayoutAccess;
+import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.client.BhSlotFlash;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
@@ -46,7 +48,9 @@ public abstract class AbstractContainerScreenMixin {
         }
         if (slotId >= 0 && slotId == layoutAccess.bh_getBannerSlotIndex() && layoutAccess.bh_isBannerSlotLocked()
                 && slot != null && !slot.hasItem()) {
-            bh_refuse(slotId, "message.icys-better-horses.banner_needs_armor");
+            AbstractHorse mount = layoutAccess.bh_mount();
+            String key = "message.icys-better-horses.banner_needs_armor";
+            bh_refuse(slotId, mount == null ? key : IHorseData.of(mount).bh_getBreed().noun(key));
             ci.cancel();
         }
     }

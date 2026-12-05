@@ -1,6 +1,8 @@
 package icy.betterhorses.net.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import icy.betterhorses.net.BhConfig;
+
 import icy.betterhorses.net.HorseInventoryLayoutAccess;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.IcysBetterHorsesClient;
@@ -39,7 +41,7 @@ public final class RiderPanel {
     private static final int ICON_X = -18;
     private static final int ICON_Y = 24;
     private static final int ICON_W = 16;
-    private static final int ICON_H = 21;
+    private static final int ICON_H = 22;
     private static final int FACE_SIZE = 16;
     private static final long POP_MS = 220L;
     private static final float POP_FROM = 0.4F;
@@ -57,8 +59,8 @@ public final class RiderPanel {
                 AbstractHorse mount = ((HorseInventoryLayoutAccess) horse.getMenu()).bh_mount();
                 if (mount != null) {
                     AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) horse;
-                    Screens.getButtons(screen).add(new CartTab(accessor.bh_leftPos() + ICON_X,
-                            accessor.bh_topPos() + ICON_Y + ICON_H + CART_TAB_GAP, mount));
+                    Screens.getButtons(screen).add(new CartTab(accessor.bh_getLeftPos() + ICON_X,
+                            accessor.bh_getTopPos() + ICON_Y + ICON_H + CART_TAB_GAP, mount));
                 }
             } else if (screen instanceof CartScreen) {
                 restoreCursor();
@@ -162,8 +164,8 @@ public final class RiderPanel {
         private final long popAt = System.currentTimeMillis();
 
         Tab(AbstractContainerScreen<?> screen, boolean showing, OnPress press) {
-            super(((AbstractContainerScreenAccessor) screen).bh_leftPos() + ICON_X,
-                    ((AbstractContainerScreenAccessor) screen).bh_topPos() + ICON_Y,
+            super(((AbstractContainerScreenAccessor) screen).bh_getLeftPos() + ICON_X,
+                    ((AbstractContainerScreenAccessor) screen).bh_getTopPos() + ICON_Y,
                     ICON_W, ICON_H, Component.empty(), press, DEFAULT_NARRATION);
             this.screen = screen;
             this.showing = showing;
@@ -177,7 +179,7 @@ public final class RiderPanel {
         @Override
         protected void renderWidget(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
             AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) this.screen;
-            this.setPosition(accessor.bh_leftPos() + ICON_X, accessor.bh_topPos() + ICON_Y);
+            this.setPosition(accessor.bh_getLeftPos() + ICON_X, accessor.bh_getTopPos() + ICON_Y);
             float t = (System.currentTimeMillis() - this.popAt) / (float) POP_MS;
             float scale = t >= 1.0F ? 1.0F : POP_FROM + (1.0F - POP_FROM) * BhAnim.easeOutBack(t);
             gfx.pose().pushPose();

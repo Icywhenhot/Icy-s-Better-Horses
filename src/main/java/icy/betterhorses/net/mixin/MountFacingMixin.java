@@ -18,8 +18,7 @@ public abstract class MountFacingMixin {
             target = "Lnet/minecraft/client/gui/Gui;setOverlayMessage(Lnet/minecraft/network/chat/Component;Z)V"))
     private void bh_turnHorseToRider(ClientboundSetPassengersPacket packet, CallbackInfo ci) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (BhHorseSteering.IMMERSIVE_RIDING || player == null || !(player.getVehicle() instanceof AbstractHorse horse)
-                || horse.getControllingPassenger() != player) {
+        if (BhHorseSteering.IMMERSIVE_RIDING || !(player.getVehicle() instanceof AbstractHorse horse) || horse.getControllingPassenger() != player) {
             return;
         }
         float yaw = player.getYRot();

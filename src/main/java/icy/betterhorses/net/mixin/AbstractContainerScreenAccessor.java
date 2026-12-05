@@ -8,13 +8,13 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(AbstractContainerScreen.class)
 public interface AbstractContainerScreenAccessor {
     @Accessor("leftPos")
-    int bh_leftPos();
+    int bh_getLeftPos();
 
     @Accessor("topPos")
-    int bh_topPos();
+    int bh_getTopPos();
 
     @Accessor("imageWidth")
-    int bh_imageWidth();
+    int bh_getImageWidth();
 
     @Mutable
     @Accessor("imageHeight")

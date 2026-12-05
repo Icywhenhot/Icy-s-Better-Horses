@@ -78,6 +78,9 @@ public final class BhConfigScreen {
         BhTuning start = BhConfig.tuningView();
         int[] nums = {start.bondAmount(), start.bondMinutes(), start.spawnWeight(),
                 start.groupMin(), start.groupMax(), start.reviveLevels(), start.reviveBondLoss(), start.maxBondedHorses()};
+        BhTuning fresh = BhTuning.defaults();
+        int[] defaults = {fresh.bondAmount(), fresh.bondMinutes(), fresh.spawnWeight(),
+                fresh.groupMin(), fresh.groupMax(), fresh.reviveLevels(), fresh.reviveBondLoss(), fresh.maxBondedHorses()};
         double[] floor = {start.spawnFloor()};
         int[] whistle = {start.whistleRange()};
         BhTuning.Dismount[] dismount = {start.dismount()};
@@ -88,11 +91,11 @@ public final class BhConfigScreen {
             tuning.addEntry(eb.startTextDescription(
                     Component.translatable("config.icys-better-horses.server_managed")).build());
         }
-        tuning.addEntry(bh_number(eb, "bond_per_interval", nums, 0, 0, 100));
-        tuning.addEntry(bh_number(eb, "bond_interval_minutes", nums, 1, 1, 1440));
-        tuning.addEntry(bh_number(eb, "spawn_weight", nums, 2, 0, 1000));
-        tuning.addEntry(bh_number(eb, "spawn_group_min", nums, 3, 1, 32));
-        tuning.addEntry(bh_number(eb, "spawn_group_max", nums, 4, 1, 32));
+        tuning.addEntry(bh_number(eb, "bond_per_interval", nums, 0, 0, 100, defaults[0]));
+        tuning.addEntry(bh_number(eb, "bond_interval_minutes", nums, 1, 1, 1440, defaults[1]));
+        tuning.addEntry(bh_number(eb, "spawn_weight", nums, 2, 0, 1000, defaults[2]));
+        tuning.addEntry(bh_number(eb, "spawn_group_min", nums, 3, 1, 32, defaults[3]));
+        tuning.addEntry(bh_number(eb, "spawn_group_max", nums, 4, 1, 32, defaults[4]));
         tuning.addEntry(eb.startDoubleField(
                         Component.translatable("config.icys-better-horses.spawn_probability_floor"), floor[0])
                 .setMin(0.0D).setMax(1.0D)
@@ -100,9 +103,9 @@ public final class BhConfigScreen {
                 .setTooltip(Component.translatable("config.icys-better-horses.spawn_probability_floor.tooltip"))
                 .setSaveConsumer(value -> floor[0] = value)
                 .build());
-        tuning.addEntry(bh_number(eb, "revive_xp_levels", nums, 5, 0, 1000));
-        tuning.addEntry(bh_number(eb, "revive_bond_loss", nums, 6, 0, 100));
-        tuning.addEntry(bh_number(eb, "max_bonded_horses", nums, 7, 0, 1000));
+        tuning.addEntry(bh_number(eb, "revive_xp_levels", nums, 5, 0, 1000, defaults[5]));
+        tuning.addEntry(bh_number(eb, "revive_bond_loss", nums, 6, 0, 100, defaults[6]));
+        tuning.addEntry(bh_number(eb, "max_bonded_horses", nums, 7, 0, 1000, defaults[7]));
         tuning.addEntry(bh_whistle(eb, whistle));
         tuning.addEntry(eb.startEnumSelector(Component.translatable("config.icys-better-horses.dismount_command"),
                         BhTuning.Dismount.class, dismount[0])
@@ -147,9 +150,7 @@ public final class BhConfigScreen {
             if (rows.isEmpty()) {
                 continue;
             }
-            breeds.addEntry(eb.startSubCategory(Component.translatable(
-                    "book.icys-better-horses.stable_handbook.classes.breed_"
-                            + breed.name().toLowerCase(Locale.ROOT) + ".name"), rows)
+            breeds.addEntry(eb.startSubCategory(breed.displayName(), rows)
                     .setExpanded(false)
                     .build());
         }
@@ -158,6 +159,8 @@ public final class BhConfigScreen {
         int[] gaps = {BhConfig.chargeMeter().gap(), BhConfig.harnessGauge().gap()};
         BhConfig.RadialStyle[] radial = {BhConfig.radialStyle()};
         boolean[] banners = {BhConfig.abilityBanners()};
+        boolean[] customScreens = {BhConfig.customInventoryScreens()};
+        boolean[] switcherDestination = {BhConfig.switcherShowsDestination()};
 
         ConfigCategory hud = builder.getOrCreateCategory(
                 Component.translatable("config.icys-better-horses.category.hud"));
@@ -171,6 +174,18 @@ public final class BhConfigScreen {
                 .setDefaultValue(true)
                 .setTooltip(Component.translatable("config.icys-better-horses.ability_banners.tooltip"))
                 .setSaveConsumer(value -> banners[0] = value)
+                .build());
+        hud.addEntry(eb.startBooleanToggle(
+                        Component.translatable("config.icys-better-horses.custom_inventory_screens"), customScreens[0])
+                .setDefaultValue(true)
+                .setTooltip(Component.translatable("config.icys-better-horses.custom_inventory_screens.tooltip"))
+                .setSaveConsumer(value -> customScreens[0] = value)
+                .build());
+        hud.addEntry(eb.startBooleanToggle(
+                        Component.translatable("config.icys-better-horses.switcher_shows_destination"), switcherDestination[0])
+                .setDefaultValue(false)
+                .setTooltip(Component.translatable("config.icys-better-horses.switcher_shows_destination.tooltip"))
+                .setSaveConsumer(value -> switcherDestination[0] = value)
                 .build());
 
         ConfigCategory keybinds = builder.getOrCreateCategory(
@@ -221,7 +236,7 @@ public final class BhConfigScreen {
             BhConfig.applyAbilities(masters[0], masters[1], abilityPicks);
             BhConfig.applyBreedingFoods(foods);
             BhConfig.applyHud(new BhConfig.Spot(sides[0], gaps[0]), new BhConfig.Spot(sides[1], gaps[1]), radial[0],
-                    banners[0]);
+                    banners[0], customScreens[0], switcherDestination[0]);
             IcysBetterHorsesClient.sendChargeChoice();
             KeyMapping.resetMapping();
             Minecraft.getInstance().options.save();
@@ -241,8 +256,8 @@ public final class BhConfigScreen {
     private static AbstractConfigListEntry<Boolean> bh_ability(
             ConfigEntryBuilder eb, BhAbility ability, Map<BhAbility, Boolean> picks) {
         String base = "config.icys-better-horses.ability." + ability.key();
-        return eb.startBooleanToggle(Component.translatable(base), picks.getOrDefault(ability, true))
-                .setDefaultValue(true)
+        return eb.startBooleanToggle(Component.translatable(base), picks.getOrDefault(ability, ability.fresh()))
+                .setDefaultValue(ability.fresh())
                 .setTooltip(Component.translatable(base + ".desc"))
                 .setSaveConsumer(value -> picks.put(ability, value))
                 .build();
@@ -322,11 +337,12 @@ public final class BhConfigScreen {
     }
 
     private static AbstractConfigListEntry<Integer> bh_number(
-            ConfigEntryBuilder eb, String key, int[] values, int index, int min, int max) {
+            ConfigEntryBuilder eb, String key, int[] values, int index, int min, int max, int fallback) {
         String base = "config.icys-better-horses." + key;
         return eb.startIntField(Component.translatable(base), values[index])
                 .setMin(min)
                 .setMax(max)
+                .setDefaultValue(fallback)
                 .setTooltip(Component.translatable(base + ".tooltip"))
                 .setSaveConsumer(value -> values[index] = value)
                 .build();

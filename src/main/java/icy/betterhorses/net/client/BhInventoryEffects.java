@@ -24,20 +24,20 @@ public final class BhInventoryEffects {
 
     public static boolean fits(AbstractContainerScreen<?> screen) {
         AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) screen;
-        return screen.width - (accessor.bh_leftPos() + accessor.bh_imageWidth() + 2) >= 32;
+        return screen.width - (accessor.bh_getLeftPos() + accessor.bh_getImageWidth() + 2) >= 32;
     }
 
     public static void render(AbstractContainerScreen<?> screen, GuiGraphics gfx, Font font, int mouseX, int mouseY) {
         Minecraft mc = Minecraft.getInstance();
         AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) screen;
-        int x = accessor.bh_leftPos() + accessor.bh_imageWidth() + 2;
+        int x = accessor.bh_getLeftPos() + accessor.bh_getImageWidth() + 2;
         int room = screen.width - x;
         if (mc.player == null || room < 32) return;
         List<MobEffectInstance> effects = mc.player.getActiveEffects().stream().sorted().toList();
         if (effects.isEmpty()) return;
         boolean wide = room >= 120;
         int step = effects.size() > 5 ? 132 / (effects.size() - 1) : 33;
-        int top = accessor.bh_topPos();
+        int top = accessor.bh_getTopPos();
         float tickrate = mc.level == null ? 20.0F : mc.level.tickRateManager().tickrate();
         int y = top;
         MobEffectInstance hovered = null;
