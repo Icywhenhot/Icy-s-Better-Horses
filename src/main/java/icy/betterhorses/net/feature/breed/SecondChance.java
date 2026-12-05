@@ -1,6 +1,6 @@
 package icy.betterhorses.net.feature.breed;
 
-import icy.betterhorses.net.BhHorseTraits;
+import icy.betterhorses.net.tuning.Tune;
 import icy.betterhorses.net.BhSurge;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.IHorseData;
@@ -11,7 +11,8 @@ import net.minecraft.world.entity.player.Player;
 
 public final class SecondChance implements BreedAbility {
 
-    private static final int DURATION = 100;
+    private static final Tune DURATION = Tune.of("second_chance", "resistance_ticks", 100.0D).within(41.0D, 72000.0D);
+    private static final Tune LEVEL = Tune.of("second_chance", "resistance_level", 1.0D, 2.0D, 2.0D).within(1.0D, 5.0D);
     private static final int REFRESH = 40;
 
     private boolean hadRider;
@@ -38,11 +39,11 @@ public final class SecondChance implements BreedAbility {
         if (rider == null) {
             return;
         }
-        if (!BhAbility.ANDALUSIAN_GUARD.on()) {
+        int guard = BhAbility.ANDALUSIAN_GUARD.tier(data);
+        if (guard < 0) {
             return;
         }
-        int amp = BhHorseTraits.bondTier(data.bh_getBond()) >= 1 ? 1 : 0;
-        BhBreedAbilities.applyQuietEffect(rider, MobEffects.RESISTANCE, DURATION, amp);
+        BhBreedAbilities.applyQuietEffect(rider, MobEffects.RESISTANCE, DURATION.ticks(), LEVEL.ticks(guard) - 1);
     }
 
 }
