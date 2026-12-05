@@ -1,16 +1,11 @@
 package icy.betterhorses.net.client.render;
 
-import icy.betterhorses.net.IcysBetterHorses;
 import icy.betterhorses.net.entity.BhBreedHorse;
 import icy.betterhorses.net.registry.BreedCoatSet;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -22,19 +17,8 @@ public final class BhNamedCoats {
 
     private BhNamedCoats() {}
 
-    public static void register() {
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
-                new SimpleSynchronousResourceReloadListener() {
-                    @Override
-                    public ResourceLocation getFabricId() {
-                        return ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "named_coats");
-                    }
-
-                    @Override
-                    public void onResourceManagerReload(ResourceManager manager) {
-                        found.clear();
-                    }
-                });
+    public static void clearCache() {
+        found.clear();
     }
 
     public static ResourceLocation coat(BhBreedHorse horse) {

@@ -1,13 +1,9 @@
 package icy.betterhorses.net.client.render;
 
 import icy.betterhorses.net.IcysBetterHorses;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,17 +23,35 @@ public final class BhTackTextures {
     public static final BhTackTextures PERCHERON = new BhTackTextures("percheron");
     public static final BhTackTextures SHIRE = new BhTackTextures("shire");
     public static final BhTackTextures SMALL = new BhTackTextures("small");
+    public static final BhTackTextures ANDALUSIAN_DONKEY = new BhTackTextures("andalusian_donkey");
+    public static final BhTackTextures ASINARA_DONKEY = new BhTackTextures("asinara_donkey");
+    public static final BhTackTextures MAMMOTH_DONKEY = new BhTackTextures("mammoth_donkey");
+    public static final BhTackTextures MINIATURE_DONKEY = new BhTackTextures("miniature_donkey");
+    public static final BhTackTextures PEGA_DONKEY = new BhTackTextures("pega_donkey");
+    public static final BhTackTextures POITOU_DONKEY = new BhTackTextures("poitou_donkey");
+    public static final BhTackTextures ZAMORANO_DONKEY = new BhTackTextures("zamorano_donkey");
+    public static final BhTackTextures MULE = new BhTackTextures("mule");
+    public static final BhTackTextures SMALL_MULE = new BhTackTextures("small_mule");
+    public static final BhTackTextures LARGE_MULE = new BhTackTextures("large_mule");
+    public static final BhTackTextures GIGANTEUS = new BhTackTextures("giganteus");
+    public static final BhTackTextures PRZEWALSKI = new BhTackTextures("przewalski");
+    public static final BhTackTextures TARPAN = new BhTackTextures("tarpan");
 
-    private static final BhTackTextures[] ALL = {BELGIAN, FRIESIAN, HAFLINGER, ICELANDIC, MEDIUM, PERCHERON, SHIRE, SMALL};
+    private static final BhTackTextures[] ALL = {BELGIAN, FRIESIAN, HAFLINGER, ICELANDIC, MEDIUM, PERCHERON, SHIRE, SMALL,
+            ANDALUSIAN_DONKEY, ASINARA_DONKEY, MAMMOTH_DONKEY, MINIATURE_DONKEY,
+            PEGA_DONKEY, POITOU_DONKEY, ZAMORANO_DONKEY, MULE, SMALL_MULE, LARGE_MULE, GIGANTEUS, PRZEWALSKI, TARPAN};
 
     private final String base;
     private final Map<Item, ResourceLocation> armors = new HashMap<>();
     private final Map<DyeColor, ResourceLocation> carpets = new EnumMap<>(DyeColor.class);
+
     private final ResourceLocation saddle;
     private final ResourceLocation saddleUpgraded;
     private final ResourceLocation chest;
     private final ResourceLocation enderChest;
+
     private final ResourceLocation armorLeather;
+    private final ResourceLocation armorCopper;
     private final ResourceLocation armorIron;
     private final ResourceLocation armorGold;
     private final ResourceLocation armorDiamond;
@@ -51,6 +65,7 @@ public final class BhTackTextures {
         this.chest = tex(base, "chest");
         this.enderChest = tex(base, "ender_chest");
         this.armorLeather = tex(base, "armor_leather");
+        this.armorCopper = tex(base, "armor_copper");
         this.armorIron = tex(base, "armor_iron");
         this.armorGold = tex(base, "armor_gold");
         this.armorDiamond = tex(base, "armor_diamond");
@@ -61,24 +76,9 @@ public final class BhTackTextures {
         }
     }
 
-    public static void register() {
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
-                new SimpleSynchronousResourceReloadListener() {
-                    @Override
-                    public ResourceLocation getFabricId() {
-                        return ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "tack_textures");
-                    }
-
-                    @Override
-                    public void onResourceManagerReload(ResourceManager manager) {
-                        clearCache();
-                    }
-                });
-    }
-
     public static void clearCache() {
-        for (BhTackTextures textures : ALL) {
-            textures.armors.clear();
+        for (BhTackTextures t : ALL) {
+            t.armors.clear();
         }
     }
 
@@ -86,23 +86,49 @@ public final class BhTackTextures {
         return ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, base + name + ".png");
     }
 
-    public ResourceLocation chest(boolean ender) { return ender ? enderChest : chest; }
-    public ResourceLocation saddle(boolean upgraded) { return upgraded ? saddleUpgraded : saddle; }
+    public ResourceLocation chest(boolean ender) {
+        return ender ? enderChest : chest;
+    }
+
+    public ResourceLocation saddle(boolean upgraded) {
+        return upgraded ? saddleUpgraded : saddle;
+    }
 
     public ResourceLocation carpet(DyeColor color) {
         return carpets.get(color);
     }
-    public ResourceLocation armor(ItemStack stack) { return armors.computeIfAbsent(stack.getItem(), this::lookup); }
+
+    public ResourceLocation armor(ItemStack stack) {
+        return armors.computeIfAbsent(stack.getItem(), this::lookup);
+    }
 
     private ResourceLocation lookup(Item item) {
         ResourceLocation key = BuiltInRegistries.ITEM.getKey(item);
         ResourceLocation named = named(key.getNamespace(), key.getPath());
-        if (named != null) return named;
-        if (item == Items.LEATHER_HORSE_ARMOR) return armorLeather;
-        if (item == Items.IRON_HORSE_ARMOR) return armorIron;
-        if (item == Items.GOLDEN_HORSE_ARMOR) return armorGold;
-        if (item == Items.DIAMOND_HORSE_ARMOR) return armorDiamond;
-        if (key.getPath().equals("netherite_horse_armor")) return armorNetherite;
+        if (named != null) {
+            return named;
+        }
+        if (key.getPath().startsWith("waxed_")) {
+            named = named(key.getNamespace(), key.getPath().substring("waxed_".length()));
+            if (named != null) {
+                return named;
+            }
+        }
+        if (item == Items.LEATHER_HORSE_ARMOR) {
+            return armorLeather;
+        }
+        if (item == Items.IRON_HORSE_ARMOR) {
+            return armorIron;
+        }
+        if (item == Items.GOLDEN_HORSE_ARMOR) {
+            return armorGold;
+        }
+        if (item == Items.DIAMOND_HORSE_ARMOR) {
+            return armorDiamond;
+        }
+        if (key.getPath().equals("netherite_horse_armor")) {
+            return armorNetherite;
+        }
         return armorGeneric;
     }
 

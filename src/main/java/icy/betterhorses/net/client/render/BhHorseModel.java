@@ -1,11 +1,10 @@
 package icy.betterhorses.net.client.render;
 
-import icy.betterhorses.net.BhGears;
-import icy.betterhorses.net.HorseCommand;
-import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.BhBreedData;
-import icy.betterhorses.net.registry.BhContent;
+import icy.betterhorses.net.BhGears;
+import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.BhBreedHorse;
+import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.entity.FriesianHorse;
 import icy.betterhorses.net.entity.IcelandicHorse;
 import net.minecraft.client.model.EntityModel;
@@ -251,6 +250,14 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
         return rootPart;
     }
 
+    public ModelPart neck() {
+        return neck;
+    }
+
+    public ModelPart head() {
+        return head;
+    }
+
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer consumer,
                                int packedLight, int packedOverlay, int color) {
@@ -263,18 +270,12 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
             poseStack.pushPose();
             rootPart.translateAndRotate(poseStack);
             legs[i].visit(poseStack, (pose, path, index, cube) -> {
-                Vector3f point = pose.pose().transformPosition((cube.minX + cube.maxX) / 32.0F,
+                Vector3f p = pose.pose().transformPosition((cube.minX + cube.maxX) / 32.0F,
                         cube.maxY / 16.0F, (cube.minZ + cube.maxZ) / 32.0F, new Vector3f());
-                if (point.y < hoof.y) {
-                    hoof.set(point);
-                }
+                if (p.y < hoof.y) hoof.set(p);
             });
             poseStack.popPose();
         }
-    }
-
-    public float bhBodyRestY() {
-        return bodyRest.y();
     }
 
     Rest bhBodyRest() {
@@ -352,15 +353,15 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
                 : 1.0F;
         state.phaseOffset = (entity.getId() * 0.6180339887F % 1.0F) * Mth.TWO_PI;
         state.riddenHeadDrop = bhHeadDrop(entity);
+        state.commandedToStay = IHorseData.of(entity).bh_getCommand().equals(BhContent.COMMAND_STAY.key());
         state.begTilt = IHorseData.of(entity).bh_getBegTilt(partialTick);
-        state.commandedToStay = IHorseData.of(entity).bh_getCommand() == HorseCommand.STAY;
         state.entityId = BhHorseRenderState.renderId(entity.getId());
         if (entity instanceof IcelandicHorse) {
             state.gaitedBlend = 1.0F;
             IHorseData data = IHorseData.of(entity);
             state.toltRequest = state.isRidden
                     ? (data.bh_getGaitGear() == BhGears.TOLT_GEAR ? 1.0F : 0.0F)
-                    : (data.bh_isOwned() && data.bh_getCommand() == HorseCommand.FOLLOW ? 1.0F : 0.0F);
+                    : (data.bh_isOwned() && data.bh_getCommand().equals(BhContent.COMMAND_FOLLOW.key()) ? 1.0F : 0.0F);
         }
         BhEquineGait.advanceFor(entity, state);
         setupState(state);
@@ -650,13 +651,14 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
               + (-70.0F * Mth.sin(Mth.PI / 6.0F + age * 1.5F) * flickR * (1.0F - shake) * walk
                  + 50.0F * graze + 25.0F * shake) * Mth.DEG_TO_RAD;
 
+        final float pinned = run + swim * state.riddenWeight;
         leftEar.zRot = leftEarRest.zRot()
-              - 0.15F * run - 0.30F * flinch
+              - 0.15F * pinned - 0.30F * flinch
               + (-3.0F * Mth.sin(chewT) * graze + 10.0F * Mth.cos(landT * 3.0F) * land)
                 * Mth.DEG_TO_RAD
               + ((8.0F * Mth.DEG_TO_RAD) + Mth.cos(-Mth.PI / 4.0F + shakeT) / 1.2F) * shake;
         rightEar.zRot = rightEarRest.zRot()
-              + 0.15F * run + 0.30F * flinch
+              + 0.15F * pinned + 0.30F * flinch
               + (3.0F * Mth.sin(chewT) * graze - 10.0F * Mth.cos(landT * 3.0F) * land)
                 * Mth.DEG_TO_RAD
               + ((-8.0F * Mth.DEG_TO_RAD) + Mth.cos(-Mth.PI / 4.0F + shakeT) / 1.2F) * shake;

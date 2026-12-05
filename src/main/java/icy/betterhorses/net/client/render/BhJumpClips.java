@@ -5,10 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import icy.betterhorses.net.IcysBetterHorses;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -43,7 +40,7 @@ public final class BhJumpClips {
             "front_left_leg", "front_right_leg", "back_left_leg", "back_right_leg"};
 
     private static final ResourceLocation FILE =
-            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "clips/horse_jump.json");
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "clips/horse_jump.json");
 
     private static final byte LINEAR = 0;
     private static final byte SMOOTH = 1;
@@ -74,21 +71,6 @@ public final class BhJumpClips {
     }
 
     private BhJumpClips() {}
-
-    public static void register() {
-        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
-                new SimpleSynchronousResourceReloadListener() {
-                    @Override
-                    public ResourceLocation getFabricId() {
-                        return ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "jump_clips");
-                    }
-
-                    @Override
-                    public void onResourceManagerReload(ResourceManager manager) {
-                        load(manager);
-                    }
-                });
-    }
 
     static boolean ready() {
         return clips != null;
@@ -192,7 +174,7 @@ public final class BhJumpClips {
         out[at + 2] = track.values[key * 3 + 2];
     }
 
-    private static void load(ResourceManager manager) {
+    public static void load(ResourceManager manager) {
         Optional<Resource> res = manager.getResource(FILE);
         if (res.isEmpty()) {
             clips = null;

@@ -131,15 +131,12 @@ public final class BhEquineGait {
 
 
     private static final Map<Integer, BhEquineGait> ACTIVE = new HashMap<>();
-    private static final int PREVIEW_BASE = Integer.MIN_VALUE;
-    private static int levelDepth;
 
 
 
     private final float random01;
 
     private final float leadSign;
-
 
     private float walk;
     private float trot;
@@ -272,6 +269,7 @@ public final class BhEquineGait {
             state.jumpCue = 0;
             state.stabilizer = 0;
         }
+
         BhEquineGait gait = ACTIVE.computeIfAbsent(state.entityId, key -> new BhEquineGait(entity.getId()));
         gait.sense(entity, state);
         gait.advance(state, state.ageInTicks);
@@ -332,36 +330,17 @@ public final class BhEquineGait {
 
     public static void remove(int id) {
         ACTIVE.remove(id);
-        ACTIVE.remove(previewId(id));
-    }
-
-    public static void enterLevel() {
-        levelDepth++;
-    }
-
-    public static void leaveLevel() {
-        levelDepth = Math.max(0, levelDepth - 1);
-    }
-
-    public static void newFrame() {
-        levelDepth = 0;
-    }
-
-    public static int renderId(int entityId) {
-        return levelDepth > 0 ? entityId : previewId(entityId);
-    }
-
-    public static int previewId(int entityId) {
-        return PREVIEW_BASE + entityId;
     }
 
     public void advance(BhHorseRenderState state, float ageInTicks) {
-        state.poseRevision++;
         float deltaSeconds;
         if (Float.isNaN(lastAgeInTicks)) {
             deltaSeconds = 0.0F;
         } else {
             deltaSeconds = Mth.clamp((ageInTicks - lastAgeInTicks) / 20.0F, 0.0F, 0.25F);
+        }
+        if (lastAgeInTicks != ageInTicks) {
+            state.poseRevision++;
         }
         lastAgeInTicks = ageInTicks;
 
