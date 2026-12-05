@@ -22,11 +22,6 @@ public class PercheronHorse extends BhBreedHorse {
         return BhContent.PERCHERON.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.PERCHERON;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.DRAFT.value());
     }

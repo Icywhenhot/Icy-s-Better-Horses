@@ -17,7 +17,7 @@ import java.util.Set;
 public final class BhHorseKind {
 
     public static final TagKey<EntityType<?>> MANAGED = TagKey.create(Registries.ENTITY_TYPE,
-            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "horses"));
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "horses"));
 
     private static @Nullable Set<ResourceLocation> breedEntities;
 
@@ -28,7 +28,7 @@ public final class BhHorseKind {
     }
 
     public static boolean managed(EntityType<?> type) {
-        return type.builtInRegistryHolder().is(MANAGED) || registeredBreed(type);
+        return type.is(MANAGED) || registeredBreed(type);
     }
 
     public static boolean managedId(@Nullable String id) {

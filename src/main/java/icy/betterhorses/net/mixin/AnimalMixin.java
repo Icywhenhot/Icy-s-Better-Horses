@@ -1,17 +1,24 @@
 package icy.betterhorses.net.mixin;
 
+import icy.betterhorses.net.feature.breed.MuleSire;
+import icy.betterhorses.net.feature.breed.FarmCompanion;
+import icy.betterhorses.net.tuning.FoalRules;
+import icy.betterhorses.net.tuning.Tuning;
 import java.util.UUID;
 import icy.betterhorses.net.feature.Bonding;
+import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhCriteria;
-import icy.betterhorses.net.BhHorseKind;
+import icy.betterhorses.net.BhStamps;
 import icy.betterhorses.net.BhHorseSpawnRules;
 import icy.betterhorses.net.HorseBreed;
-import icy.betterhorses.net.HorseGender;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.BhBreedHorse;
+import icy.betterhorses.net.registry.BhContent;
+import icy.betterhorses.net.registry.GenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -24,6 +31,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -48,6 +56,18 @@ public abstract class AnimalMixin {
         }
     }
 
+    @Inject(method = "setInLove", at = @At("HEAD"), cancellable = true)
+    private void bh_geldedNoLove(@Nullable Player player, CallbackInfo ci) {
+        if ((Object) this instanceof AbstractHorse horse && IHorseData.of(horse).bh_isGelded()) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "aiStep", at = @At("TAIL"))
+    private void bh_farmGrowth(CallbackInfo ci) {
+        FarmCompanion.onAnimalTick((Animal) (Object) this);
+    }
+
     @Inject(method = "canMate", at = @At("HEAD"), cancellable = true)
     private void bh_blockSameGenderBreeding(Animal other, CallbackInfoReturnable<Boolean> cir) {
         Animal self = (Animal) (Object) this;
@@ -56,9 +76,9 @@ public abstract class AnimalMixin {
                 || !BhHorseKind.managed(selfHorse) || !BhHorseKind.managed(otherHorse)) {
             return;
         }
-        HorseGender selfGender = IHorseData.of(selfHorse).bh_getGender();
-        HorseGender otherGender = IHorseData.of(otherHorse).bh_getGender();
-        if (selfGender == otherGender) {
+        ResourceKey<GenderType> selfGender = IHorseData.of(selfHorse).bh_getGender();
+        ResourceKey<GenderType> otherGender = IHorseData.of(otherHorse).bh_getGender();
+        if (selfGender.equals(otherGender)) {
             cir.setReturnValue(false);
         }
     }
@@ -77,6 +97,7 @@ public abstract class AnimalMixin {
         Animal self = (Animal) (Object) this;
         ServerPlayer breeder = this.bh_breeder;
         this.bh_breeder = null;
+        FarmCompanion.onBabySpawn(self, partner);
         if (!(self instanceof AbstractHorse selfHorse)
                 || !(partner instanceof AbstractHorse partnerHorse)
                 || !(child instanceof AbstractHorse childHorse)
@@ -88,7 +109,7 @@ public abstract class AnimalMixin {
         IHorseData partnerData = IHorseData.of(partnerHorse);
         IHorseData childData = IHorseData.of(childHorse);
 
-        childData.bh_setGender(self.getRandom().nextBoolean() ? HorseGender.MALE : HorseGender.FEMALE);
+        childData.bh_setGender(self.getRandom().nextBoolean() ? BhContent.MALE.key() : BhContent.FEMALE.key());
 
         bh_bondFoal(level, selfData, partnerData, childHorse);
 
@@ -99,7 +120,7 @@ public abstract class AnimalMixin {
 
         HorseBreed selfBreed = selfData.bh_getBreed();
         HorseBreed partnerBreed = partnerData.bh_getBreed();
-        if (selfBreed.isRealBreed() && partnerBreed.isRealBreed()) {
+        if (selfBreed.isRealBreed() && partnerBreed.isRealBreed() && selfBreed.isDonkey() == partnerBreed.isDonkey()) {
             if (selfBreed == partnerBreed) {
                 childData.bh_setBreed(selfBreed);
                 childData.bh_setMixedBreed(false);
@@ -114,9 +135,10 @@ public abstract class AnimalMixin {
             childData.bh_setMixedBreed(false);
         }
 
-        bh_inheritBetterStat(selfHorse, partnerHorse, childHorse, Attributes.MAX_HEALTH, VANILLA_MAX_HEALTH, HEALTH_DISPLAY_PER_RAW);
-        bh_inheritBetterStat(selfHorse, partnerHorse, childHorse, Attributes.MOVEMENT_SPEED, VANILLA_MAX_SPEED, SPEED_DISPLAY_PER_RAW);
-        bh_inheritBetterStat(selfHorse, partnerHorse, childHorse, Attributes.JUMP_STRENGTH, VANILLA_MAX_JUMP, JUMP_DISPLAY_PER_RAW);
+        bh_inheritBetterStat(selfHorse, partnerHorse, childHorse, Attributes.MAX_HEALTH, VANILLA_MAX_HEALTH, FoalRules.Stat.HEALTH);
+        bh_inheritBetterStat(selfHorse, partnerHorse, childHorse, Attributes.MOVEMENT_SPEED, VANILLA_MAX_SPEED, FoalRules.Stat.SPEED);
+        bh_inheritBetterStat(selfHorse, partnerHorse, childHorse, Attributes.JUMP_STRENGTH, VANILLA_MAX_JUMP, FoalRules.Stat.JUMP);
+        MuleSire.apply(selfHorse, partnerHorse, childHorse);
 
         childHorse.setHealth(childHorse.getMaxHealth());
 
@@ -151,6 +173,7 @@ public abstract class AnimalMixin {
 
     private static void bh_awardFoal(@Nullable ServerPlayer breeder, IHorseData childData) {
         BhCriteria.fire(breeder, BhCriteria.FOAL);
+        BhStamps.award(breeder, childData.bh_getBreed(), BhStamps.BRED);
         if (childData.bh_isMixedBreed()) {
             BhCriteria.fire(breeder, BhCriteria.MIXED_FOAL);
         }
@@ -160,24 +183,14 @@ public abstract class AnimalMixin {
     private static final double VANILLA_MAX_SPEED = 0.3375D;
     private static final double VANILLA_MAX_JUMP = 1.0D;
 
-    private static final double SPEED_DISPLAY_PER_RAW = 43.2D;
-    private static final double JUMP_DISPLAY_PER_RAW = 6.0D;
-    private static final double HEALTH_DISPLAY_PER_RAW = 1.0D;
-
-    private static final double VARIANCE_DISPLAY_MIN = -0.5D;
-    private static final double VARIANCE_DISPLAY_MAX = 1.0D;
-
     private static void bh_inheritBetterStat(AbstractHorse p1, AbstractHorse p2, AbstractHorse child,
-                                             Holder<Attribute> attr, double cap, double displayPerRaw) {
+                                             Holder<Attribute> attr, double cap, FoalRules.Stat stat) {
         AttributeInstance p1Attr = p1.getAttribute(attr);
         AttributeInstance p2Attr = p2.getAttribute(attr);
         AttributeInstance childAttr = child.getAttribute(attr);
         if (p1Attr == null || p2Attr == null || childAttr == null) return;
 
-        double best = Math.max(p1Attr.getBaseValue(), p2Attr.getBaseValue());
-        double deltaDisplay = VARIANCE_DISPLAY_MIN
-                + p1.getRandom().nextDouble() * (VARIANCE_DISPLAY_MAX - VARIANCE_DISPLAY_MIN);
-        double deltaRaw = deltaDisplay / displayPerRaw;
-        childAttr.setBaseValue(Math.max(0.0D, Math.min(cap, best + deltaRaw)));
+        double rolled = Tuning.foals().inherit(p1Attr.getBaseValue(), p2Attr.getBaseValue(), stat, p1.getRandom());
+        childAttr.setBaseValue(Math.max(0.0D, Math.min(cap, rolled)));
     }
 }

@@ -22,11 +22,6 @@ public class HaflingerHorse extends BhBreedHorse {
         return BhContent.HAFLINGER.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.HAFLINGER;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.PONY.value());
     }

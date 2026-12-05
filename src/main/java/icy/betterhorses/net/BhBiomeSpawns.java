@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -14,12 +15,28 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 
 import java.util.function.Predicate;
 
+import java.util.List;
+
 public final class BhBiomeSpawns {
 
     private static final TagKey<Biome> SPAWNS = TagKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "spawns_horses"));
     private static final TagKey<Biome> MODDED_SPAWNS = TagKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "spawns_horses_modded"));
+
+    private static final TagKey<Biome> DONKEY_SPAWNS = TagKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "spawns_donkeys"));
+
+    private record WildSpawn(TagKey<Biome> biomes, EntityType<?> type, int weight, int min, int max) {}
+
+    private static final List<WildSpawn> WILD = List.of(
+            new WildSpawn(wildTag("giganteus"), ModEntities.GIGANTEUS_HORSE, 1, 1, 1),
+            new WildSpawn(wildTag("przewalski"), ModEntities.PRZEWALSKI_HORSE, 2, 2, 4),
+            new WildSpawn(wildTag("tarpan"), ModEntities.TARPAN_HORSE, 2, 2, 4));
+
+    private static TagKey<Biome> wildTag(String breed) {
+        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "spawns_wild/" + breed));
+    }
 
     private BhBiomeSpawns() {}
 
@@ -53,5 +70,21 @@ public final class BhBiomeSpawns {
                         context.getSpawnSettings().setCreatureSpawnProbability(floor);
                     }
                 });
+        BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "donkey_biome_spawns"))
+                .add(ModificationPhase.ADDITIONS, BiomeSelectors.tag(DONKEY_SPAWNS), (selectionContext, context) -> {
+                    boolean has = selectionContext.getBiome().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
+                            .anyMatch(weighted -> weighted.type == EntityType.DONKEY);
+                    if (!has) {
+                        context.getSpawnSettings().addSpawn(MobCategory.CREATURE,
+                                new MobSpawnSettings.SpawnerData(EntityType.DONKEY, 1, 1, 3));
+                    }
+                });
+        for (WildSpawn wild : WILD) {
+            BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.MOD_ID,
+                            BuiltInRegistries.ENTITY_TYPE.getKey(wild.type()).getPath() + "_spawns"))
+                    .add(ModificationPhase.ADDITIONS, BiomeSelectors.tag(wild.biomes()), (selectionContext, context) ->
+                            context.getSpawnSettings().addSpawn(MobCategory.CREATURE,
+                                    new MobSpawnSettings.SpawnerData(wild.type(), wild.weight(), wild.min(), wild.max())));
+        }
     }
 }

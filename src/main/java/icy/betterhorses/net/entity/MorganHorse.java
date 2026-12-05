@@ -19,11 +19,6 @@ public class MorganHorse extends SmallHorse {
         return BhContent.MORGAN.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.MORGAN;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.WESTERN.value());
     }

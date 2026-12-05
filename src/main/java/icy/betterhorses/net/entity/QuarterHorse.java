@@ -19,11 +19,6 @@ public class QuarterHorse extends MediumHorse {
         return BhContent.QUARTER.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.QUARTER;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.RACE.value());
     }

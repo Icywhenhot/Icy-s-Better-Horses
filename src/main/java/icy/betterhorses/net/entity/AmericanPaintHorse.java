@@ -19,11 +19,6 @@ public class AmericanPaintHorse extends MediumHorse {
         return BhContent.AMERICAN_PAINT.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.AMERICAN_PAINT;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.WESTERN.value());
     }

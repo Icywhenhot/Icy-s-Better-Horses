@@ -22,11 +22,6 @@ public class FriesianHorse extends BhBreedHorse {
         return BhContent.FRIESIAN.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.FRIESIAN;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.WAR.value());
     }

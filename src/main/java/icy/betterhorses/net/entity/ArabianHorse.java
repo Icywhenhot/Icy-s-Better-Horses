@@ -19,11 +19,6 @@ public class ArabianHorse extends SmallHorse {
         return BhContent.ARABIAN.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.ARABIAN;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.RACE.value());
     }

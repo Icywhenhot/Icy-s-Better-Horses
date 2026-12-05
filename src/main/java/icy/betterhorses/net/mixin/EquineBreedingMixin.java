@@ -1,7 +1,7 @@
 package icy.betterhorses.net.mixin;
 
-import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhHorseKind;
+import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.IHorseData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,7 +30,7 @@ public abstract class EquineBreedingMixin {
             return;
         }
         AbstractHorse self = (AbstractHorse) (Object) this;
-        if (IHorseData.of(self).bh_getGender() != IHorseData.of(mate).bh_getGender()) {
+        if (!IHorseData.of(self).bh_getGender().equals(IHorseData.of(mate).bh_getGender())) {
             return;
         }
         cir.setReturnValue(false);

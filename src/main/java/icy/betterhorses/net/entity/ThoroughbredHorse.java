@@ -19,11 +19,6 @@ public class ThoroughbredHorse extends MediumHorse {
         return BhContent.THOROUGHBRED.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.THOROUGHBRED;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.RACE.value());
     }

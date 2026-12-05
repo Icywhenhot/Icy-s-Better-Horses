@@ -20,11 +20,6 @@ public class MustangHorse extends MediumHorse {
         return BhContent.MUSTANG.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.MUSTANG;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.WAR.value());
     }

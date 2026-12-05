@@ -22,11 +22,6 @@ public class IcelandicHorse extends BhBreedHorse {
         return BhContent.ICELANDIC.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.ICELANDIC;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.PONY.value());
     }

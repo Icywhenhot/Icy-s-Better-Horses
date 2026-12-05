@@ -20,11 +20,6 @@ public class AppaloosaHorse extends MediumHorse {
         return BhContent.APPALOOSA.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.APPALOOSA;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.WESTERN.value());
     }

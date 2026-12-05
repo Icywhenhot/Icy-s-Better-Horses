@@ -22,11 +22,6 @@ public class BelgianHorse extends BhBreedHorse {
         return BhContent.BELGIAN.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.BELGIAN;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.DRAFT.value());
     }

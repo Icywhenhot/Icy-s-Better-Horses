@@ -20,11 +20,6 @@ public class AndalusianHorse extends MediumHorse {
         return BhContent.ANDALUSIAN.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.ANDALUSIAN;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.WAR.value());
     }

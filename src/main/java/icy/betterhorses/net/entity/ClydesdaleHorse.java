@@ -22,11 +22,6 @@ public class ClydesdaleHorse extends BhBreedHorse {
         return BhContent.CLYDESDALE.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.CLYDESDALE;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.DRAFT.value());
     }

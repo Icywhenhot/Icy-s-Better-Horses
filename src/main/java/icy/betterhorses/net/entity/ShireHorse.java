@@ -22,11 +22,6 @@ public class ShireHorse extends BhBreedHorse {
         return BhContent.SHIRE.key();
     }
 
-    @Override
-    public BhBreedCoats bhCoats() {
-        return BhBreedCoats.SHIRE;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return bhAttributes(BhContent.DRAFT.value());
     }

@@ -2,6 +2,7 @@ package icy.betterhorses.net;
 
 import icy.betterhorses.net.mixin.SpawnPlacementsAccessor;
 import net.minecraft.core.BlockPos;
+import java.util.List;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobSpawnType;
@@ -20,13 +21,18 @@ public final class BhHorseSpawnRules {
     private BhHorseSpawnRules() {}
 
     public static void installSpawnPlacementOverride() {
-        Object previous = SpawnPlacementsAccessor.bh_getDataByType().remove(EntityType.HORSE);
+        SpawnPlacementsAccessor.bh_getDataByType().remove(EntityType.HORSE);
         SpawnPlacementsAccessor.bh_callRegister(
                 EntityType.HORSE,
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 BhHorseSpawnRules::checkHorseSpawnRules);
-        IcysBetterHorses.LOGGER.info("[SPAWN_RULE_PATCH] Replaced HORSE spawn predicate (hadPrevious={})", previous != null);
+        for (EntityType<? extends AbstractHorse> wild : List.of(ModEntities.GIGANTEUS_HORSE,
+                ModEntities.PRZEWALSKI_HORSE, ModEntities.TARPAN_HORSE)) {
+            SpawnPlacementsAccessor.bh_getDataByType().remove(wild);
+            SpawnPlacementsAccessor.bh_callRegister(wild, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (type, level, reason, pos, random) -> checkHorseGroundRules(level, reason, pos));
+        }
     }
 
     public static boolean appliesTo(EntityType<?> type) {
