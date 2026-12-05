@@ -6,77 +6,47 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+base { archivesName = 'icys-better-horses' }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'icys-better-horses-gametest'
+        enableClientGameTests = false
+        eula = true
+    }
+}
+loom.runs.gameTest {
+    runDir = 'build/gametest'
+    property 'fabric-api.gametest.report-file', layout.buildDirectory.file('test-results/gametest/report.xml').get().asFile.absolutePath
+}
+
 repositories {
-	maven {
-		name = 'GeckoLib'
-		url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
-	}
-	exclusiveContent {
-		forRepository {
-			maven {
-				name = 'Modrinth'
-				url = 'https://api.modrinth.com/maven'
-			}
-		}
-		filter {
-			includeGroup 'maven.modrinth'
-		}
-	}
-	maven {
-		name = 'TerraformersMC'
-		url = 'https://maven.terraformersmc.com/releases/'
-		content { includeGroup "com.terraformersmc" }
-	}
-	maven {
-		name = 'Shedaniel'
-		url = 'https://maven.shedaniel.me/'
-		content { includeGroup "me.shedaniel.cloth" }
-	}
-	ivy {
-		name = 'Tsumugi'
-		url = 'https://github.com/gege-tlph/TouhouLittleMaid-Tsumugi/releases/download'
-		patternLayout { artifact 'v0.8.8+mc1.21.11/[artifact]-[revision].[ext]' }
-		metadataSources { artifact() }
-		content { includeGroup 'github.tsumugi' }
-	}
+    mavenLocal { content { includeGroup 'icy.lib' } }
+    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+    maven { url = 'https://maven.terraformersmc.com/releases/'; content { includeGroup 'com.terraformersmc' } }
+    maven { url = 'https://maven.shedaniel.me/'; content { includeGroup 'me.shedaniel.cloth' } }
 }
 
 dependencies {
-
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-
-	testImplementation "org.junit.jupiter:junit-jupiter-api:5.10.0"
-	testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:5.10.0"
-	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.0"
-	modImplementation "maven.modrinth:geckolib:${project.geckolib_version_id}"
-	modCompileOnly "maven.modrinth:jade:swJhAyak"
-	modLocalRuntime "maven.modrinth:jade:swJhAyak"
-
-	modImplementation "maven.modrinth:modonomicon:${project.modonomicon_version_id}"
-	modLocalRuntime "me.zeroeightsix:fiber:0.23.0-2"
-	runtimeOnly "org.commonmark:commonmark:0.22.0"
-	runtimeOnly "org.commonmark:commonmark-ext-gfm-strikethrough:0.22.0"
-	runtimeOnly "org.commonmark:commonmark-ext-ins:0.22.0"
-
-	modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
-	modLocalRuntime "maven.modrinth:vics-point-blank:96kcubpx"
-	modLocalRuntime "maven.modrinth:millager:eqkppt90"
-	modLocalRuntime "maven.modrinth:im-fast:JJVpGzIA"
-	modLocalRuntime "maven.modrinth:forge-config-api-port:uXrWPsCu"
-	modLocalRuntime "github.tsumugi:touhoulittlemaid-fabric:0.8.8-neo1.5.3+mc1.21.11"
-	runtimeOnly "org.openjdk.nashorn:nashorn-core:15.4"
-	runtimeOnly "com.electronwill.night-config:core:3.8.3"
-	runtimeOnly "com.electronwill.night-config:toml:3.8.3"
-	modImplementation("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
-		exclude group: "net.fabricmc.fabric-api"
-	}
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modImplementation "icy.lib:icys_lib-fabric-${project.minecraft_version}:${project.icys_lib_version}"
+    modCompileOnly "maven.modrinth:jade:swJhAyak"
+    modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+        exclude group: 'net.fabricmc', module: 'fabric-loader'
+    }
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.0'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.0'
 }
 
 processResources {
+    exclude "**/*.bbmodel"
 	def version = project.version
 	inputs.property "version", version
 
@@ -86,6 +56,8 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.compilerArgs.addAll(["-Xmaxerrs", "300"])
 	it.options.release = 21
 }
 

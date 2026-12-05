@@ -27,11 +27,11 @@ public abstract class PlayerHurtMixin {
         setHealth.call(player, health);
     }
 
-    @Inject(method = "actuallyHurt", at = @At("TAIL"))
+    @Inject(method = "actuallyHurt", at = @At("RETURN"))
     private void bh_rouseHorses(ServerLevel level, DamageSource source, float amount,
                                 CallbackInfo ci) {
         Player self = (Player) (Object) this;
-        if (!BhConfig.horseCombatEnabled()
+        if (self.isInvulnerableTo(level, source) || !BhConfig.horseCombatEnabled()
                 || !(source.getEntity() instanceof LivingEntity threat) || threat == self) {
             return;
         }
