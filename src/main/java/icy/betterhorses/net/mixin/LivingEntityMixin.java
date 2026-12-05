@@ -7,16 +7,12 @@ import icy.betterhorses.net.feature.breed.ArchetypePerks;
 import icy.betterhorses.net.feature.breed.HardyNorthern;
 import icy.betterhorses.net.feature.breed.ThickHide;
 import icy.betterhorses.net.entity.BhUndeadHorse;
-import icy.betterhorses.net.feature.breed.MammothWorker;
 import icy.betterhorses.net.feature.breed.RottenRations;
 import icy.betterhorses.net.feature.breed.DrownedRider;
 import icy.betterhorses.net.feature.breed.PegaCompanion;
 import icy.betterhorses.net.feature.breed.DrownedLungs;
 import icy.betterhorses.net.feature.breed.FrostCharge;
 import icy.betterhorses.net.feature.breed.SculkHush;
-import icy.betterhorses.net.feature.breed.Fury;
-import icy.betterhorses.net.feature.breed.Sidestep;
-import icy.betterhorses.net.feature.breed.SlowBlockImmunity;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.BhBreedHorse;
 import net.minecraft.core.HolderSet;
@@ -41,7 +37,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -62,28 +57,6 @@ public abstract class LivingEntityMixin extends Entity {
 
     @Shadow
     protected abstract float getDamageAfterMagicAbsorb(DamageSource source, float amount);
-
-    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
-    private void bh_sidestep(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (Sidestep.dodges((LivingEntity) (Object) this, source)) {
-            cir.setReturnValue(false);
-        }
-    }
-
-    @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
-    private float bh_scaleIncoming(float amount, ServerLevel level, DamageSource source) {
-        LivingEntity self = (LivingEntity) (Object) this;
-        float scaled = amount * ThickHide.damageScale(self, source) * MammothWorker.resistanceScale(self)
-                * RottenRations.damageScale(self, source);
-        return Fury.hurt(self, source, scaled);
-    }
-
-    @Inject(method = "knockback(DDD)V", at = @At("HEAD"), cancellable = true)
-    private void bh_bracedKnockback(CallbackInfo ci) {
-        if (MammothWorker.braced((LivingEntity) (Object) this)) {
-            ci.cancel();
-        }
-    }
 
     @Inject(method = "getFlyingSpeed", at = @At("RETURN"), cancellable = true)
     private void bh_carryMomentumInAir(CallbackInfoReturnable<Float> cir) {
@@ -145,13 +118,6 @@ public abstract class LivingEntityMixin extends Entity {
             BhSurge.pulse(IHorseData.of(warden), 0, 0);
         }
         cir.setReturnValue(false);
-    }
-
-    @Inject(method = "isInvulnerableTo", at = @At("HEAD"), cancellable = true)
-    private void bh_shrugOffSlowBlocks(ServerLevel level, DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-        if (SlowBlockImmunity.shrugsOffSlowBlockDamage((LivingEntity) (Object) this, source)) {
-            cir.setReturnValue(true);
-        }
     }
 
     @Inject(method = "actuallyHurt", at = @At("HEAD"), cancellable = true)
