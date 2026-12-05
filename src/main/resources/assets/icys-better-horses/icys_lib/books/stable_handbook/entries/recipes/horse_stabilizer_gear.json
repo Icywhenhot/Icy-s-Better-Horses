@@ -1,0 +1,17 @@
+{
+  "sort": 3,
+  "icon": {
+    "item": "icys-better-horses:horse_stabilizer_gear"
+  },
+  "recipe": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "icys-better-horses:canister",
+    "minecraft:leather",
+    "icys-better-horses:canister",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+  ]
+}

@@ -8,6 +8,7 @@ import icy.betterhorses.net.feature.Bonding;
 import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhCriteria;
+import icy.betterhorses.net.BhStamps;
 import icy.betterhorses.net.BhHorseSpawnRules;
 import icy.betterhorses.net.HorseBreed;
 import icy.betterhorses.net.IHorseData;
@@ -165,6 +166,7 @@ public abstract class AnimalMixin {
 
     private static void bh_awardFoal(@Nullable ServerPlayer breeder, IHorseData childData) {
         BhCriteria.fire(breeder, BhCriteria.FOAL);
+        BhStamps.award(breeder, childData.bh_getBreed(), BhStamps.BRED);
         if (childData.bh_isMixedBreed()) {
             BhCriteria.fire(breeder, BhCriteria.MIXED_FOAL);
         }

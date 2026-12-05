@@ -1,0 +1,24 @@
+{
+  "class": "race",
+  "sort": 11,
+  "stamps": "horses",
+  "icon": {
+    "texture": "portraits/arabian"
+  },
+  "portrait_item": "icys-better-horses:arabian_horse_spawn_egg",
+  "build": 2,
+  "biomes": [
+    {
+      "item": "minecraft:dead_bush",
+      "name": "handbook.icys-better-horses.biome.desert"
+    },
+    {
+      "item": "minecraft:gold_nugget",
+      "name": "handbook.icys-better-horses.biome.badlands"
+    },
+    {
+      "item": "minecraft:acacia_sapling",
+      "name": "handbook.icys-better-horses.biome.savanna"
+    }
+  ]
+}

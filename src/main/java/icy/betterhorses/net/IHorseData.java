@@ -101,9 +101,6 @@ public interface IHorseData {
     double bh_idleSpeedModifier(double requested);
     float bh_getBegTilt(float partialTick);
 
-    boolean bh_isAbilityPaused();
-    void bh_setAbilityPaused(boolean paused);
-
     default int bh_getChestRows() {
         if (bh_hasEnderChestGear()) {
             return 3;

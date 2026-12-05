@@ -1,6 +1,7 @@
 package icy.betterhorses.net;
 
 import icy.betterhorses.net.item.UpgradedSaddleItem;
+import icy.lib.GuideBookItem;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
@@ -54,6 +55,10 @@ public final class ModItems {
 
     public static final Item WHEEL = register("wheel",
             new Item(itemProperties("wheel")));
+
+    public static final Item STABLE_HANDBOOK = register("stable_handbook",
+            new GuideBookItem(itemProperties("stable_handbook"),
+                    ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "stable_handbook")));
 
     public static final Item ICELANDIC_HORSE_SPAWN_EGG = register("icelandic_horse_spawn_egg",
             new SpawnEggItem(ModEntities.ICELANDIC_HORSE, 0xB49A80, 0xEEE3D1,
@@ -225,6 +230,7 @@ public final class ModItems {
                         entries.accept(HORSE_STABILIZER);
                         entries.accept(WHEEL);
                         entries.accept(HORSE_CART);
+                        entries.accept(STABLE_HANDBOOK);
                         BREED_SPAWN_EGGS.forEach(entries::accept);
                         UNDEAD_VARIANT_EGGS.forEach(entries::accept);
                     })

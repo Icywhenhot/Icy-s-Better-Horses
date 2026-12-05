@@ -34,24 +34,28 @@ public final class ClassFile {
 
         double[] spook = spook(f, old);
         double[] road = f.tiers("road_bonus", new double[]{old.road0(), old.road1(), old.road2()}, 0.0D, 10.0D);
+        ArchetypeType.Tiers bash = ArchetypeType.Tiers.of(f.tiers("bash_damage", old.bash().array(), 0.0D, BIG));
+        ArchetypeType.Tiers medkit = ArchetypeType.Tiers.of(f.tiers("medkit_multiplier", old.medkit().array(), 1.0D, 100.0D));
+        ArchetypeType.Tiers knockback = ArchetypeType.Tiers.of(f.tiers("knockback_resistance", old.knockback().array(), 0.0D, 1.0D));
+        ArchetypeType.Tiers heal = ArchetypeType.Tiers.of(f.tiers("heal_interval", old.heal().array(), 0.0D, 72000.0D));
+        ArchetypeType.Tiers ridden = ArchetypeType.Tiers.of(f.tiers("ridden_speed_bonus", old.riddenSpeed().array(), 0.0D, 10.0D));
 
         ArchetypeType.Stats out = new ArchetypeType.Stats(
                 speed[0], speed[1], health[0], health[1], jump[0], jump[1],
-                f.num("bash_damage", old.bashDamage(), 0.0D, BIG),
+                bash,
                 f.num("bash_knockback", old.bashKnockback(), 0.0D, 100.0D),
                 spook[0], spook[1], spook[2],
                 f.whole("chest_rows", old.chestRows(), 0, 6),
                 f.flag("chest_and_riders", old.chestAndRiders()),
                 f.flag("large_cart", old.largeCart()),
                 f.flag("steady", old.steady()),
-                f.whole("medkit_multiplier", old.medkitMultiplier(), 1, 100),
-                f.num("knockback_resistance", old.knockbackResistance(), 0.0D, 1.0D),
-                f.whole("heal_interval", old.healInterval(), 0, 72000),
+                medkit, knockback, heal,
                 f.flag("powder_snow", old.powderSnow()),
                 road[0], road[1], road[2],
                 f.num("fall_damage_waiver", old.fallWaiver(), 0.0D, BIG),
                 f.num("step_height", old.stepHeight(), 0.0D, 10.0D),
-                f.num("armor_multiplier", old.armor(), -1.0D, 10.0D));
+                f.num("armor_multiplier", old.armor(), -1.0D, 10.0D),
+                ridden);
         f.leftovers();
         return out;
     }

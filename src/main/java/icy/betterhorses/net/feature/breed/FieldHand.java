@@ -54,7 +54,6 @@ public final class FieldHand implements BreedAbility {
 
     private static @Nullable ServerPlayer farmer(AbstractHorse horse, IHorseData data) {
         if (!(horse.level() instanceof ServerLevel level) || horse.isBaby() || data.bh_getOwner() == null
-                || data.bh_isAbilityPaused()
                 || !data.bh_hasChestGear() || data.bh_hasEnderChestGear()
                 || !EventHooks.canEntityGrief(level, horse) || BhAbility.ANDALUSIAN_FARM.tier(data) < 1) {
             return null;

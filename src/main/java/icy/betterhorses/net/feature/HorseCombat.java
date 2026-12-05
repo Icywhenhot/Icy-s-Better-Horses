@@ -9,6 +9,7 @@ import icy.betterhorses.net.BhDamageTypes;
 import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.BhHorseAttributes;
 import icy.betterhorses.net.BhBreedData;
+import icy.betterhorses.net.BhHorseTraits;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.registry.ArchetypeType;
 import icy.betterhorses.net.registry.BhContent;
@@ -144,7 +145,7 @@ public final class HorseCombat implements HorseFeature {
         }
 
         ArchetypeType arch = BhBreedData.of(breedKey).archetype();
-        float dmg = damage(horse, arch.bashDamage(),
+        float dmg = damage(horse, arch.bashDamage(BhHorseTraits.bondTier(data.bh_getBond())),
                 charge(flat.length()) * wind() * momentum(breedKey, data));
         DamageSource src = level.damageSources().source(BhDamageTypes.HORSE_BASH, horse, rider);
         Vec3 dir = flat.normalize();
@@ -321,14 +322,14 @@ public final class HorseCombat implements HorseFeature {
         ArchetypeType arch = BhBreedData.of(data.bh_getBreedKey()).archetype();
         data.bh_setKickTicks(KICK_TICKS);
         hit(level, horse, data, target, BhDamageTypes.HORSE_KICK,
-                damage(horse, arch.kickDamage(), 1.0D), arch.bashKnockback() * 0.5D);
+                damage(horse, arch.kickDamage(BhHorseTraits.bondTier(data.bh_getBond())), 1.0D), arch.bashKnockback() * 0.5D);
     }
 
     public static void chargeStrike(ServerLevel level, AbstractHorse horse, IHorseData data,
                                     LivingEntity target) {
         ArchetypeType arch = BhBreedData.of(data.bh_getBreedKey()).archetype();
         hit(level, horse, data, target, BhDamageTypes.HORSE_BASH,
-                damage(horse, arch.bashDamage(), LOOSE_CHARGE), arch.bashKnockback());
+                damage(horse, arch.bashDamage(BhHorseTraits.bondTier(data.bh_getBond())), LOOSE_CHARGE), arch.bashKnockback());
     }
 
     private static float damage(AbstractHorse horse, double mult, double scale) {

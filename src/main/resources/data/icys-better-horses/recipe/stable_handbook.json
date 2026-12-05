@@ -1,10 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:mod_loaded",
-      "modid": "modonomicon"
-    }
-  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
@@ -16,10 +10,7 @@
     }
   ],
   "result": {
-    "id": "modonomicon:modonomicon",
-    "count": 1,
-    "components": {
-      "modonomicon:book_id": "icys-better-horses:stable_handbook"
-    }
+    "id": "icys-better-horses:stable_handbook",
+    "count": 1
   }
 }

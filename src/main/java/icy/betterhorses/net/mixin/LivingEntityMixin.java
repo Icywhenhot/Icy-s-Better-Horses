@@ -35,6 +35,8 @@ public abstract class LivingEntityMixin extends Entity {
         }
     }
 
+    @Unique private static final float BH_AIR_MOMENTUM = 0.198F;
+
     @Unique private boolean bh_triggerHorseMedkitAfterDamage = false;
 
     protected LivingEntityMixin(EntityType<?> entityType, Level level) {
@@ -46,6 +48,15 @@ public abstract class LivingEntityMixin extends Entity {
 
     @Shadow
     protected abstract float getDamageAfterMagicAbsorb(DamageSource source, float amount);
+
+    @Inject(method = "getFlyingSpeed", at = @At("RETURN"), cancellable = true)
+    private void bh_carryMomentumInAir(CallbackInfoReturnable<Float> cir) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (self instanceof AbstractHorse horse && BhHorseKind.managed(horse)
+                && horse.getControllingPassenger() instanceof Player) {
+            cir.setReturnValue(horse.getSpeed() * BH_AIR_MOMENTUM);
+        }
+    }
 
     @Inject(method = "canBeAffected", at = @At("HEAD"), cancellable = true)
     private void bh_refuseBadEffects(MobEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
