@@ -4,33 +4,27 @@ import icy.betterhorses.net.client.BhClientCaches;
 
 import icy.betterhorses.net.HorseStabilizerState;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import icy.betterhorses.net.anim.BonePose;
+import icy.betterhorses.net.anim.Clip;
+import icy.betterhorses.net.anim.ClipPlayer;
+import icy.betterhorses.net.anim.Sequence;
 import org.jetbrains.annotations.Nullable;
-import icy.lib.gecko.animatable.GeoAnimatable;
-import icy.lib.gecko.animatable.instance.AnimatableInstanceCache;
-import icy.lib.gecko.animatable.manager.AnimatableManager;
-import icy.lib.gecko.animation.AnimationController;
-import icy.lib.gecko.animation.RawAnimation;
-import icy.lib.gecko.animation.object.LoopType;
-import icy.lib.gecko.animation.object.PlayState;
-import icy.lib.gecko.animation.state.AnimationTest;
-import icy.lib.gecko.util.GeckoLibUtil;
 
-import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.WeakHashMap;
+import java.util.function.Function;
 
-public final class HorseStabilizerAnimatable implements GeoAnimatable {
-    private static final RawAnimation DEPLOY_AND_GLIDE = RawAnimation.begin()
-            .then("animation", LoopType.PLAY_ONCE)
-            .thenLoop("wingflap");
-    private static final RawAnimation GLIDE_LOOP = RawAnimation.begin().thenLoop("wingflap");
+public final class HorseStabilizerAnimatable {
+    private static final Sequence DEPLOY_AND_GLIDE = Sequence.of("animation", Sequence.Loop.ONCE)
+            .then("wingflap", Sequence.Loop.LOOP);
+    private static final Sequence GLIDE_LOOP = Sequence.loop("wingflap");
     private static final Map<AbstractHorse, HorseStabilizerAnimatable> INSTANCES = new WeakHashMap<>();
 
     private static final Map<Integer, HorseStabilizerAnimatable> BY_ID = new HashMap<>();
 
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final AnimationController<HorseStabilizerAnimatable> controller =
-            new AnimationController<>("stabilizer", 0, this::animationPredicate);
+    private final ClipPlayer player = new ClipPlayer();
 
     private @Nullable AbstractHorse horse;
     private HorseStabilizerState state = HorseStabilizerState.CLOSED;
@@ -65,10 +59,10 @@ public final class HorseStabilizerAnimatable implements GeoAnimatable {
         boolean nextActive = state != HorseStabilizerState.CLOSED;
         if (nextActive && !this.active) {
             this.deploySequenceRequested = true;
-            this.controller.reset();
+            this.player.reset();
         } else if (!nextActive && this.active) {
             this.deploySequenceRequested = false;
-            this.controller.reset();
+            this.player.reset();
         }
 
         this.active = nextActive;
@@ -83,31 +77,26 @@ public final class HorseStabilizerAnimatable implements GeoAnimatable {
         return this.state;
     }
 
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(this.controller);
+    public void animate(double age, float partialTick, boolean frozen, Function<String, Clip> clips, BonePose pose) {
+        this.player.process(age, partialTick, frozen, clips, this::decide);
+        this.player.pose(pose);
     }
 
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.cache;
-    }
-
-    private PlayState animationPredicate(AnimationTest<HorseStabilizerAnimatable> test) {
+    private boolean decide(ClipPlayer player) {
         if (!this.active) {
-            return PlayState.STOP;
+            return false;
         }
 
         if (this.deploySequenceRequested) {
             this.deploySequenceRequested = false;
-            return test.setAndContinue(DEPLOY_AND_GLIDE);
+            return player.play(DEPLOY_AND_GLIDE);
         }
 
-        if (!test.isCurrentAnimation(DEPLOY_AND_GLIDE) && !test.isCurrentAnimation(GLIDE_LOOP)) {
-            return test.setAndContinue(GLIDE_LOOP);
+        if (!Objects.equals(player.current(), DEPLOY_AND_GLIDE) && !Objects.equals(player.current(), GLIDE_LOOP)) {
+            return player.play(GLIDE_LOOP);
         }
 
-        return PlayState.CONTINUE;
+        return true;
     }
 
     static {

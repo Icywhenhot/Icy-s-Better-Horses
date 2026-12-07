@@ -14,6 +14,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import icy.betterhorses.net.entity.Bandit;
 import icy.betterhorses.net.entity.BhBreedHorse;
 import icy.betterhorses.net.registry.BhRegistries;
 import icy.betterhorses.net.registry.BreedCoatSet;
@@ -21,6 +22,7 @@ import icy.betterhorses.net.registry.BreedType;
 import icy.betterhorses.net.registry.GenderType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -30,6 +32,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -38,6 +41,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -148,6 +152,11 @@ public final class BhHorseCommands {
                                         .suggests(BhHorseCommands::suggestOptions)
                                         .executes(context -> spawn(context,
                                                 StringArgumentType.getString(context, "options"))))))
+                .then(Commands.literal("bandits")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .executes(context -> bandits(context, 4))
+                        .then(Commands.argument("size", IntegerArgumentType.integer(1, 12))
+                                .executes(context -> bandits(context, IntegerArgumentType.getInteger(context, "size")))))
                 .then(Commands.literal("coats")
                         .executes(context -> listCoats(context, implicitHorse(context.getSource())))
                         .then(Commands.argument("breed", IdentifierArgument.id())
@@ -348,6 +357,39 @@ public final class BhHorseCommands {
         if (IHorseData.of(horse).bh_isOwned()) {
             HorseTracker.register(horse);
         }
+    }
+
+    private static int bandits(CommandContext<CommandSourceStack> context, int size) {
+        CommandSourceStack source = context.getSource();
+        ServerLevel level = source.getLevel();
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            source.sendFailure(Component.translatable(MSG + "bandits_peaceful"));
+            return 0;
+        }
+        Vec3 look = Vec3.directionFromRotation(0.0F, source.getRotation().y);
+        Vec3 at = source.getPosition().add(look.scale(16.0D));
+        int spawned = 0;
+        for (int i = 0; i < size; i++) {
+            int x = (int) Math.floor(at.x) + (i == 0 ? 0 : level.getRandom().nextInt(7) - 3);
+            int z = (int) Math.floor(at.z) + (i == 0 ? 0 : level.getRandom().nextInt(7) - 3);
+            BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+            Bandit bandit = ModEntities.BANDIT.create(level, EntitySpawnReason.PATROL);
+            if (bandit == null) {
+                continue;
+            }
+            if (i == 0) {
+                bandit.setPatrolLeader(true);
+                bandit.findPatrolTarget();
+            }
+            bandit.snapTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, source.getRotation().y + 180.0F, 0.0F);
+            bandit.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.PATROL, null);
+            level.addFreshEntityWithPassengers(bandit);
+            spawned++;
+        }
+        int count = spawned;
+        source.sendSuccess(() -> Component.translatable(MSG + "bandits", count,
+                (int) Math.floor(at.x), (int) Math.floor(at.y), (int) Math.floor(at.z)), true);
+        return count;
     }
 
     private static int spawn(CommandContext<CommandSourceStack> context, String options)

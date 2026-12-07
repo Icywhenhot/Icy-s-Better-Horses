@@ -9,6 +9,7 @@ import java.util.function.Function;
 
 public final class BhModelLayers {
 
+    public static final ModelLayerLocation BANDIT = layer("bandit", "main");
     public static final ModelLayerLocation LARGE_UNDEAD_HORSE = layer("large_undead_horse", "main");
     public static final ModelLayerLocation MEDIUM_UNDEAD_HORSE = layer("medium_undead_horse", "main");
     public static final ModelLayerLocation SMALL_UNDEAD_HORSE = layer("small_undead_horse", "main");
@@ -241,6 +242,7 @@ public final class BhModelLayers {
 
     public static void register() {
         BhHorseshoes.register();
+        ModelLayerRegistry.registerModelLayer(BANDIT, BanditGeometry::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(LARGE_UNDEAD_HORSE, LargeUndeadHorseGeometry::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(MEDIUM_UNDEAD_HORSE, MediumUndeadHorseGeometry::createBodyLayer);
         ModelLayerRegistry.registerModelLayer(SMALL_UNDEAD_HORSE, SmallUndeadHorseGeometry::createBodyLayer);

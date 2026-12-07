@@ -8,6 +8,7 @@ import icy.betterhorses.net.client.HorseInfoScreen;
 import icy.betterhorses.net.client.HorseRosterScreen;
 import icy.betterhorses.net.client.HorseStabilizerSoundController;
 import icy.betterhorses.net.client.RadialMenuScreen;
+import icy.betterhorses.net.client.render.BanditRenderer;
 import icy.betterhorses.net.client.render.BhModelLayers;
 import icy.betterhorses.net.client.render.BhJumpClips;
 import icy.betterhorses.net.client.render.BhBreedCarpets;
@@ -28,6 +29,7 @@ import icy.betterhorses.net.client.render.TarpanHorseRenderer;
 import icy.betterhorses.net.client.render.ClydesdaleHorseRenderer;
 import icy.betterhorses.net.client.render.ShireHorseRenderer;
 import icy.betterhorses.net.client.render.HorseCartRenderer;
+import icy.betterhorses.net.client.render.rig.RigAssets;
 import icy.betterhorses.net.client.render.HaflingerHorseRenderer;
 import icy.betterhorses.net.client.render.IcelandicHorseRenderer;
 import icy.betterhorses.net.client.render.MediumHorseRenderer;
@@ -65,7 +67,6 @@ import icy.betterhorses.net.client.BhHandbookPreview;
 import icy.betterhorses.net.client.BhHandbookNotes;
 import icy.betterhorses.net.client.BhModMenuIntegration;
 import icy.lib.IcyBooks;
-import icy.lib.gecko.cache.GeckoLibResources;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.locale.Language;
@@ -114,7 +115,6 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        GeckoLibResources.registerNamespace(IcysBetterHorses.MOD_ID);
         IcyBooks.preview(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "breed_preview"), new BhHandbookPreview());
         IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhHandbookPreview::stamps);
         IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhHandbookNotes::fill);
@@ -188,6 +188,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
         RiderPanel.register();
 
         EntityRendererRegistry.register(ModEntities.HORSE_CART, HorseCartRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BANDIT, BanditRenderer::new);
         MenuScreens.register(ModMenus.CART, CartScreen::new);
 
         BhModelLayers.register();
@@ -195,6 +196,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
         BhNamedCoats.register();
         BhBreedCarpets.register();
         BhJumpClips.register();
+        RigAssets.register();
         EntityRendererRegistry.register(ModEntities.LARGE_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
                 BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));

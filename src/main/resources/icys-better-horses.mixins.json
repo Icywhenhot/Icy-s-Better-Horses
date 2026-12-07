@@ -4,6 +4,9 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"AbstractHorseMixin",
+		"NpcRiderMixin",
+		"PatrolSpawnerMixin",
+		"ProjectileMixin",
 		"AnimalMixin",
 		"EquineBreedingMixin",
 		"AbstractChestedHorseCreativeTamingMixin",

@@ -14,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.equipment.Equippable;
@@ -186,6 +187,16 @@ public final class ModItems {
             HUSK_HORSE_SPAWN_EGG,
             DROWNED_HORSE_SPAWN_EGG);
 
+    public static final Item BLACK_COWBOY_HAT = register("black_cowboy_hat",
+            new Item(itemProperties("black_cowboy_hat").stacksTo(1).equippable(EquipmentSlot.HEAD)));
+
+    public static final Item BROWN_COWBOY_HAT = register("brown_cowboy_hat",
+            new Item(itemProperties("brown_cowboy_hat").stacksTo(1).equippable(EquipmentSlot.HEAD)));
+
+    public static final Item BANDIT_SPAWN_EGG = register("bandit_spawn_egg",
+            new SpawnEggItem(itemProperties("bandit_spawn_egg")
+                    .spawnEgg(ModEntities.BANDIT)));
+
     public static final List<Item> BREED_SPAWN_EGGS = List.of(
             ICELANDIC_HORSE_SPAWN_EGG,
             FRIESIAN_HORSE_SPAWN_EGG,
@@ -232,6 +243,9 @@ public final class ModItems {
                         entries.accept(STABLE_HANDBOOK);
                         BREED_SPAWN_EGGS.forEach(entries::accept);
                         UNDEAD_VARIANT_EGGS.forEach(entries::accept);
+                        entries.accept(BLACK_COWBOY_HAT);
+                        entries.accept(BROWN_COWBOY_HAT);
+                        entries.accept(BANDIT_SPAWN_EGG);
                     })
                     .build());
 
@@ -255,6 +269,7 @@ public final class ModItems {
         };
         BREED_SPAWN_EGGS.forEach(egg -> DispenserBlock.registerBehavior(egg, spawn));
         UNDEAD_VARIANT_EGGS.forEach(egg -> DispenserBlock.registerBehavior(egg, spawn));
+        DispenserBlock.registerBehavior(BANDIT_SPAWN_EGG, spawn);
     }
 
     public static void init() {

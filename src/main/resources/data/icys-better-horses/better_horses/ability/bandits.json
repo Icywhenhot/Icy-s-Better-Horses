@@ -1,0 +1,12 @@
+{
+  "patrol_chance": 0.5,
+  "armor_chance": 0.4,
+  "leather_weight": 40,
+  "copper_weight": 25,
+  "iron_weight": 20,
+  "gold_weight": 12,
+  "diamond_weight": 3,
+  "ring_radius": 3.5,
+  "hat_drop_chance": 0.05,
+  "charge_cooldown": 160
+}
