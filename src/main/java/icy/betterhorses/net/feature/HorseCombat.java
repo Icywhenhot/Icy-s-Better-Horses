@@ -15,6 +15,7 @@ import icy.betterhorses.net.registry.ArchetypeType;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.registry.BreedType;
 import icy.betterhorses.net.network.HorseChargeShakePayload;
+import icy.betterhorses.net.tuning.Tune;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -23,8 +24,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -35,6 +38,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -72,6 +76,8 @@ public final class HorseCombat implements HorseFeature {
     private static final double TURN_TOLERANCE = 6.0D;
 
     private static final Set<UUID> chargeOff = ConcurrentHashMap.newKeySet();
+
+    public static final Tune DISMOUNT = Tune.of("horse_charge", "dismount_chance", 0.5D).within(0.0D, 1.0D);
 
     private int cooldown;
     private int straight;
@@ -153,8 +159,10 @@ public final class HorseCombat implements HorseFeature {
         int fire = HoofEnchants.level(data, Enchantments.FIRE_ASPECT);
         int kb = HoofEnchants.level(data, Enchantments.KNOCKBACK);
         boolean killed = false;
+        Set<Entity> unseated = new HashSet<>();
         for (LivingEntity target : hit) {
             target.hurtServer(level, src, dmg);
+            unseat(target, horse.getRandom(), unseated);
             if (fire > 0) target.igniteForSeconds(4.0F * fire);
             shove(target, dir, arch.bashKnockback(), kb);
             killed |= target.isDeadOrDying();
@@ -330,6 +338,15 @@ public final class HorseCombat implements HorseFeature {
         ArchetypeType arch = BhBreedData.of(data.bh_getBreedKey()).archetype();
         hit(level, horse, data, target, BhDamageTypes.HORSE_BASH,
                 damage(horse, arch.bashDamage(BhHorseTraits.bondTier(data.bh_getBond())), LOOSE_CHARGE), arch.bashKnockback());
+        unseat(target, horse.getRandom(), new HashSet<>());
+    }
+
+    private static void unseat(LivingEntity target, RandomSource random, Set<Entity> done) {
+        Entity rider = target.isPassenger() ? target : target.getFirstPassenger();
+        if (rider == null || !done.add(rider) || random.nextDouble() >= DISMOUNT.get()) {
+            return;
+        }
+        rider.stopRiding();
     }
 
     private static float damage(AbstractHorse horse, double mult, double scale) {

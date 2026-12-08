@@ -22,6 +22,7 @@ import icy.betterhorses.net.entity.BhBreedHorse;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityTypes;
@@ -30,6 +31,7 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -66,17 +68,27 @@ public abstract class LivingEntityMixin extends Entity {
 
     @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
     private void bh_sidestep(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (Sidestep.dodges((LivingEntity) (Object) this, source)) {
+        if (!this.bh_turnedAway(level, source) && Sidestep.dodges((LivingEntity) (Object) this, source)) {
             cir.setReturnValue(false);
         }
     }
 
     @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
     private float bh_scaleIncoming(float amount, ServerLevel level, DamageSource source) {
+        if (this.bh_turnedAway(level, source)) {
+            return amount;
+        }
         LivingEntity self = (LivingEntity) (Object) this;
         float scaled = amount * ThickHide.damageScale(self, source) * MammothWorker.resistanceScale(self)
                 * RottenRations.damageScale(self, source);
         return Fury.hurt(self, source, scaled);
+    }
+
+    @Unique
+    private boolean bh_turnedAway(ServerLevel level, DamageSource source) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        return self.isInvulnerableTo(level, source) || self.isDeadOrDying()
+                || source.is(DamageTypeTags.IS_FIRE) && self.hasEffect(MobEffects.FIRE_RESISTANCE);
     }
 
     @Inject(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At("HEAD"), cancellable = true)

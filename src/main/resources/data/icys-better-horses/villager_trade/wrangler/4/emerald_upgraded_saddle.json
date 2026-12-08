@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "icys-better-horses:upgraded_saddle"
+  },
+  "max_uses": 3,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 16
+  },
+  "xp": 15
+}

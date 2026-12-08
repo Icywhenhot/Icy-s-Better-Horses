@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "minecraft:lead"
+  },
+  "max_uses": 12,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 3
+  },
+  "xp": 1
+}

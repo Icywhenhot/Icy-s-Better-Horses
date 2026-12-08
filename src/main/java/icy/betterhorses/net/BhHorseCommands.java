@@ -34,6 +34,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.core.Holder;
@@ -157,6 +160,9 @@ public final class BhHorseCommands {
                         .executes(context -> bandits(context, 4))
                         .then(Commands.argument("size", IntegerArgumentType.integer(1, 12))
                                 .executes(context -> bandits(context, IntegerArgumentType.getInteger(context, "size")))))
+                .then(Commands.literal("wrangler")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .executes(BhHorseCommands::wranglerYard))
                 .then(Commands.literal("coats")
                         .executes(context -> listCoats(context, implicitHorse(context.getSource())))
                         .then(Commands.argument("breed", IdentifierArgument.id())
@@ -357,6 +363,41 @@ public final class BhHorseCommands {
         if (IHorseData.of(horse).bh_isOwned()) {
             HorseTracker.register(horse);
         }
+    }
+
+    private static int wranglerYard(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerLevel level = source.getLevel();
+        Vec3 look = Vec3.directionFromRotation(0.0F, source.getRotation().y);
+        Vec3 side = new Vec3(-look.z, 0.0D, look.x);
+        Vec3 at = source.getPosition().add(look.scale(6.0D));
+        BlockPos base = ground(level, at);
+        Villager villager = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+        if (villager == null) {
+            throw new IllegalStateException("no villager");
+        }
+        villager.snapTo(base.getX() + 0.5D, base.getY(), base.getZ() + 0.5D, 0.0F, 0.0F);
+        villager.finalizeSpawn(level, level.getCurrentDifficultyAt(base), EntitySpawnReason.COMMAND, null);
+        level.addFreshEntity(villager);
+        level.setBlockAndUpdate(ground(level, at.add(side.scale(2.0D))), ModBlocks.SADDLE_RACK.defaultBlockState());
+        for (int i = -1; i <= 1; i++) {
+            BlockPos spot = ground(level, at.add(look.scale(5.0D)).add(side.scale(i * 3.0D)));
+            AbstractHorse horse = Bandits.breedFor(level, spot, level.getRandom()).create(level, EntitySpawnReason.COMMAND);
+            if (horse == null) {
+                continue;
+            }
+            horse.snapTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, level.getRandom().nextFloat() * 360.0F, 0.0F);
+            horse.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.COMMAND, null);
+            horse.addTag(Wrangler.STOCK_TAG);
+            level.addFreshEntity(horse);
+        }
+        source.sendSuccess(() -> Component.translatable(MSG + "wrangler", base.getX(), base.getY(), base.getZ()), true);
+        return 1;
+    }
+
+    private static BlockPos ground(ServerLevel level, Vec3 at) {
+        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                new BlockPos((int) Math.floor(at.x), 0, (int) Math.floor(at.z)));
     }
 
     private static int bandits(CommandContext<CommandSourceStack> context, int size) {

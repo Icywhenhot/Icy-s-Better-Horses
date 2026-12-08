@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.equipment.Equippable;
@@ -193,6 +194,12 @@ public final class ModItems {
     public static final Item BROWN_COWBOY_HAT = register("brown_cowboy_hat",
             new Item(itemProperties("brown_cowboy_hat").stacksTo(1).equippable(EquipmentSlot.HEAD)));
 
+    public static final Item SADDLE_RACK = register("saddle_rack",
+            new BlockItem(ModBlocks.SADDLE_RACK, itemProperties("saddle_rack").useBlockDescriptionPrefix()));
+
+    public static final Item BILL_OF_SALE = register("bill_of_sale",
+            new Item(itemProperties("bill_of_sale").stacksTo(1)));
+
     public static final Item BANDIT_SPAWN_EGG = register("bandit_spawn_egg",
             new SpawnEggItem(itemProperties("bandit_spawn_egg")
                     .spawnEgg(ModEntities.BANDIT)));
@@ -243,6 +250,7 @@ public final class ModItems {
                         entries.accept(STABLE_HANDBOOK);
                         BREED_SPAWN_EGGS.forEach(entries::accept);
                         UNDEAD_VARIANT_EGGS.forEach(entries::accept);
+                        entries.accept(SADDLE_RACK);
                         entries.accept(BLACK_COWBOY_HAT);
                         entries.accept(BROWN_COWBOY_HAT);
                         entries.accept(BANDIT_SPAWN_EGG);

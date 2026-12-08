@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "minecraft:hay_block",
+    "count": 2
+  },
+  "max_uses": 12,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald"
+  },
+  "xp": 5
+}

@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "icys-better-horses:horse_stabilizer_gear"
+  },
+  "max_uses": 2,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 28
+  },
+  "xp": 30
+}

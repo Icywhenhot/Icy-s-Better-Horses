@@ -80,6 +80,7 @@ public class IcysBetterHorses implements ModInitializer {
         BhConfig.load();
         ModBlocks.init();
         ModEntities.init();
+        Wrangler.register();
         ModItems.init();
         ModItems.registerEggDispensing();
         DefaultItemComponentEvents.MODIFY.register(context -> {

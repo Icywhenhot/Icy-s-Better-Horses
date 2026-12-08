@@ -1,5 +1,6 @@
 package icy.betterhorses.net;
 
+import icy.betterhorses.net.entity.Bandit;
 import icy.betterhorses.net.entity.BhBreedHorse;
 import icy.betterhorses.net.registry.BhBreeds;
 import icy.betterhorses.net.tuning.Tune;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.raid.Raid;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,6 +35,9 @@ public final class Bandits {
     private static final Tune DIAMOND = Tune.of("bandits", "diamond_weight", 3.0D).within(0.0D, 1000.0D);
     public static final Tune RING = Tune.of("bandits", "ring_radius", 3.5D).within(2.0D, 12.0D);
     public static final Tune HAT_DROP = Tune.of("bandits", "hat_drop_chance", 0.05D).within(0.0D, 1.0D);
+    public static final Tune RAID_BANDITS = Tune.of("bandits", "raid_bandits_per_wave", 2.0D).within(0.0D, 12.0D);
+    public static final Tune RAID_FIRST_WAVE = Tune.of("bandits", "raid_first_wave", 2.0D).within(1.0D, 10.0D);
+    public static final Tune RAID_LEADER = Tune.of("bandits", "raid_leader_chance", 0.3D).within(0.0D, 1.0D);
     public static final Tune CHARGE_COOLDOWN = Tune.of("bandits", "charge_cooldown", 160.0D).within(20.0D, 6000.0D);
 
     public static final String MOUNT_TAG = "icys-better-horses.bandit_mount";
@@ -66,10 +71,11 @@ public final class Bandits {
                     Raid.getOminousBannerInstance(level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
         }
         horse.addTag(MOUNT_TAG);
+        ((IBanditHorse) horse).bh_setBanditHorse(true);
         return horse;
     }
 
-    private static EntityType<? extends BhBreedHorse> breedFor(ServerLevel level, BlockPos pos, RandomSource random) {
+    public static EntityType<? extends BhBreedHorse> breedFor(ServerLevel level, BlockPos pos, RandomSource random) {
         HorseBreed breed = HorseBreed.pickForBiome(level.getBiome(pos), random);
         if (breed == null || breed.isWild()) {
             breed = HorseBreed.anySpawning(random);
@@ -101,6 +107,36 @@ public final class Bandits {
             }
         }
         return items[items.length - 1];
+    }
+
+    public static void joinWave(Raid raid, ServerLevel level, BlockPos pos, int wave) {
+        if (wave < RAID_FIRST_WAVE.ticks()) {
+            return;
+        }
+        boolean lead = level.getRandom().nextDouble() < RAID_LEADER.get();
+        for (int i = 0; i < RAID_BANDITS.ticks(); i++) {
+            Bandit bandit = ModEntities.BANDIT.create(level, EntitySpawnReason.EVENT);
+            if (bandit == null) {
+                continue;
+            }
+            if (i == 0 && lead) {
+                Raider old = raid.getLeader(wave);
+                ItemStack banner = Raid.getOminousBannerInstance(level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN));
+                if (old != null) {
+                    old.setPatrolLeader(false);
+                    if (ItemStack.matches(old.getItemBySlot(EquipmentSlot.HEAD), banner)) {
+                        old.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                    }
+                }
+                bandit.setPatrolLeader(true);
+                raid.setLeader(wave, bandit);
+            }
+            raid.joinRaid(level, wave, bandit, pos, false);
+        }
+    }
+
+    public static boolean isFeral(AbstractHorse horse) {
+        return !horse.isTamed() && ((IBanditHorse) horse).bh_isBanditHorse();
     }
 
     public static boolean isMount(AbstractHorse horse) {

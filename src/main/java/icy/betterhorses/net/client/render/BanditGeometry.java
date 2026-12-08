@@ -21,11 +21,11 @@ public final class BanditGeometry {
         PartDefinition head = root.addOrReplaceChild(
                 "head",
                 CubeListBuilder.create()
-                        .texOffs(28, 23).addBox(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F)
-                        .texOffs(28, 13).addBox(-6.5F, -10.5F, -4.5F, 13.0F, 1.0F, 9.0F)
-                        .texOffs(0, 90).addBox(-6.5F, -14.5F, -4.5F, 13.0F, 5.0F, 9.0F, new CubeDeformation(0.01F))
-                        .texOffs(44, 0).addBox(-3.5F, -16.5F, -2.5F, 7.0F, 6.0F, 5.0F, new CubeDeformation(0.1F))
-                        .texOffs(77, 47).addBox(-3.5F, -16.5F, -2.5F, 7.0F, 6.0F, 5.0F)
+                        .texOffs(28, 25).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
+                        .texOffs(28, 13).addBox(-6.5F, -8.5F, -4.5F, 13.0F, 1.0F, 9.0F)
+                        .texOffs(0, 90).addBox(-6.5F, -12.5F, -4.5F, 13.0F, 5.0F, 9.0F, new CubeDeformation(0.01F))
+                        .texOffs(44, 0).addBox(-3.5F, -14.5F, -2.5F, 7.0F, 6.0F, 5.0F, new CubeDeformation(0.1F))
+                        .texOffs(77, 47).addBox(-3.5F, -14.5F, -2.5F, 7.0F, 6.0F, 5.0F)
                         .texOffs(0, 41).addBox(-4.5F, -2.5F, -4.5F, 9.0F, 3.0F, 9.0F)
                         .texOffs(32, 59).addBox(-1.0F, -3.0F, -6.0F, 2.0F, 4.0F, 2.0F)
                         .texOffs(40, 59).addBox(-1.0F, -3.0F, -6.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(0.1F)),

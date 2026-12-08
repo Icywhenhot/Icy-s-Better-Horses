@@ -1,0 +1,8 @@
+{
+  "bill_min_price": 40,
+  "bill_max_price": 64,
+  "stock_quality": 0.6,
+  "pen_step_height": 1.0,
+  "restock_days": 2,
+  "house_weight": 16
+}
