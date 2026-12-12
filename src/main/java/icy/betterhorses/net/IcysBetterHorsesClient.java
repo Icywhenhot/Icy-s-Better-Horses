@@ -10,6 +10,7 @@ import icy.betterhorses.net.client.HorseStabilizerSoundController;
 import icy.betterhorses.net.client.RadialMenuScreen;
 import icy.betterhorses.net.client.render.BanditRenderer;
 import icy.betterhorses.net.client.render.BhModelLayers;
+import icy.betterhorses.net.client.render.CowboyGearRenderer;
 import icy.betterhorses.net.client.render.BhJumpClips;
 import icy.betterhorses.net.client.render.BhBreedCarpets;
 import icy.betterhorses.net.client.render.BhNamedCoats;
@@ -55,6 +56,7 @@ import icy.betterhorses.net.network.TrustSyncPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import icy.betterhorses.net.client.StagecoachCarry;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -192,6 +194,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.CART, CartScreen::new);
 
         BhModelLayers.register();
+        CowboyGearRenderer.register();
         BhTackTextures.register();
         BhNamedCoats.register();
         BhBreedCarpets.register();
@@ -332,6 +335,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
+        ClientTickEvents.END_CLIENT_TICK.register(StagecoachCarry::tick);
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
             if (!id.getNamespace().equals(IcysBetterHorses.MOD_ID) || lines.isEmpty()) {

@@ -2,6 +2,7 @@ package icy.betterhorses.net.mixin;
 
 import icy.betterhorses.net.IWranglerYard;
 import icy.betterhorses.net.Wrangler;
+import icy.betterhorses.net.WranglerRider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -37,6 +38,13 @@ public abstract class WranglerVillagerMixin implements IWranglerYard {
     @Override
     public void bh_setLastRestock(long time) {
         bh_lastRestock = time;
+    }
+
+    @Inject(method = "customServerAiStep", at = @At("HEAD"), cancellable = true)
+    private void bh_rideOrFight(ServerLevel level, CallbackInfo ci) {
+        if (WranglerRider.tick((Villager) (Object) this, level)) {
+            ci.cancel();
+        }
     }
 
     @Inject(method = "customServerAiStep", at = @At("TAIL"))

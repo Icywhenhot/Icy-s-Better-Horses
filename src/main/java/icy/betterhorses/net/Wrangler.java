@@ -31,6 +31,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.util.RandomSource;
+import icy.betterhorses.net.registry.BhBreeds;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -41,7 +44,10 @@ import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -68,6 +74,10 @@ public final class Wrangler {
     private static final Tune MIN_PRICE = Tune.of("wrangler", "bill_min_price", 40.0D).within(1.0D, 64.0D);
     private static final Tune MAX_PRICE = Tune.of("wrangler", "bill_max_price", 64.0D).within(1.0D, 64.0D);
     private static final Tune QUALITY = Tune.of("wrangler", "stock_quality", 0.6D).within(0.0D, 1.0D);
+    private static final Tune MASTER_QUALITY = Tune.of("wrangler", "master_stock_quality", 0.9D).within(0.0D, 1.0D);
+    private static final Tune HORSE_WEIGHT = Tune.of("wrangler", "stock_horse_weight", 2.0D).within(0.0D, 100.0D);
+    private static final Tune DONKEY_WEIGHT = Tune.of("wrangler", "stock_donkey_weight", 1.0D).within(0.0D, 100.0D);
+    private static final Tune MULE_WEIGHT = Tune.of("wrangler", "stock_mule_weight", 1.0D).within(0.0D, 100.0D);
     private static final Tune PEN_STEP = Tune.of("wrangler", "pen_step_height", 1.0D).within(0.5D, 3.0D);
     private static final Tune HOUSE_WEIGHT = Tune.of("wrangler", "house_weight", 16.0D).within(0.0D, 200.0D);
     private static final Tune RESTOCK_DAYS = Tune.of("wrangler", "restock_days", 2.0D).within(0.05D, 100.0D);
@@ -78,6 +88,7 @@ public final class Wrangler {
     private static final String BILL_HORSE = "BH_Horse";
     private static final String HOUSE = "village/plains/houses/wrangler_house";
     private static final String DESERT_HOUSE = "village/desert/houses/wrangler_house";
+    private static final String SAVANNA_HOUSE = "village/savanna/houses/wrangler_house";
     private static final double SPEED_FACTOR = 43.2D;
     private static final String PEN_KEY = "for_sale";
 
@@ -118,6 +129,7 @@ public final class Wrangler {
         }
         addHouse(server, "village/plains/houses", HOUSE, "mossify_10_percent", weight);
         addHouse(server, "village/desert/houses", DESERT_HOUSE, "empty", weight);
+        addHouse(server, "village/savanna/houses", SAVANNA_HOUSE, "empty", weight);
     }
 
     private static void addHouse(MinecraftServer server, String poolId, String path, String processor, int weight) {
@@ -149,7 +161,7 @@ public final class Wrangler {
         return ((IForSale) horse).bh_getSeller();
     }
 
-    private static boolean isWrangler(Villager villager) {
+    public static boolean isWrangler(Villager villager) {
         return villager.getVillagerData().profession().is(PROFESSION);
     }
 
@@ -168,18 +180,28 @@ public final class Wrangler {
             if (horse.isTamed() || seller(horse) != null) {
                 continue;
             }
-            ((IForSale) horse).bh_setSeller(villager.getUUID());
-            groom(horse);
-            remember(yard, horse.blockPosition());
+            BlockPos spot = horse.blockPosition();
+            AbstractHorse rolled = roll(villager, level, spot);
+            if (rolled != null) {
+                horse.discard();
+                level.addFreshEntity(rolled);
+            } else {
+                sell(villager, horse);
+            }
+            remember(yard, spot);
             if (yard.bh_lastRestock() == 0L) {
                 yard.bh_setLastRestock(now);
             }
         }
         List<AbstractHorse> stock = stock(villager, level);
         for (AbstractHorse horse : stock) {
-            corral(horse);
+            if (!WranglerRider.busy(horse)) {
+                WranglerRider.settle(horse);
+                corral(horse);
+            }
         }
         syncOffers(villager, stock);
+        syncOutfit(villager);
         restock(villager, yard, stock, level, now);
     }
 
@@ -194,7 +216,7 @@ public final class Wrangler {
         }
     }
 
-    private static List<AbstractHorse> stock(Villager villager, ServerLevel level) {
+    static List<AbstractHorse> stock(Villager villager, ServerLevel level) {
         UUID me = villager.getUUID();
         return level.getEntitiesOfClass(AbstractHorse.class, villager.getBoundingBox().inflate(STOCK_RADIUS),
                 h -> h.isAlive() && me.equals(seller(h)));
@@ -233,6 +255,43 @@ public final class Wrangler {
         }
     }
 
+    private static void syncOutfit(Villager villager) {
+        MerchantOffers offers = villager.getOffers();
+        int lvl = villager.getVillagerData().level();
+        outfit(offers, lvl, 2, ModItems.COWBOY_BOOTS, 6);
+        outfit(offers, lvl, 3, ModItems.CHAPS, 9);
+        outfit(offers, lvl, 3, ModItems.COWBOY_HAT, 12);
+        ItemStack poncho = new ItemStack(ModItems.PONCHO);
+        poncho.set(ModItems.PONCHO_COLOR, ponchoFor(villager.getVillagerData().type()));
+        outfit(offers, lvl, 4, poncho, 12);
+    }
+
+    private static DyeColor ponchoFor(Holder<VillagerType> type) {
+        if (type.is(VillagerType.DESERT)) return DyeColor.BROWN;
+        if (type.is(VillagerType.SAVANNA)) return DyeColor.YELLOW;
+        if (type.is(VillagerType.TAIGA)) return DyeColor.LIGHT_BLUE;
+        if (type.is(VillagerType.SNOW)) return DyeColor.WHITE;
+        if (type.is(VillagerType.JUNGLE)) return DyeColor.GREEN;
+        if (type.is(VillagerType.SWAMP)) return DyeColor.PURPLE;
+        return DyeColor.RED;
+    }
+
+    private static void outfit(MerchantOffers offers, int lvl, int need, Item item, int price) {
+        outfit(offers, lvl, need, new ItemStack(item), price);
+    }
+
+    private static void outfit(MerchantOffers offers, int lvl, int need, ItemStack sold, int price) {
+        if (lvl < need) {
+            return;
+        }
+        for (MerchantOffer offer : offers) {
+            if (offer.getResult().is(sold.getItem())) {
+                return;
+            }
+        }
+        offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, price), sold, 3, 10, 0.05F));
+    }
+
     private static void restock(Villager villager, IWranglerYard yard, List<AbstractHorse> stock, ServerLevel level, long now) {
         if (yard.bh_yard().isEmpty() || stock.size() >= yard.bh_yard().size()
                 || now - yard.bh_lastRestock() < Math.round(RESTOCK_DAYS.get() * 24000.0D)) {
@@ -249,25 +308,60 @@ public final class Wrangler {
             if (taken) {
                 continue;
             }
-            for (int attempt = 0; attempt < 6; attempt++) {
-                AbstractHorse horse = Bandits.breedFor(level, spot, villager.getRandom()).create(level, EntitySpawnReason.NATURAL);
-                if (horse == null) {
-                    return;
-                }
-                horse.snapTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, villager.getRandom().nextFloat() * 360.0F, 0.0F);
-                if (!level.noCollision(horse)) {
-                    horse.discard();
-                    continue;
-                }
-                horse.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.NATURAL, new AgeableMob.AgeableMobGroupData(false));
-                ((IForSale) horse).bh_setSeller(villager.getUUID());
-                groom(horse);
-                corral(horse);
+            AbstractHorse horse = roll(villager, level, spot);
+            if (horse != null) {
                 level.addFreshEntity(horse);
                 yard.bh_setLastRestock(now);
                 return;
             }
         }
+    }
+
+    private static @Nullable AbstractHorse roll(Villager villager, ServerLevel level, BlockPos spot) {
+        RandomSource random = villager.getRandom();
+        for (int attempt = 0; attempt < 6; attempt++) {
+            EntityType<? extends AbstractHorse> type = kindFor(level, spot, random);
+            AbstractHorse horse = type == null ? null : type.create(level, EntitySpawnReason.NATURAL);
+            if (horse == null) {
+                continue;
+            }
+            horse.snapTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
+            if (!level.noCollision(horse)) {
+                horse.discard();
+                continue;
+            }
+            horse.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.NATURAL, new AgeableMob.AgeableMobGroupData(false));
+            sell(villager, horse);
+            return horse;
+        }
+        return null;
+    }
+
+    private static @Nullable EntityType<? extends AbstractHorse> kindFor(ServerLevel level, BlockPos spot, RandomSource random) {
+        double horses = HORSE_WEIGHT.get();
+        double donkeys = DONKEY_WEIGHT.get();
+        double total = horses + donkeys + MULE_WEIGHT.get();
+        double pick = random.nextDouble() * total;
+        if (total <= 0.0D || pick < horses) {
+            return Bandits.breedFor(level, spot, random);
+        }
+        if (pick < horses + donkeys) {
+            return ModEntities.forBreed(BhBreeds.keyOf(HorseBreed.pickDonkey(level.getBiome(spot), random)));
+        }
+        return ModEntities.MULES.get(random.nextInt(ModEntities.MULES.size()));
+    }
+
+    private static void sell(Villager villager, AbstractHorse horse) {
+        ((IForSale) horse).bh_setSeller(villager.getUUID());
+        groom(horse, quality(villager));
+        corral(horse);
+    }
+
+    private static double quality(Villager villager) {
+        double novice = QUALITY.get();
+        double master = Math.max(novice, MASTER_QUALITY.get());
+        int lvl = Math.clamp(villager.getVillagerData().level(), 1, 5);
+        return novice + (master - novice) * (lvl - 1) / 4.0D;
     }
 
     private static double fraction(double value, double[] range) {
@@ -287,9 +381,8 @@ public final class Wrangler {
         return (int) Math.round(lo + (hi - lo) * band);
     }
 
-    private static void groom(AbstractHorse horse) {
+    private static void groom(AbstractHorse horse, double floor) {
         BhBreedData data = BhBreedData.of(IHorseData.of(horse).bh_getBreedKey());
-        double floor = QUALITY.get();
         setBase(horse, Attributes.MOVEMENT_SPEED, data.speedRange(), floor);
         setBase(horse, Attributes.JUMP_STRENGTH, data.jumpRange(), floor);
         setBase(horse, Attributes.MAX_HEALTH, data.healthRange(), floor);
@@ -305,7 +398,7 @@ public final class Wrangler {
         inst.setBaseValue(range[0] + (range[1] - range[0]) * pick);
     }
 
-    private static void corral(AbstractHorse horse) {
+    static void corral(AbstractHorse horse) {
         BhHorseAttributes.clear(horse, Attributes.STEP_HEIGHT, BhHorseAttributes.Source.ABILITY, PEN_KEY);
         double over = horse.getAttributeValue(Attributes.STEP_HEIGHT) - PEN_STEP.get();
         if (over > 0.0D) {

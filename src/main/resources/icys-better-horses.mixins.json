@@ -3,6 +3,10 @@
 	"package": "icy.betterhorses.net.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"StagecoachSpeedMixin",
+		"StagecoachCollisionMixin",
+		"StagecoachHorseMixin",
+		"CoachBedMixin",
 		"AbstractHorseMixin",
 		"RiderControlMixin",
 		"ForSaleMixin",
@@ -62,12 +66,16 @@
 		"PathNavigationIdleGaitMixin"
 	],
 	"client": [
+		"StagecoachWeatherMixin",
+		"StagecoachSplashMixin",
 		"AbstractContainerScreenAccessor",
 		"AbstractMountInventoryScreenAccessor",
 		"AbstractContainerScreenMixin",
 		"AbstractEquineModelMixin",
 		"AbstractHorseRendererMixin",
 		"CameraMixin",
+		"EntityRenderDispatcherWranglerMixin",
+		"EntityRenderersMixin",
 		"EquipmentLayerRendererMixin",
 		"EquineRenderStateMixin",
 		"GuiGraphicsExtractorAccessor",

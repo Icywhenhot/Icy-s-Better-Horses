@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "sombrero",
+  "ingredients": [
+    "icys-better-horses:sombrero"
+  ],
+  "result": {
+    "id": "icys-better-horses:cowboy_hat",
+    "count": 1
+  }
+}

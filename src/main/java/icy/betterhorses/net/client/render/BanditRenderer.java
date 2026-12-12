@@ -2,6 +2,7 @@ package icy.betterhorses.net.client.render;
 
 import icy.betterhorses.net.IcysBetterHorses;
 import icy.betterhorses.net.entity.Bandit;
+import icy.betterhorses.net.entity.BanditLook;
 import net.minecraft.client.model.monster.illager.IllagerModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.IllagerRenderer;
@@ -11,9 +12,13 @@ import net.minecraft.resources.Identifier;
 
 public class BanditRenderer extends IllagerRenderer<Bandit, BanditRenderer.State> {
 
-    private static final Identifier[] LOOKS = {
-            tex("bandit"), tex("bandit_brown_hat"), tex("bandit_brown_coat"), tex("bandit_brown"), tex("captain")
-    };
+    private static final Identifier[] LOOKS = new Identifier[BanditLook.values().length];
+
+    static {
+        for (BanditLook look : BanditLook.values()) {
+            LOOKS[look.ordinal()] = tex(look.texture);
+        }
+    }
 
     public BanditRenderer(EntityRendererProvider.Context context) {
         super(context, new IllagerModel<>(context.bakeLayer(BhModelLayers.BANDIT)), 0.5F);
@@ -32,7 +37,7 @@ public class BanditRenderer extends IllagerRenderer<Bandit, BanditRenderer.State
     @Override
     public void extractRenderState(Bandit bandit, State state, float partialTicks) {
         super.extractRenderState(bandit, state, partialTicks);
-        state.look = bandit.look();
+        state.look = bandit.look().ordinal();
     }
 
     @Override

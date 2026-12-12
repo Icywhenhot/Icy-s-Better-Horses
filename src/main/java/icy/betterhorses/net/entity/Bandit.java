@@ -1,7 +1,6 @@
 package icy.betterhorses.net.entity;
 
 import icy.betterhorses.net.Bandits;
-import icy.betterhorses.net.ModItems;
 import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.goal.BanditRemountGoal;
 import icy.betterhorses.net.goal.BanditRideGoal;
@@ -33,9 +32,6 @@ import java.util.UUID;
 
 public class Bandit extends Pillager {
 
-    public static final int LOOKS = 4;
-    public static final int CAPTAIN_LOOK = LOOKS;
-
     private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(Bandit.class, EntityDataSerializers.INT);
 
     private boolean wantsMount;
@@ -66,8 +62,8 @@ public class Bandit extends Pillager {
         builder.define(LOOK, 0);
     }
 
-    public int look() {
-        return this.entityData.get(LOOK);
+    public BanditLook look() {
+        return BanditLook.byId(this.entityData.get(LOOK));
     }
 
     @Override
@@ -75,7 +71,7 @@ public class Bandit extends Pillager {
                                                   EntitySpawnReason reason, @Nullable SpawnGroupData groupData) {
         SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, groupData);
         captain = isPatrolLeader();
-        this.entityData.set(LOOK, captain ? CAPTAIN_LOOK : this.random.nextInt(LOOKS));
+        this.entityData.set(LOOK, BanditLook.pick(level.getBiome(blockPosition()), captain, this.random).ordinal());
         wantsMount = reason != EntitySpawnReason.CONVERSION && !isPassenger()
                 && (reason != EntitySpawnReason.EVENT || getCurrentRaid() != null);
         return out;
@@ -184,9 +180,9 @@ public class Bandit extends Pillager {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
-        if (killedByPlayer && this.random.nextDouble() < Bandits.HAT_DROP.get()) {
-            int look = look();
-            spawnAtLocation(level, new ItemStack(look == 1 || look == 3 ? ModItems.BROWN_COWBOY_HAT : ModItems.BLACK_COWBOY_HAT));
+        ItemStack hat = look().hat();
+        if (!hat.isEmpty() && killedByPlayer && this.random.nextDouble() < Bandits.HAT_DROP.get()) {
+            spawnAtLocation(level, hat);
         }
     }
 
@@ -220,7 +216,7 @@ public class Bandit extends Pillager {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        output.putInt("BH_Look", look());
+        output.putInt("BH_Look", this.entityData.get(LOOK));
         output.putBoolean("BH_Captain", captain);
         output.putBoolean("BH_WantsMount", wantsMount);
         if (steed != null) {
@@ -231,7 +227,7 @@ public class Bandit extends Pillager {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.entityData.set(LOOK, Math.clamp(input.getIntOr("BH_Look", 0), 0, CAPTAIN_LOOK));
+        this.entityData.set(LOOK, BanditLook.byId(input.getIntOr("BH_Look", 0)).ordinal());
         captain = input.getBooleanOr("BH_Captain", false);
         wantsMount = input.getBooleanOr("BH_WantsMount", false);
         steed = input.read("BH_Steed", UUIDUtil.CODEC).orElse(null);

@@ -4,7 +4,9 @@ import icy.betterhorses.net.item.UpgradedSaddleItem;
 import icy.lib.GuideBookItem;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.Registry;
@@ -27,6 +29,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import icy.betterhorses.net.item.HorseCartItem;
 import icy.betterhorses.net.item.UndeadEggItem;
+import net.minecraft.sounds.SoundEvents;
 import java.util.List;
 
 public final class ModItems {
@@ -188,11 +191,24 @@ public final class ModItems {
             HUSK_HORSE_SPAWN_EGG,
             DROWNED_HORSE_SPAWN_EGG);
 
-    public static final Item BLACK_COWBOY_HAT = register("black_cowboy_hat",
-            new Item(itemProperties("black_cowboy_hat").stacksTo(1).equippable(EquipmentSlot.HEAD)));
+    public static final DataComponentType<DyeColor> PONCHO_COLOR = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+            Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "poncho_color"),
+            DataComponentType.<DyeColor>builder().persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC).build());
 
-    public static final Item BROWN_COWBOY_HAT = register("brown_cowboy_hat",
-            new Item(itemProperties("brown_cowboy_hat").stacksTo(1).equippable(EquipmentSlot.HEAD)));
+    public static final Item COWBOY_HAT = register("cowboy_hat",
+            new Item(itemProperties("cowboy_hat").stacksTo(1).equippable(EquipmentSlot.HEAD)));
+
+    public static final Item SOMBRERO = register("sombrero",
+            new Item(itemProperties("sombrero").stacksTo(1).equippable(EquipmentSlot.HEAD)));
+
+    public static final Item CAPTAIN_HAT = register("captain_hat",
+            new Item(itemProperties("captain_hat").stacksTo(1).equippable(EquipmentSlot.HEAD)));
+
+    public static final Item PONCHO = register("poncho", new Item(clothing("poncho", EquipmentSlot.CHEST)));
+
+    public static final Item CHAPS = register("chaps", new Item(clothing("chaps", EquipmentSlot.LEGS)));
+
+    public static final Item COWBOY_BOOTS = register("cowboy_boots", new Item(clothing("cowboy_boots", EquipmentSlot.FEET)));
 
     public static final Item SADDLE_RACK = register("saddle_rack",
             new BlockItem(ModBlocks.SADDLE_RACK, itemProperties("saddle_rack").useBlockDescriptionPrefix()));
@@ -251,8 +267,12 @@ public final class ModItems {
                         BREED_SPAWN_EGGS.forEach(entries::accept);
                         UNDEAD_VARIANT_EGGS.forEach(entries::accept);
                         entries.accept(SADDLE_RACK);
-                        entries.accept(BLACK_COWBOY_HAT);
-                        entries.accept(BROWN_COWBOY_HAT);
+                        entries.accept(COWBOY_HAT);
+                        entries.accept(SOMBRERO);
+                        entries.accept(CAPTAIN_HAT);
+                        entries.accept(PONCHO);
+                        entries.accept(CHAPS);
+                        entries.accept(COWBOY_BOOTS);
                         entries.accept(BANDIT_SPAWN_EGG);
                     })
                     .build());
@@ -287,6 +307,11 @@ public final class ModItems {
         return Registry.register(BuiltInRegistries.ITEM,
                 Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, path),
                 item);
+    }
+
+    private static Item.Properties clothing(String path, EquipmentSlot slot) {
+        return itemProperties(path).stacksTo(1)
+                .component(DataComponents.EQUIPPABLE, Equippable.builder(slot).setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).build());
     }
 
     private static Item.Properties itemProperties(String path) {

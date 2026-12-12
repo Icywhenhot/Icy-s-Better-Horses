@@ -1,0 +1,31 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/captain_hat_icon",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -13158603
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "icys-better-horses:item/captain_hat",
+      "tints": [
+        {
+          "type": "minecraft:dye",
+          "default": -13158603
+        }
+      ]
+    }
+  }
+}

@@ -47,6 +47,7 @@ import icy.betterhorses.net.feature.breed.ArchetypePerks;
 import icy.betterhorses.net.feature.breed.Ironclad;
 import icy.betterhorses.net.feature.HorseCombat;
 import icy.betterhorses.net.feature.FrostHooves;
+import icy.betterhorses.net.feature.CowboyOutfit;
 import icy.betterhorses.net.feature.HoofEnchants;
 import icy.betterhorses.net.feature.HorseFeature;
 import icy.betterhorses.net.api.HorseFeaturesEvent;
@@ -355,6 +356,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             new SwimBoost(),
             new FrostHooves(),
             new HoofEnchants(),
+            new CowboyOutfit(),
             bh_combat,
             bh_abilities,
             bh_bonding,

@@ -22,7 +22,13 @@ public enum CartType {
     WAGON("wagon", true, "horse_cart_large", "chest", "cart body",
             "wheel moving", "chest open", "chest close", "idle", null,
             2.875D, 1.8125D, 1.525D, 3.4D, 0.75D, 4, 2, 15, 3.9375D,
-            List.of(Attachment.CHEST), List.of(new Part("tarp", "tarp", true)));
+            List.of(Attachment.CHEST), List.of(new Part("tarp", "tarp", true))),
+
+    COACH("coach", false, "horse_coach", "drawer_left", "body",
+            "wheel moving", "cargo open", "cargo close", "idle", null,
+            4.156D, 3.0D, 2.02D, 6.25D, 0.0D, 2, 2, 9, 6.656D,
+            List.of(Attachment.BED, Attachment.CHEST, Attachment.RIGHT, Attachment.LEFT), List.of(),
+            2.45D, 1.75D, -0.5D, true);
 
     public static final int CHEST_COLUMNS = 15;
     public static final int CHEST_ROWS = 6;
@@ -30,7 +36,7 @@ public enum CartType {
     public static final int BENCH_SEATS = 2;
 
     public enum Attachment {
-        CHEST, PLOUGH
+        CHEST, PLOUGH, BED, LEFT, RIGHT
     }
 
     public record Part(String key, String bone, boolean shades) {
@@ -64,6 +70,10 @@ public enum CartType {
     private final double axleBehind;
     private final List<Attachment> attachments;
     private final List<Part> parts;
+    private final double benchBehind;
+    private final double rearSeatHeight;
+    private final double lateral;
+    private final boolean translucent;
 
     CartType(String id, boolean large, String asset, String chestBone, String bedBone,
              String wheelAnim, String chestOpenAnim, String chestCloseAnim, String standAnim,
@@ -72,6 +82,24 @@ public enum CartType {
              double rearSeatBehind, double rearRowSpacing,
              int rearSeatCount, int rearSeatsWithChest, int chestColumns, double axleBehind,
              List<Attachment> attachments, List<Part> parts) {
+        this(id, large, asset, chestBone, bedBone, wheelAnim, chestOpenAnim, chestCloseAnim, standAnim, tillAnim,
+                bedCenterBehind, bedHalfLength, benchHeight, rearSeatBehind, rearRowSpacing,
+                rearSeatCount, rearSeatsWithChest, chestColumns, axleBehind, attachments, parts,
+                1.4D, 0.75D, 0.0D, false);
+    }
+
+    CartType(String id, boolean large, String asset, String chestBone, String bedBone,
+             String wheelAnim, String chestOpenAnim, String chestCloseAnim, String standAnim,
+             @Nullable String tillAnim,
+             double bedCenterBehind, double bedHalfLength, double benchHeight,
+             double rearSeatBehind, double rearRowSpacing,
+             int rearSeatCount, int rearSeatsWithChest, int chestColumns, double axleBehind,
+             List<Attachment> attachments, List<Part> parts,
+             double benchBehind, double rearSeatHeight, double lateral, boolean translucent) {
+        this.benchBehind = benchBehind;
+        this.rearSeatHeight = rearSeatHeight;
+        this.lateral = lateral;
+        this.translucent = translucent;
         this.id = id;
         this.large = large;
         this.model = id(asset);
@@ -221,6 +249,26 @@ public enum CartType {
 
     public List<Part> parts() {
         return this.parts;
+    }
+
+    public boolean isCoach() {
+        return this == COACH;
+    }
+
+    public double benchBehind() {
+        return this.benchBehind;
+    }
+
+    public double rearSeatHeight() {
+        return this.rearSeatHeight;
+    }
+
+    public double lateral() {
+        return this.lateral;
+    }
+
+    public boolean translucent() {
+        return this.translucent;
     }
 
     public double axleBehind() {
