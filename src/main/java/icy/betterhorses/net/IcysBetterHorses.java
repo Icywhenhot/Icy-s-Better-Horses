@@ -106,6 +106,7 @@ public class IcysBetterHorses implements ModInitializer {
         registerPackets();
         registerServerHandlers();
         registerJoinSync();
+        icy.betterhorses.net.feature.HorseCombat.register();
         registerEntityTracking();
         registerTickEvents();
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register(IcysBetterHorses::onLivingDeath);

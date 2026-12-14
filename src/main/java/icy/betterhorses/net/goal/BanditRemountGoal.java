@@ -33,7 +33,6 @@ public class BanditRemountGoal extends Goal {
         }
         AbstractHorse h = bandit.steed();
         if (h == null) {
-            bandit.forgetSteed();
             return false;
         }
         if (h.isVehicle() || bandit.distanceToSqr(h) > GIVE_UP_DIST * GIVE_UP_DIST) {

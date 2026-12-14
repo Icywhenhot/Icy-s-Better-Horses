@@ -201,9 +201,6 @@ public final class ModItems {
     public static final Item SOMBRERO = register("sombrero",
             new Item(itemProperties("sombrero").stacksTo(1).equippable(EquipmentSlot.HEAD)));
 
-    public static final Item CAPTAIN_HAT = register("captain_hat",
-            new Item(itemProperties("captain_hat").stacksTo(1).equippable(EquipmentSlot.HEAD)));
-
     public static final Item PONCHO = register("poncho", new Item(clothing("poncho", EquipmentSlot.CHEST)));
 
     public static final Item CHAPS = register("chaps", new Item(clothing("chaps", EquipmentSlot.LEGS)));
@@ -269,7 +266,6 @@ public final class ModItems {
                         entries.accept(SADDLE_RACK);
                         entries.accept(COWBOY_HAT);
                         entries.accept(SOMBRERO);
-                        entries.accept(CAPTAIN_HAT);
                         entries.accept(PONCHO);
                         entries.accept(CHAPS);
                         entries.accept(COWBOY_BOOTS);

@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_dye",
-  "dye": "#minecraft:dyes",
-  "group": "dyed_hat",
-  "result": {
-    "id": "icys-better-horses:captain_hat"
-  },
-  "target": "icys-better-horses:captain_hat"
-}

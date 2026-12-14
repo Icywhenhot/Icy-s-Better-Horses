@@ -4,6 +4,7 @@ import icy.betterhorses.net.Bandits;
 import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.goal.BanditRemountGoal;
 import icy.betterhorses.net.goal.BanditRideGoal;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -21,11 +22,14 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -81,7 +85,13 @@ public class Bandit extends Pillager {
         if (steed == null || !(level() instanceof ServerLevel level)) {
             return null;
         }
-        return level.getEntity(steed) instanceof AbstractHorse horse && horse.isAlive() && !horse.isTamed() ? horse : null;
+        if (level.getEntity(steed) instanceof AbstractHorse horse) {
+            if (horse.isAlive() && !horse.isTamed()) {
+                return horse;
+            }
+            forgetSteed();
+        }
+        return null;
     }
 
     public void forgetSteed() {
@@ -109,11 +119,26 @@ public class Bandit extends Pillager {
 
     @Override
     public void setTarget(@Nullable LivingEntity target) {
+        if (target != null && raidAlly(target)) {
+            return;
+        }
         LivingEntity before = getTarget();
         super.setTarget(target);
         if (target instanceof Player && target != before && level() instanceof ServerLevel level && !gangWhistled(level)) {
             whistle();
         }
+    }
+
+    public boolean raidAlly(Entity entity) {
+        return getCurrentRaid() != null && entity instanceof Raider raider && raider.getCurrentRaid() == getCurrentRaid();
+    }
+
+    @Override
+    public boolean requiresCustomPersistence() {
+        if (getVehicle() instanceof AbstractHorse) {
+            return isLeashed() || getCurrentRaid() != null;
+        }
+        return super.requiresCustomPersistence();
     }
 
     private boolean gangWhistled(ServerLevel level) {
@@ -137,9 +162,11 @@ public class Bandit extends Pillager {
         if (!(level() instanceof ServerLevel level)) {
             return;
         }
-        if (wantsMount) {
+        if (wantsMount && (onGround() || isInWater() || isPassenger())) {
             wantsMount = false;
-            mountUp(level);
+            if (!isPassenger() && !isInWater()) {
+                mountUp(level);
+            }
         }
         if (getVehicle() instanceof AbstractHorse horse) {
             if (horse.isDeadOrDying()) {
@@ -150,7 +177,7 @@ public class Bandit extends Pillager {
                 Bandits.startRide(horse);
             }
             LivingEntity hitter = horse.getLastHurtByMob();
-            if (getTarget() == null && hitter != null && hitter.isAlive() && canAttack(hitter)) {
+            if (getTarget() == null && hitter != null && hitter.isAlive() && canAttack(hitter) && !raidAlly(hitter)) {
                 setTarget(hitter);
             }
             checkDespawn();
@@ -163,6 +190,23 @@ public class Bandit extends Pillager {
             return;
         }
         horse.snapTo(getX(), getY(), getZ(), getYRot(), 0.0F);
+        if (!mountFits(level, horse)) {
+            boolean found = false;
+            for (BlockPos pos : BlockPos.withinManhattan(blockPosition(), 2, 1, 2)) {
+                if (!level.isPositionEntityTicking(pos) || !level.getFluidState(pos).isEmpty()) {
+                    continue;
+                }
+                Vec3 feet = Vec3.atBottomCenterOf(pos);
+                horse.setPos(feet.x, feet.y, feet.z);
+                if (mountFits(level, horse)) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return;
+            }
+        }
         if (!level.addFreshEntity(horse)) {
             return;
         }
@@ -175,6 +219,13 @@ public class Bandit extends Pillager {
         if (captain) {
             setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         }
+    }
+
+    private boolean mountFits(ServerLevel level, AbstractHorse horse) {
+        AABB box = horse.getBoundingBox().expandTowards(0.0D, this.getBbHeight() * 0.65D, 0.0D);
+        return level.getWorldBorder().isWithinBounds(box) && level.loadedAndEntityCanStandOn(horse.blockPosition().below(), horse)
+                && level.noCollision(this, box) && level.getEntitiesOfClass(LivingEntity.class, box,
+                entity -> entity != this && entity.isAlive()).isEmpty();
     }
 
     @Override

@@ -22,7 +22,7 @@ public final class CowboyOutfit implements HorseFeature {
 
     public static boolean wearing(LivingEntity rider) {
         ItemStack hat = rider.getItemBySlot(EquipmentSlot.HEAD);
-        return (hat.is(ModItems.COWBOY_HAT) || hat.is(ModItems.CAPTAIN_HAT) || hat.is(ModItems.SOMBRERO))
+        return (hat.is(ModItems.COWBOY_HAT) || hat.is(ModItems.SOMBRERO))
                 && rider.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.PONCHO)
                 && rider.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.CHAPS)
                 && rider.getItemBySlot(EquipmentSlot.FEET).is(ModItems.COWBOY_BOOTS);

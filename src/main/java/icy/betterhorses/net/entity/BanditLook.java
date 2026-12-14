@@ -57,7 +57,7 @@ public enum BanditLook {
         if (hatColor < 0) {
             return ItemStack.EMPTY;
         }
-        ItemStack stack = new ItemStack(captain ? ModItems.CAPTAIN_HAT : ModItems.COWBOY_HAT);
+        ItemStack stack = new ItemStack(ModItems.COWBOY_HAT);
         stack.set(DataComponents.DYED_COLOR, new DyedItemColor(hatColor));
         return stack;
     }

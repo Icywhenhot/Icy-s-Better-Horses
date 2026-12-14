@@ -1,0 +1,48 @@
+{
+  "criteria": {
+    "outfit": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": {
+          "minecraft:equipment": {
+            "head": {
+              "items": [
+                "icys-better-horses:cowboy_hat",
+                "icys-better-horses:sombrero"
+              ]
+            },
+            "chest": {
+              "items": "icys-better-horses:poncho"
+            },
+            "legs": {
+              "items": "icys-better-horses:chaps"
+            },
+            "feet": {
+              "items": "icys-better-horses:cowboy_boots"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.icys-better-horses.howdy_partner.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "icys-better-horses:cowboy_hat"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.icys-better-horses.howdy_partner.title"
+    }
+  },
+  "parent": "icys-better-horses:hold_your_horses",
+  "requirements": [
+    [
+      "outfit"
+    ]
+  ]
+}
