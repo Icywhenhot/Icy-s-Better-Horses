@@ -1,7 +1,8 @@
 title: Icy's Better Horses
 description: >-
-  Wiki for Icy's Better Horses — a Fabric mod that turns horses into long-term
-  companions with ownership, bonding, fifteen breeds, dedicated tack, and carts.
+  Wiki for Icy's Better Horses, a Fabric mod that turns horses into long-term
+  companions: ownership and bonding, 18 horse breeds, donkeys, mules and undead
+  horses, dedicated tack, carts and a stagecoach, bandits, and the Wrangler.
 
 url: https://icywhenhot.github.io
 baseurl: /Icy-s-Better-Horses
@@ -40,7 +41,7 @@ back_to_top: true
 back_to_top_text: "Back to top"
 
 footer_content: >-
-  Icy's Better Horses is licensed under the Bare Minimum License (BML) v1.0. Documentation generated from the
+  Icy's Better Horses is licensed under the Bare Minimum License (BML) v1.0. Documentation written from the
   mod source and the in-game Stable Handbook.
 last_edit_timestamp: true
 last_edit_time_format: "%b %e %Y"

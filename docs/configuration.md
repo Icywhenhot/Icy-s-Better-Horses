@@ -6,7 +6,7 @@ nav_order: 15
 # Configuration
 {: .no_toc }
 
-Nineteen feature toggles, nine tuning numbers, HUD placement, a breeding food list, and a switch for every single breed ability, so a server can decide exactly which systems are live on a world.
+Twenty-three feature toggles, ten tuning numbers and a dismount choice, HUD and screen options, a breeding food list, and a switch for every class perk and breed ability, so a server can decide exactly which systems are live on a world.
 {: .fs-5 .fw-300 }
 
 1. TOC
@@ -22,9 +22,9 @@ Better Horses writes a JSON file to your config directory on first launch:
 config/icys-better-horses.json
 ```
 
-It's created automatically with every option enabled, so you only need to touch it if you want to turn something off.
+It's created automatically with the defaults below, so you only need to touch it if you want to change something.
 
-The default file, abbreviated. The `abilities` block holds one entry for every class perk and every breed ability, all `"yes"` except the two noted below:
+The default file, abbreviated. The `abilities` block holds one entry for every class perk and every breed ability, all `"yes"` except the two noted further down:
 
 ```json
 {
@@ -36,11 +36,12 @@ The default file, abbreviated. The `abilities` block holds one entry for every c
   "horse_combat": "yes",
   "transparent_horses": "yes",
   "gender_breeding": "yes",
+  "gelding": "yes",
   "cart_pickup": "yes",
   "plough_foliage": "yes",
   "plough_crops": "no",
   "leaf_passthrough": "yes",
-  "hoof_dust": "yes",
+  "hoof_dust": "no",
   "rear_neigh": "yes",
   "horse_management": "yes",
   "horse_revival": "yes",
@@ -81,7 +82,10 @@ The default file, abbreviated. The `abilities` block holds one entry for every c
     "charge_meter_gap": 4,
     "harness_gauge_side": "left",
     "harness_gauge_gap": 4,
-    "ability_banners": "yes"
+    "radial_style": "horseshoe",
+    "ability_banners": "yes",
+    "custom_inventory_screens": "yes",
+    "switcher_shows_destination": "no"
   },
   "breeding_foods": [
     "minecraft:golden_carrot",
@@ -91,28 +95,39 @@ The default file, abbreviated. The `abilities` block holds one entry for every c
 }
 ```
 
+This file is for switches and a handful of server numbers. The finer numbers, like how far a Shire's snort reaches or how often bandits show up, live in [datapack tuning files](datapack-tuning) instead.
+
 ---
 
 ## Feature toggles
 
-| Key | Default | What turning it off does |
+| Key | Default | What it does |
 |:---|:---:|:---|
-| `stabilizer` | `yes` | [Glidewing Harnesses](equipment/horse-stabilizer) stop deploying, so no gliding descent and no fall protection |
-| `medkit` | `yes` | [Horse Medkits](equipment/horse-medkit) never activate, and the medkit slot disappears |
-| `hooves` | `yes` | [Horseshoes](equipment/horse-hooves) lose snow walking, fall reduction, and Frost Walker, and the horseshoe slot disappears |
-| `horse_exclusivity` | `yes` | **Any player can ride any owned horse**, useful for shared stables |
-| `multiriding` | `yes` | Only one player per horse; no second rider |
-| `transparent_horses` | `yes` | The horse stops fading out when you look down while riding it |
-| `gender_breeding` | `yes` | Gender stops gating breeding, so any two horses can pair. See [Genetics](genetics) |
-| `cart_pickup` | `yes` | No [cart](equipment/horse-cart) picks up mobs, whatever its own **Riders** tab says. Players can still ride |
-| `plough_foliage` | `yes` | The [plough](equipment/horse-cart#fitting-a-plough) stops clearing grass, ferns, flowers and bushes, and skips the ground under them |
-| `plough_crops` | `no` | Off by default. Turn it **on** and the plough also breaks crops it drives over, ripe or not, and drops them |
-| `leaf_passthrough` | `yes` | Horses and their riders collide with leaves again |
-| `hoof_dust` | `yes` | No dust puffs where the hooves land |
-| `rear_neigh` | `yes` | The horse rears silently when you use the Rear key |
-| `horse_management` | `yes` | The Manage Horses key does nothing and the [roster](managing-your-horses) can't be opened. Whistling and the info screen still work |
-| `horse_revival` | `yes` | Dead horses are hidden from the roster and can't be [summoned back](managing-your-horses#bringing-a-horse-back) |
-| `horse_death_message` | `yes` | Owners don't get a chat message when their horse dies |
+| `stabilizer` | `yes` | Off: [Glidewing Harnesses](equipment/horse-stabilizer) stop deploying, so no gliding descent and no fall protection |
+| `medkit` | `yes` | Off: [Horse Medkits](equipment/horse-medkit) never activate, and the medkit slot disappears |
+| `hooves` | `yes` | Off: [Horseshoes](equipment/horse-hooves) stop working, including their enchantments, and the horseshoe slot disappears |
+| `horse_exclusivity` | `yes` | Off: **any player can ride any owned horse**, useful for shared stables |
+| `multiriding` | `yes` | Off: only one player per horse, no second rider |
+| `transparent_horses` | `yes` | Off: the horse stops fading out when you look down while riding it |
+| `gender_breeding` | `yes` | Off: gender stops gating breeding, so any two horses can pair. See [Genetics](genetics) |
+| `gelding` | `yes` | Off: owners can no longer neuter a horse with shears (see below) |
+| `cart_pickup` | `yes` | Off: no [cart](equipment/horse-cart) picks up mobs, whatever its own **Riders** tab says. Players can still ride |
+| `plough_foliage` | `yes` | Off: the [plough](equipment/horse-cart#fitting-a-plough) stops clearing grass, ferns, flowers and bushes, and skips the ground under them |
+| `plough_crops` | `no` | On: the plough also breaks crops it drives over, ripe or not, and drops them |
+| `leaf_passthrough` | `yes` | Off: horses and their riders collide with leaves again |
+| `hoof_dust` | `no` | On: little dust puffs where the hooves land |
+| `rear_neigh` | `yes` | Off: the horse rears silently when you use the Rear key |
+| `horse_management` | `yes` | Off: the Manage Horses key does nothing and the [roster](managing-your-horses) can't be opened. Whistling and the info screen still work |
+| `horse_revival` | `yes` | Off: dead horses are hidden from the roster and can't be [summoned back](managing-your-horses#bringing-a-horse-back) |
+| `horse_death_message` | `yes` | Off: owners don't get a chat message when their horse dies. With it on, the message also needs the `showDeathMessages` game rule, and the owner has to be online |
+
+`hoof_dust` is a purely visual, per-player option. On a server your own file decides it, not the server's.
+
+### Neutering
+
+With `gelding` on, sneak and use shears on a tamed adult horse you own, then do it again within **3 seconds** to confirm. The horse becomes a gelding (or a spayed mare) and can never breed again. It can't be undone, and the shears take a point of wear.
+
+Only the owner can do it. Foals, mules and undead horses can't be neutered. Operators can set or clear it with [`/horse set gelded`](commands#what-you-can-set).
 
 ### Combat toggles
 
@@ -120,11 +135,11 @@ The default file, abbreviated. The `abilities` block holds one entry for every c
 
 | Key | Default | What turning it off does |
 |:---|:---:|:---|
-| `horse_combat` | `yes` | No charging, kicking, owner defence or spooking |
-| `horse_charge` | `yes` | A galloping horse no longer bashes what it runs into. The **Toggle Horse Charge** key flips this in game, and on a server it only changes it for you |
+| `horse_combat` | `yes` | No charging, kicking, owner defence or spooking from hits |
+| `horse_charge` | `yes` | A galloping horse no longer bashes what it runs into, and [bandits](bandits) stop charging on horseback. The **Toggle Horse Charge** key flips this in game, and on a server it only changes it for you |
 | `horse_kick` | `yes` | A horse struck from behind no longer kicks back |
 | `horse_defend` | `yes` | Loose horses you own stop running down whatever hurts you |
-| `horse_spook` | `yes` | Your horse never throws you when something hits you. Lightning and creepers still spook horses either way |
+| `horse_spook` | `yes` | Your horse never throws you when something hits you, and loose horses stop bolting off cactus, fire and the like. Lightning and creepers still spook horses either way |
 | `horse_pvp` | `yes` | A charge or kick can no longer hurt **any player**, or **any animal a player owns**. Horses still fight mobs |
 
 {: .tip }
@@ -134,21 +149,21 @@ The default file, abbreviated. The `abilities` block holds one entry for every c
 
 ## Tuning
 
-Nine numbers and one choice under a `tuning` block. These are the values most servers actually want to move.
+Ten numbers and one choice under the `tuning` block. These are the values most servers actually want to move. Anything outside the allowed range is pulled back into it.
 
-| Key | Default | What it does |
-|:---|:---:|:---|
-| `bond_per_interval` | `1` | Bond gained each interval while the owner is within 10 blocks. **`0` turns passive bonding off entirely**, leaving name tags, golden apples and brushing as the only sources |
-| `bond_interval_minutes` | `1` | Minutes between each passive gain |
-| `spawn_weight` | `5` | How often horses win against other animals in a biome. **`0` stops the mod adding horse spawns at all** |
-| `spawn_group_min` | `2` | Fewest horses in a naturally spawned herd |
-| `spawn_group_max` | `6` | Most horses in a herd |
-| `spawn_probability_floor` | `0.1` | Biomes with no horses and a lower animal spawn chance get raised to this, so horses actually appear |
-| `revive_xp_levels` | `10` | XP levels it costs to [summon a dead horse back](managing-your-horses#bringing-a-horse-back). Always free in Creative |
-| `revive_bond_loss` | `20` | Bond a horse loses when it comes back. It never drops below 0 |
-| `whistle_range` | `0` | How far your [whistle](ownership-and-bonding#whistling-for-your-horse) reaches, in blocks. **`0` means anywhere**; anything else is at least 16 |
-| `max_bonded_horses` | `0` | How many living horses each player can bond with. **`0` means no limit**. Horses already bonded stay bonded, and a dead horse can't be revived while you're at the limit |
-| `dismount_command` | `wander` | What an owned horse does when its owner gets off: `wander` around that spot, `follow` the owner, or `stay` put |
+| Key | Default | Range | What it does |
+|:---|:---:|:---:|:---|
+| `bond_per_interval` | `1` | 0 to 100 | Bond gained each interval while the owner is within 10 blocks. **`0` turns passive bonding off** |
+| `bond_interval_minutes` | `1` | 1 to 1440 | Minutes between each passive gain |
+| `spawn_weight` | `5` | 0 to 1000 | How often horses win against other animals in a biome. **`0` stops the mod adding horse spawns at all** |
+| `spawn_group_min` | `2` | 1 to 32 | Fewest horses in a naturally spawned herd |
+| `spawn_group_max` | `6` | min to 32 | Most horses in a herd. Never lower than the minimum |
+| `spawn_probability_floor` | `0.1` | 0 to 1 | Biomes with no horses and a lower animal spawn chance get raised to this, so horses actually appear |
+| `revive_xp_levels` | `10` | 0 to 1000 | XP levels it costs to [summon a dead horse back](managing-your-horses#bringing-a-horse-back). Always free in Creative |
+| `revive_bond_loss` | `20` | 0 to 100 | Bond a horse loses when it comes back. It never drops below 0 |
+| `whistle_range` | `0` | 0, or 16 and up | How far your [whistle](ownership-and-bonding#whistling-for-your-horse) reaches, in blocks. **`0` means anywhere**. Anything from 1 to 15 is raised to 16 |
+| `max_bonded_horses` | `0` | 0 and up | How many living horses each player can bond with. **`0` means no limit**. Horses already bonded stay bonded, and a dead horse can't be revived while you're at the limit |
+| `dismount_command` | `wander` | | What an owned horse does when its owner gets off: `wander` around that spot, `follow` the owner, or `stay` put |
 
 The two bond numbers are a pair. The default pair is "+1 per minute", which is 100 minutes from a fresh tame to full bond. To halve that, either double the gain or halve the interval:
 
@@ -161,17 +176,20 @@ The two bond numbers are a pair. The default pair is "+1 per minute", which is 1
 
 ---
 
-## HUD placement
+## HUD and screens
 
-The `hud` block moves the two gauges that sit beside your hotbar. These are **your own** settings: a server never overrides them.
+The `hud` block holds options that only change what **you** see. A server never overrides them.
 
 | Key | Default | What it does |
 |:---|:---:|:---|
-| `charge_meter_side` | `right` | Which side of the hotbar the [charge meter](combat) sits on, `left` or `right` |
+| `charge_meter_side` | `right` | Which side of the hotbar the [charge meter](combat#the-charge-meter) sits on, `left` or `right` |
 | `charge_meter_gap` | `4` | How far it sits from the edge of the hotbar, 0 to 100 |
 | `harness_gauge_side` | `left` | Which side the [Glidewing Harness](equipment/horse-stabilizer) fuel gauge sits on |
 | `harness_gauge_gap` | `4` | How far it sits from the edge of the hotbar, 0 to 100 |
-| `ability_banners` | `yes` | `no` hides the breed ability banners on the right of the screen, even while an ability is active |
+| `radial_style` | `horseshoe` | The artwork of the [command wheel](command-wheel): `horseshoe` or `dial` |
+| `ability_banners` | `yes` | `no` hides the breed ability banners on the right of the screen, even while an ability is active. The charge meter and harness gauge still show |
+| `custom_inventory_screens` | `yes` | `no` puts the horse inventory back to the plain vanilla-style look |
+| `switcher_shows_destination` | `no` | The little button that swaps between your inventory and the horse's. `no`: it shows the screen you're on (the horse's face in the horse inventory). `yes`: it shows where clicking takes you |
 
 Room for the offhand slot is only kept while your offhand actually holds something.
 
@@ -185,7 +203,7 @@ Room for the offhand slot is only kept while your offhand actually holds somethi
 { "breeding_foods": ["minecraft:golden_carrot", "minecraft:apple"] }
 ```
 
-Take a food off the list and it still heals and tames as before; it just won't start breeding. Unknown ids are ignored, and the settings screen marks them in red.
+Take a food off the list and it still heals and tames as before; it just won't start breeding. Unknown ids are skipped with a warning in the log, and the settings screen marks them in red. On a server the server's list is used.
 
 ---
 
@@ -195,9 +213,9 @@ Every [class perk and breed ability](breeds/) has its own switch under the `abil
 
 | Key | Default | Scope |
 |:---|:---:|:---|
-| `abilities.class_abilities` | `yes` | Master switch for all five **class** perks. Off means no war-horse steadiness, no draft hauling, no pony step height, and so on |
-| `abilities.breed_abilities` | `yes` | Master switch for every **breed** ability. Off means the fifteen breeds keep their stats, coats, and biomes but lose their signature powers |
-| `abilities.class.<name>` | `yes` | One class perk, e.g. `war_steady`, `pony_fall`, `draft_haul`, `western_road` |
+| `abilities.class_abilities` | `yes` | Master switch for every **class** perk. Off means no war-horse steadiness, no draft hauling, no pony step height, no donkey guarding, and so on |
+| `abilities.breed_abilities` | `yes` | Master switch for every **breed** ability. Off means the breeds keep their stats, coats, and biomes but lose their signature powers |
+| `abilities.class.<name>` | `yes` | One class perk, e.g. `war_steady`, `pony_fall`, `draft_haul`, `western_road`, `donkey_guard`, `wild_buck` |
 | `abilities.breed.<name>` | `yes` | One breed ability, e.g. `thoroughbred_top_end`, `percheron_chain`, `appaloosa_herd`, `paint_looting` |
 
 Two are **off by default**, because they let a horse break the world:
@@ -211,7 +229,7 @@ The full list of key names is written into the file on first launch, so the easi
 
 ### Accepted values
 
-Each key is forgiving about format. All of these mean the same thing:
+Each yes/no key is forgiving about format. All of these mean the same thing:
 
 | True | False |
 |:---|:---|
@@ -231,9 +249,9 @@ Unrecognised values fall back to the default and log a warning.
 
 ## On a server
 
-The config is **server-authoritative**. When you join a dedicated server the host's values take over for the session, and the in-game settings screen locks with a note saying so. Your own file is remembered and comes back the moment you disconnect.
+The config is **server-authoritative**. When you join a dedicated server the host's feature toggles, ability switches, tuning numbers and breeding foods take over for the session, and the in-game settings screen says so. Your own file is remembered and comes back the moment you disconnect.
 
-That means a server owner only has to edit the config once, on the server, and every player gets the same rules without downloading anything. The two exceptions are the `hud` block, which stays yours, and the charge toggle key, which only flips charging for you.
+That means a server owner only has to edit the config once, on the server, and every player gets the same rules without downloading anything. What stays yours: the `hud` block, `hoof_dust`, and the charge toggle key, which only flips charging for you.
 
 ---
 
@@ -276,6 +294,10 @@ Keybinds are also rebindable the normal way in **Options → Controls → Icy's 
 
 Some things aren't config keys at all, because a tag or a data file does the job better. All of these work from an ordinary datapack, and all of them are overridable without touching the mod.
 
+### Tuning files
+
+Class stats, bond rules, breeding inheritance, and the numbers behind every ability, bandits and the Wrangler included, are JSON files under `better_horses/`. They have their own page: [Datapack tuning](datapack-tuning).
+
 ### Where a breed lives
 
 Each breed reads its own **biome tag**. This is how you get horses into modded biomes.
@@ -288,7 +310,7 @@ data/icys-better-horses/tags/worldgen/biome/spawns/<breed>.json
 { "replace": false, "values": ["yourmod:redwood_forest"] }
 ```
 
-With `"replace": false` your entries are added to the mod's own list rather than replacing it. There is also an umbrella tag, `icys-better-horses:spawns_horses`, which decides where horses spawn **at all**; it just includes the fifteen per-breed tags, so adding a biome to any breed tag adds it to both.
+With `"replace": false` your entries are added to the mod's own list rather than replacing it. There is also an umbrella tag, `icys-better-horses:spawns_horses`, which decides where horses spawn **at all**; it includes the per-breed tags, so adding a biome to any breed tag adds it to both.
 
 See [Spawning](spawning#modded-biomes) for the worked example.
 
@@ -309,40 +331,22 @@ data/icys-better-horses/better_horses/breed/<breed>.json
 
 | Field | What it does |
 |:---|:---|
-| `class` | Which [class](breeds/index) the breed belongs to: `race`, `war`, `western`, `draft`, or `pony`. Sets its stat range, damage, spook chance, and class perks |
+| `class` | Which [class](breeds/index) the breed belongs to, e.g. `race`, `war`, `western`, `draft`, `pony` or `wild`. Sets its stat range, damage, spook chance, and class perks |
 | `chest_rows` | Storage rows with a chest fitted, 0 to 6 |
-| `bonded_chest_rows` | Rows once the horse reaches bond 100. Never lower than `chest_rows` |
-| `spawn_weight` | How likely this breed is when a horse spawns in a biome it shares with others. A plains horse rolls between the eight plains breeds by weight |
+| `mid_chest_rows` | Rows at the middle bond tier (bond 40 by default). Kept between `chest_rows` and `bonded_chest_rows` |
+| `bonded_chest_rows` | Rows once the horse reaches the top bond tier. Never lower than `chest_rows` |
+| `spawn_weight` | How likely this breed is when a horse spawns in a biome it shares with others. `0` means it never spawns naturally |
+| `min_speed`, `max_speed` | Gives this one breed its own speed range in blocks per second, instead of its class's |
+| `min_health`, `max_health` | Its own health range, in hit points |
+| `min_jump`, `max_jump` | Its own jump range, in blocks |
 
-Every field is optional; anything you leave out keeps the mod's value. These reload with `/reload` and are sent to every player on a server, so clients do not need the datapack.
-
-### How fast a class is
-
-```
-data/icys-better-horses/better_horses/class/<class>.json
-```
-
-```json
-{ "min_speed": 7, "max_speed": 10 }
-```
-
-The speed range a class rolls from, in **blocks per second**, the same unit the info screen shows. The defaults:
-
-| Class | `min_speed` | `max_speed` |
-|:---|:---:|:---:|
-| `race` | 11 | 15 |
-| `war` | 9 | 15 |
-| `western` | 8 | 15 |
-| `pony` | 8 | 13 |
-| `draft` | 7 | 10 |
-
-Like breed files, these reload with `/reload` and sync to every player.
+The file name picks the breed, whatever namespace it's in. Every field is optional; anything you leave out keeps the mod's value. These reload with `/reload` and are sent to every player on a server, so clients do not need the datapack.
 
 ### Other tags
 
 | Tag | Type | What it controls |
 |:---|:---|:---|
-| `icys-better-horses:horse_snacks` | item | Extra foods a horse eats to heal, grow and tame faster. Carrots, potatoes, beetroot, melon slices, sweet and glow berries, and sugar cane by default |
+| `icys-better-horses:horse_snacks` | item | Extra foods a horse eats to heal, grow and tame faster |
 | `icys-better-horses:horse_armor` | item | Horse armour that takes armour enchantments at an anvil |
 | `icys-better-horses:ploughable` | block | What the cart [plough](equipment/horse-cart#fitting-a-plough) turns into farmland |
 | `icys-better-horses:cart_cargo_blocked` | entity type | Mobs that may never ride in a cart bed |
@@ -372,7 +376,7 @@ Like breed files, these reload with `/reload` and sync to every player.
 { "stabilizer": "no", "medkit": "no" }
 ```
 
-**Breeds without the powers.** Keep fifteen breeds with their own stats, coats, and biome ranges, but no special abilities:
+**Breeds without the powers.** Keep the breeds with their own stats, coats, and biome ranges, but no special abilities:
 
 ```json
 { "abilities": { "class_abilities": "no", "breed_abilities": "no" } }
@@ -414,12 +418,15 @@ Like breed files, these reload with `/reload` and sync to every player.
 { "tuning": { "spawn_weight": 0 } }
 ```
 
+**No bandits or Wranglers.** Those aren't config keys. They're switched off with a datapack, see [Turning things off](datapack-tuning#turning-things-off).
+
 **Solo play.** No reason to change anything. The defaults are the intended experience.
 
 ---
 
 ## Related pages
 
+- [Datapack tuning](datapack-tuning): the numbers behind classes, bonding, abilities, bandits and the Wrangler
 - [Equipment](equipment/): what each toggle affects
 - [Ownership & bonding](ownership-and-bonding#owner-only-riding): what exclusivity does
 - [Riding improvements](riding#two-riders): what multi-riding does
