@@ -2,8 +2,10 @@ package icy.betterhorses.net.item;
 
 import com.mojang.serialization.MapCodec;
 import icy.betterhorses.net.ModItems;
+import icy.betterhorses.net.Wrangler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -112,6 +114,14 @@ public final class SaddleRackBlock extends HorizontalDirectionalBlock {
                                      Direction toNeighbour, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
         Direction support = state.getValue(WALL) ? state.getValue(FACING).getOpposite() : Direction.DOWN;
         return toNeighbour == support && !state.canSurvive(level, pos) ? Blocks.AIR.defaultBlockState() : state;
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
+        super.affectNeighborsAfterRemoval(state, level, pos, moved);
+        if (!level.getBlockState(pos).is(this)) {
+            Wrangler.rackRemoved(level, pos);
+        }
     }
 
     @Override

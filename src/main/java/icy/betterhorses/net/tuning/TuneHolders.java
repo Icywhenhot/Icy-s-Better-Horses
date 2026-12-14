@@ -2,6 +2,7 @@ package icy.betterhorses.net.tuning;
 
 import icy.betterhorses.net.Bandits;
 import icy.betterhorses.net.Wrangler;
+import icy.betterhorses.net.WranglerRider;
 import icy.betterhorses.net.BhHorseTraits;
 import icy.betterhorses.net.feature.CowboyOutfit;
 import icy.betterhorses.net.feature.HorseCombat;
@@ -43,7 +44,7 @@ public final class TuneHolders {
             Ironclad.class, MammothWorker.class, MuleSire.class, PegaCompanion.class, RottenRations.class,
             SculkHush.class, SecondChance.class, Skittish.class, StandstillBurst.class, StockHorse.class,
             SunBaked.class, ThickHide.class, TopEnd.class, WaterDash.class, WildInstincts.class, WinterFeet.class,
-            Earthshaker.class, Fury.class, Sidestep.class, WildTraits.class, Bandits.class, HorseCombat.class, Wrangler.class,
+            Earthshaker.class, Fury.class, Sidestep.class, WildTraits.class, Bandits.class, HorseCombat.class, Wrangler.class, WranglerRider.class,
             CowboyOutfit.class
     };
 

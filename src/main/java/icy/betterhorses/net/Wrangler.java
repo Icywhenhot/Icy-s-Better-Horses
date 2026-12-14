@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import com.mojang.datafixers.util.Pair;
 import icy.betterhorses.net.mixin.StructureTemplatePoolAccessor;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
@@ -16,6 +17,8 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,13 +28,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.util.RandomSource;
 import icy.betterhorses.net.registry.BhBreeds;
 import net.minecraft.world.entity.LivingEntity;
@@ -51,11 +57,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.item.trading.TradeSet;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -84,11 +92,14 @@ public final class Wrangler {
 
     private static final double CLAIM_RADIUS = 24.0D;
     private static final double STOCK_RADIUS = 48.0D;
+    private static final int MIN_YARD = 2;
     private static final int MAX_YARD = 6;
     private static final String BILL_HORSE = "BH_Horse";
     private static final String HOUSE = "village/plains/houses/wrangler_house";
     private static final String DESERT_HOUSE = "village/desert/houses/wrangler_house";
     private static final String SAVANNA_HOUSE = "village/savanna/houses/wrangler_house";
+    private static final String TAIGA_HOUSE = "village/taiga/houses/wrangler_house";
+    private static final String SNOWY_HOUSE = "village/snowy/houses/wrangler_house";
     private static final double SPEED_FACTOR = 43.2D;
     private static final String PEN_KEY = "for_sale";
 
@@ -116,8 +127,43 @@ public final class Wrangler {
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             annoy(entity, source, GossipType.MAJOR_NEGATIVE);
-            if (entity instanceof Villager villager && entity.level() instanceof ServerLevel level) {
+            if (entity instanceof Villager villager && villager.level() instanceof ServerLevel level
+                    && (isWrangler(villager) || hasYard(villager))) {
                 release(villager, level);
+            }
+            if (entity instanceof AbstractHorse horse && horse.level() instanceof ServerLevel level) {
+                if (((IForSale) horse).bh_billSold()) {
+                    WranglerSales.get(level.getServer()).clear(horse.getUUID());
+                }
+                UUID seller = seller(horse);
+                if (seller != null && level.getEntityInAnyDimension(seller) instanceof Villager villager) {
+                    closeTrades(villager);
+                    villager.getOffers().removeIf(offer -> horse.getUUID().equals(billHorse(offer.getResult())));
+                }
+            }
+        });
+        ServerLivingEntityEvents.MOB_CONVERSION.register((old, converted, params) -> {
+            if (old instanceof Villager villager && villager.level() instanceof ServerLevel level
+                    && (isWrangler(villager) || hasYard(villager))) {
+                release(villager, level);
+            }
+        });
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            if (entity instanceof AbstractHorse horse) {
+                checkSale(horse, level);
+            }
+        });
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+            if (entity instanceof AbstractHorse horse && seller(horse) != null
+                    && horse.getRemovalReason() != null && horse.getRemovalReason().shouldDestroy()) {
+                WranglerSales.get(level.getServer()).dropStock(seller(horse), horse.getUUID());
+            }
+            if (entity instanceof Villager villager) {
+                if (villager.getRemovalReason() == Entity.RemovalReason.DISCARDED
+                        && hasYard(villager)) {
+                    release(villager, level);
+                }
+                WranglerRider.stop(villager);
             }
         });
     }
@@ -130,6 +176,8 @@ public final class Wrangler {
         addHouse(server, "village/plains/houses", HOUSE, "mossify_10_percent", weight);
         addHouse(server, "village/desert/houses", DESERT_HOUSE, "empty", weight);
         addHouse(server, "village/savanna/houses", SAVANNA_HOUSE, "empty", weight);
+        addHouse(server, "village/taiga/houses", TAIGA_HOUSE, "mossify_10_percent", weight);
+        addHouse(server, "village/snowy/houses", SNOWY_HOUSE, "empty", weight);
     }
 
     private static void addHouse(MinecraftServer server, String poolId, String path, String processor, int weight) {
@@ -165,82 +213,285 @@ public final class Wrangler {
         return villager.getVillagerData().profession().is(PROFESSION);
     }
 
+    private static boolean hasYard(Villager villager) {
+        IWranglerYard yard = (IWranglerYard) villager;
+        return yard.bh_stockSite() != null || !yard.bh_yard().isEmpty() || yard.bh_lastRestock() != 0L;
+    }
+
+    private static boolean worksite(Villager villager, ServerLevel level) {
+        IWranglerYard yard = (IWranglerYard) villager;
+        WranglerSales sales = WranglerSales.get(level.getServer());
+        UUID id = villager.getUUID();
+        GlobalPos site = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).orElse(null);
+        GlobalPos previous = yard.bh_stockSite();
+        if (previous != null) {
+            if (sales.generation(id) != 0 && !sales.hasSite(id)) {
+                clearYard(villager);
+            } else if (!previous.equals(site)) {
+                release(villager, level);
+            }
+        }
+        if (site == null) {
+            if (hasYard(villager)) {
+                release(villager, level);
+            }
+            return false;
+        }
+        ServerLevel work = level.getServer().getLevel(site.dimension());
+        if (work == null || work.hasChunkAt(site.pos()) && !work.getBlockState(site.pos()).is(ModBlocks.SADDLE_RACK)) {
+            if (hasYard(villager)) {
+                release(villager, level);
+            }
+            return false;
+        }
+        yard.bh_setStockSite(site);
+        sales.assign(id, site);
+        return work == level;
+    }
+
     public static void tick(Villager villager, ServerLevel level) {
         IWranglerYard yard = (IWranglerYard) villager;
         if (!isWrangler(villager)) {
-            if (!yard.bh_yard().isEmpty()) {
+            if (hasYard(villager)) {
                 release(villager, level);
             }
             return;
         }
+        if (!worksite(villager, level)) {
+            return;
+        }
         long now = level.getGameTime();
+        if (yard.bh_lastRestock() == 0L) {
+            yard.bh_setLastRestock(Math.max(now, 1L));
+        }
         for (AbstractHorse horse : level.getEntitiesOfClass(AbstractHorse.class, villager.getBoundingBox().inflate(CLAIM_RADIUS),
                 h -> h.entityTags().contains(STOCK_TAG))) {
-            horse.removeTag(STOCK_TAG);
-            if (horse.isTamed() || seller(horse) != null) {
+            if (horse.isTamed() || seller(horse) != null || !nearestWrangler(villager, level, horse)) {
                 continue;
             }
             BlockPos spot = horse.blockPosition();
-            AbstractHorse rolled = roll(villager, level, spot);
-            if (rolled != null) {
+            AbstractHorse rolled = roll(villager, level, spot, horse);
+            if (rolled != null && level.addFreshEntity(rolled)) {
                 horse.discard();
-                level.addFreshEntity(rolled);
             } else {
-                sell(villager, horse);
+                sell(villager, horse, spot);
             }
+            horse.removeTag(STOCK_TAG);
             remember(yard, spot);
-            if (yard.bh_lastRestock() == 0L) {
-                yard.bh_setLastRestock(now);
-            }
         }
         List<AbstractHorse> stock = stock(villager, level);
+        assignPens(yard, stock);
         for (AbstractHorse horse : stock) {
-            if (!WranglerRider.busy(horse)) {
+            if (!WranglerRider.busy(horse) && !((IForSale) horse).bh_billSold()) {
                 WranglerRider.settle(horse);
                 corral(horse);
             }
         }
-        syncOffers(villager, stock);
-        syncOutfit(villager);
-        restock(villager, yard, stock, level, now);
+        int held = held(villager, level, stock);
+        AbstractHorse added = restock(villager, yard, stock, held, level, now);
+        if (added != null) {
+            stock = new ArrayList<>(stock);
+            stock.add(added);
+        }
+        refreshOffers(villager, stock);
+    }
+
+    private static int held(Villager villager, ServerLevel level, List<AbstractHorse> stock) {
+        UUID me = villager.getUUID();
+        WranglerSales sales = WranglerSales.get(level.getServer());
+        for (AbstractHorse horse : stock) {
+            if (!((IForSale) horse).bh_billSold()) {
+                sales.addStock(me, horse.getUUID());
+            }
+        }
+        Set<UUID> ids = sales.stock(me);
+        int held = ids.size();
+        for (UUID id : ids) {
+            Entity found = level.getEntityInAnyDimension(id);
+            if (found != null && (!(found instanceof AbstractHorse horse) || !horse.isAlive()
+                    || !me.equals(seller(horse)) || ((IForSale) horse).bh_billSold())) {
+                sales.dropStock(me, id);
+                held--;
+            }
+        }
+        return held;
     }
 
     private static void remember(IWranglerYard yard, BlockPos pos) {
-        for (BlockPos spot : yard.bh_yard()) {
-            if (spot.distSqr(pos) < 9.0D) {
-                return;
+        if (yard.bh_yard().size() < MAX_YARD && !yard.bh_yard().contains(pos)) {
+            yard.bh_yard().add(pos.immutable());
+        }
+    }
+
+    private static boolean nearestWrangler(Villager villager, ServerLevel level, AbstractHorse horse) {
+        double dist = horse.distanceToSqr(villager);
+        return level.getEntitiesOfClass(Villager.class, horse.getBoundingBox().inflate(CLAIM_RADIUS),
+                v -> v != villager && v.isAlive() && !v.isBaby() && isWrangler(v)
+                        && (horse.distanceToSqr(v) < dist || horse.distanceToSqr(v) == dist
+                        && v.getUUID().compareTo(villager.getUUID()) < 0)).isEmpty();
+    }
+
+    private static void assignPens(IWranglerYard yard, List<AbstractHorse> stock) {
+        Set<BlockPos> used = new HashSet<>();
+        for (AbstractHorse horse : stock) {
+            BlockPos pen = ((IForSale) horse).bh_getPen();
+            if (pen != null) {
+                used.add(pen);
             }
         }
-        if (yard.bh_yard().size() < MAX_YARD) {
-            yard.bh_yard().add(pos.immutable());
+        for (AbstractHorse horse : stock) {
+            IForSale sale = (IForSale) horse;
+            if (sale.bh_getPen() != null) {
+                continue;
+            }
+            BlockPos pen = null;
+            for (BlockPos spot : yard.bh_yard()) {
+                if (!used.contains(spot) && (pen == null || spot.distSqr(horse.blockPosition()) < pen.distSqr(horse.blockPosition()))) {
+                    pen = spot;
+                }
+            }
+            if (pen == null) {
+                pen = horse.blockPosition();
+                remember(yard, pen);
+            }
+            sale.bh_setPen(pen);
+            used.add(pen);
         }
     }
 
     static List<AbstractHorse> stock(Villager villager, ServerLevel level) {
         UUID me = villager.getUUID();
         return level.getEntitiesOfClass(AbstractHorse.class, villager.getBoundingBox().inflate(STOCK_RADIUS),
-                h -> h.isAlive() && me.equals(seller(h)));
+                h -> h.isAlive() && me.equals(seller(h))).stream()
+                .filter(h -> checkSale(h, level) && me.equals(seller(h))).toList();
     }
 
-    private static void release(Villager villager, ServerLevel level) {
-        for (AbstractHorse horse : stock(villager, level)) {
-            ((IForSale) horse).bh_setSeller(null);
-            free(horse);
+    public static void release(Villager villager, ServerLevel level) {
+        releaseStock(villager.getUUID(), level, WranglerSales.get(level.getServer()));
+        clearYard(villager);
+    }
+
+    public static void rackRemoved(ServerLevel level, BlockPos pos) {
+        WranglerSales sales = WranglerSales.get(level.getServer());
+        for (UUID seller : sales.at(GlobalPos.of(level.dimension(), pos))) {
+            releaseStock(seller, level, sales);
+            if (level.getEntityInAnyDimension(seller) instanceof Villager villager) {
+                clearYard(villager);
+            }
         }
-        ((IWranglerYard) villager).bh_yard().clear();
+    }
+
+    private static void releaseStock(UUID seller, ServerLevel level, WranglerSales sales) {
+        sales.release(seller);
+        for (ServerLevel world : level.getServer().getAllLevels()) {
+            for (var entity : world.getAllEntities()) {
+                if (entity instanceof AbstractHorse horse && seller.equals(seller(horse))) {
+                    clearSeller(horse, sales);
+                }
+            }
+        }
+    }
+
+    private static void clearYard(Villager villager) {
+        WranglerRider.stop(villager);
+        IWranglerYard yard = (IWranglerYard) villager;
+        yard.bh_yard().clear();
+        yard.bh_setStockSite(null);
+        yard.bh_setLastRestock(0L);
+        closeTrades(villager);
         villager.getOffers().removeIf(offer -> billHorse(offer.getResult()) != null);
     }
 
-    private static void syncOffers(Villager villager, List<AbstractHorse> stock) {
-        MerchantOffers offers = villager.getOffers();
-        Set<UUID> forSale = new HashSet<>();
-        for (AbstractHorse horse : stock) {
-            forSale.add(horse.getUUID());
+    private static void closeTrades(Villager villager) {
+        if (villager.getTradingPlayer() instanceof ServerPlayer trader) {
+            trader.closeContainer();
         }
-        offers.removeIf(offer -> {
-            UUID horse = billHorse(offer.getResult());
-            return horse != null && !forSale.contains(horse);
-        });
+    }
+
+    private static void clearSeller(AbstractHorse horse, WranglerSales sales) {
+        IForSale sale = (IForSale) horse;
+        if (sale.bh_getSeller() != null) {
+            sales.dropStock(sale.bh_getSeller(), horse.getUUID());
+        }
+        if (sales.bought(horse.getUUID())) {
+            sale.bh_setBillSold(true);
+        }
+        WranglerRider.stop(horse);
+        sale.bh_setSeller(null);
+        free(horse);
+    }
+
+    public static boolean checkSale(AbstractHorse horse, ServerLevel level) {
+        IForSale sale = (IForSale) horse;
+        UUID seller = sale.bh_getSeller();
+        if (seller == null && !sale.bh_billSold()) {
+            return false;
+        }
+        WranglerSales sales = WranglerSales.get(level.getServer());
+        if (horse.isTamed()) {
+            sales.clear(horse.getUUID());
+            sale.bh_setBillSold(false);
+            clearSeller(horse, sales);
+            return false;
+        }
+        if (seller != null) {
+            var holder = level.getEntityInAnyDimension(seller);
+            if (sale.bh_saleGeneration() != sales.generation(seller)
+                    || holder != null && (!(holder instanceof Villager villager) || !villager.isAlive() || !isWrangler(villager))) {
+                clearSeller(horse, sales);
+            }
+        }
+        if (sales.bought(horse.getUUID())) {
+            sale.bh_setBillSold(true);
+        }
+        return sale.bh_getSeller() != null || sale.bh_billSold();
+    }
+
+    public static void refreshOffers(Villager villager, ServerLevel level) {
+        if (worksite(villager, level)) {
+            refreshOffers(villager, stock(villager, level));
+        } else {
+            syncOutfit(villager);
+        }
+    }
+
+    public static void reserve(Villager villager, MerchantOffer offer) {
+        UUID id = billHorse(offer.getResult());
+        if (id == null || !(villager.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (level.getEntityInAnyDimension(id) instanceof AbstractHorse horse) {
+            if (!villager.getUUID().equals(seller(horse)) || horse.isTamed()) {
+                return;
+            }
+            ((IForSale) horse).bh_setBillSold(true);
+            WranglerRider.stop(horse);
+        }
+        WranglerSales sales = WranglerSales.get(level.getServer());
+        sales.dropStock(villager.getUUID(), id);
+        sales.reserve(id);
+    }
+
+    private static void refreshOffers(Villager villager, List<AbstractHorse> stock) {
+        MerchantOffers offers = villager.getOffers();
+        Player trading = villager.getTradingPlayer();
+        int before = offers.size();
+        Set<UUID> forSale = new HashSet<>();
+        Set<UUID> changed = new HashSet<>();
+        for (AbstractHorse horse : stock) {
+            if (!((IForSale) horse).bh_billSold()) {
+                forSale.add(horse.getUUID());
+                if (trading == null && raiseQuality(horse, quality(villager))) {
+                    changed.add(horse.getUUID());
+                }
+            }
+        }
+        if (trading == null) {
+            offers.removeIf(offer -> {
+                UUID id = billHorse(offer.getResult());
+                return id != null && (!forSale.contains(id) || changed.contains(id) && !offer.isOutOfStock());
+            });
+        }
         Set<UUID> offered = new HashSet<>();
         for (MerchantOffer offer : offers) {
             UUID horse = billHorse(offer.getResult());
@@ -249,21 +500,36 @@ public final class Wrangler {
             }
         }
         for (AbstractHorse horse : stock) {
-            if (!offered.contains(horse.getUUID())) {
+            if (forSale.contains(horse.getUUID()) && !offered.contains(horse.getUUID())) {
                 offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, price(horse)), bill(horse), 1, 10, 0.05F));
             }
+        }
+        syncOutfit(villager);
+        if (trading != null && offers.size() != before) {
+            trading.sendMerchantOffers(trading.containerMenu.containerId, offers, villager.getVillagerData().level(),
+                    villager.getVillagerXp(), villager.showProgressBar(), villager.canRestock());
         }
     }
 
     private static void syncOutfit(Villager villager) {
         MerchantOffers offers = villager.getOffers();
         int lvl = villager.getVillagerData().level();
-        outfit(offers, lvl, 2, ModItems.COWBOY_BOOTS, 6);
-        outfit(offers, lvl, 3, ModItems.CHAPS, 9);
-        outfit(offers, lvl, 3, ModItems.COWBOY_HAT, 12);
+        outfit(offers, lvl, 2, dyed(ModItems.COWBOY_BOOTS, 0x3F3731), 6);
+        outfit(offers, lvl, 3, dyed(ModItems.CHAPS, 0xCC8A4B), 9);
+        if (villager.getVillagerData().type().is(VillagerType.SAVANNA)) {
+            outfit(offers, lvl, 3, ModItems.SOMBRERO, 12);
+        } else {
+            outfit(offers, lvl, 3, dyed(ModItems.COWBOY_HAT, 0x402D21), 12);
+        }
         ItemStack poncho = new ItemStack(ModItems.PONCHO);
         poncho.set(ModItems.PONCHO_COLOR, ponchoFor(villager.getVillagerData().type()));
         outfit(offers, lvl, 4, poncho, 12);
+    }
+
+    private static ItemStack dyed(Item item, int rgb) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(rgb));
+        return stack;
     }
 
     private static DyeColor ponchoFor(Holder<VillagerType> type) {
@@ -292,32 +558,76 @@ public final class Wrangler {
         offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, price), sold, 3, 10, 0.05F));
     }
 
-    private static void restock(Villager villager, IWranglerYard yard, List<AbstractHorse> stock, ServerLevel level, long now) {
-        if (yard.bh_yard().isEmpty() || stock.size() >= yard.bh_yard().size()
-                || now - yard.bh_lastRestock() < Math.round(RESTOCK_DAYS.get() * 24000.0D)) {
-            return;
+    private static @Nullable AbstractHorse restock(Villager villager, IWranglerYard yard, List<AbstractHorse> stock, int held,
+                                                   ServerLevel level, long now) {
+        if (held >= Math.max(MIN_YARD, yard.bh_yard().size())
+                || yard.bh_lastRestock() != 0L && now - yard.bh_lastRestock() < Math.round(RESTOCK_DAYS.get() * 24000.0D)) {
+            return null;
+        }
+        Set<BlockPos> used = new HashSet<>();
+        for (AbstractHorse horse : stock) {
+            if (!((IForSale) horse).bh_billSold()) {
+                used.add(((IForSale) horse).bh_getPen());
+            }
         }
         for (BlockPos spot : yard.bh_yard()) {
-            boolean taken = false;
-            for (AbstractHorse horse : stock) {
-                if (horse.blockPosition().distSqr(spot) < 9.0D) {
-                    taken = true;
-                    break;
-                }
-            }
-            if (taken) {
+            if (used.contains(spot) || !level.isPositionEntityTicking(spot)) {
                 continue;
             }
-            AbstractHorse horse = roll(villager, level, spot);
-            if (horse != null) {
-                level.addFreshEntity(horse);
-                yard.bh_setLastRestock(now);
-                return;
+            if (startCapture(villager, yard, level, spot, now)) {
+                return null;
             }
+            AbstractHorse horse = roll(villager, level, spot, null);
+            if (horse != null && level.addFreshEntity(horse)) {
+                yard.bh_setLastRestock(Math.max(now, 1L));
+                return horse;
+            }
+        }
+        if (yard.bh_yard().size() < MIN_YARD) {
+            var job = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).orElse(null);
+            if (job != null && job.dimension().equals(level.dimension()) && level.getBlockState(job.pos()).is(ModBlocks.SADDLE_RACK)) {
+                for (BlockPos spot : BlockPos.withinManhattan(job.pos(), 6, 1, 6)) {
+                    if (spot.distSqr(job.pos()) < 9 || spot.distSqr(job.pos()) > 36 || !level.isPositionEntityTicking(spot)
+                            || yard.bh_yard().stream().anyMatch(pen -> pen.distSqr(spot) < 9)
+                            || !level.getBlockState(spot).isAir() || !level.getBlockState(spot.above()).isAir()
+                            || !level.getBlockState(spot.below()).isFaceSturdy(level, spot.below(), Direction.UP)) {
+                        continue;
+                    }
+                    if (startCapture(villager, yard, level, spot, now)) {
+                        return null;
+                    }
+                    AbstractHorse horse = roll(villager, level, spot, null);
+                    if (horse != null && level.addFreshEntity(horse)) {
+                        remember(yard, spot);
+                        yard.bh_setLastRestock(Math.max(now, 1L));
+                        return horse;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean startCapture(Villager villager, IWranglerYard yard, ServerLevel level, BlockPos pen, long now) {
+        if (!WranglerRider.fetchStock(villager, level, pen)) {
+            return false;
+        }
+        yard.bh_setLastRestock(Math.max(now, 1L));
+        return true;
+    }
+
+    static void finishCapture(Villager villager, ServerLevel level, AbstractHorse horse, BlockPos pen) {
+        if (isWrangler(villager) && worksite(villager, level)) {
+            sell(villager, horse, pen);
+            remember((IWranglerYard) villager, pen);
+            refreshOffers(villager, stock(villager, level));
         }
     }
 
-    private static @Nullable AbstractHorse roll(Villager villager, ServerLevel level, BlockPos spot) {
+    private static @Nullable AbstractHorse roll(Villager villager, ServerLevel level, BlockPos spot, @Nullable AbstractHorse original) {
+        if (original == null && (!level.getWorldBorder().isWithinBounds(spot) || !level.getFluidState(spot).isEmpty())) {
+            return null;
+        }
         RandomSource random = villager.getRandom();
         for (int attempt = 0; attempt < 6; attempt++) {
             EntityType<? extends AbstractHorse> type = kindFor(level, spot, random);
@@ -326,12 +636,18 @@ public final class Wrangler {
                 continue;
             }
             horse.snapTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
-            if (!level.noCollision(horse)) {
+            AABB box = horse.getBoundingBox();
+            if (!level.noCollision(original, box) || original == null && (!level.loadedAndEntityCanStandOn(spot.below(), horse)
+                    || !level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive).isEmpty())) {
                 horse.discard();
                 continue;
             }
             horse.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.NATURAL, new AgeableMob.AgeableMobGroupData(false));
-            sell(villager, horse);
+            if (!level.noCollision(original, horse.getBoundingBox())) {
+                horse.discard();
+                continue;
+            }
+            sell(villager, horse, spot);
             return horse;
         }
         return null;
@@ -351,8 +667,11 @@ public final class Wrangler {
         return ModEntities.MULES.get(random.nextInt(ModEntities.MULES.size()));
     }
 
-    private static void sell(Villager villager, AbstractHorse horse) {
-        ((IForSale) horse).bh_setSeller(villager.getUUID());
+    private static void sell(Villager villager, AbstractHorse horse, BlockPos pen) {
+        IForSale sale = (IForSale) horse;
+        sale.bh_setSeller(villager.getUUID());
+        sale.bh_setSaleGeneration(WranglerSales.get(((ServerLevel) villager.level()).getServer()).generation(villager.getUUID()));
+        sale.bh_setPen(pen);
         groom(horse, quality(villager));
         corral(horse);
     }
@@ -387,6 +706,24 @@ public final class Wrangler {
         setBase(horse, Attributes.JUMP_STRENGTH, data.jumpRange(), floor);
         setBase(horse, Attributes.MAX_HEALTH, data.healthRange(), floor);
         horse.setHealth(horse.getMaxHealth());
+    }
+
+    private static boolean raiseQuality(AbstractHorse horse, double floor) {
+        BhBreedData data = BhBreedData.of(IHorseData.of(horse).bh_getBreedKey());
+        boolean speed = raiseBase(horse, Attributes.MOVEMENT_SPEED, data.speedRange(), floor);
+        boolean jump = raiseBase(horse, Attributes.JUMP_STRENGTH, data.jumpRange(), floor);
+        boolean health = raiseBase(horse, Attributes.MAX_HEALTH, data.healthRange(), floor);
+        return speed || jump || health;
+    }
+
+    private static boolean raiseBase(AbstractHorse horse, Holder<Attribute> attr, double[] range, double floor) {
+        AttributeInstance inst = horse.getAttribute(attr);
+        double min = range[0] + (range[1] - range[0]) * floor;
+        if (inst == null || inst.getBaseValue() >= min) {
+            return false;
+        }
+        inst.setBaseValue(min);
+        return true;
     }
 
     private static void setBase(AbstractHorse horse, Holder<Attribute> attr, double[] range, double floor) {
@@ -443,9 +780,16 @@ public final class Wrangler {
     }
 
     public static InteractionResult interact(AbstractHorse horse, Player player, InteractionHand hand) {
+        if (!(horse.level() instanceof ServerLevel level)) {
+            return InteractionResult.PASS;
+        }
         ItemStack held = player.getItemInHand(hand);
         UUID billed = billHorse(held);
+        if (!checkSale(horse, level) && (horse.isTamed() || !horse.getUUID().equals(billed))) {
+            return InteractionResult.PASS;
+        }
         String noun = IHorseData.of(horse).bh_getBreed().noun("message.icys-better-horses.wrangler_owned");
+        IForSale sale = (IForSale) horse;
         if (billed == null) {
             player.sendOverlayMessage(Component.translatable(noun));
             return InteractionResult.SUCCESS_SERVER;
@@ -454,15 +798,18 @@ public final class Wrangler {
             player.sendOverlayMessage(Component.translatable("message.icys-better-horses.wrong_bill"));
             return InteractionResult.SUCCESS_SERVER;
         }
-        UUID seller = seller(horse);
-        ((IForSale) horse).bh_setSeller(null);
         if (!horse.tameWithName(player) || !horse.isTamed()) {
-            ((IForSale) horse).bh_setSeller(seller);
             return InteractionResult.SUCCESS_SERVER;
         }
-        free(horse);
+        WranglerSales sales = WranglerSales.get(level.getServer());
+        sales.clear(horse.getUUID());
+        sale.bh_setBillSold(false);
+        clearSeller(horse, sales);
         held.consume(1, player);
         horse.playSound(SoundEvents.VILLAGER_YES, 1.0F, 1.0F);
+        if (player instanceof ServerPlayer buyer) {
+            BhCriteria.fire(buyer, BhCriteria.BILL_OF_SALE);
+        }
         return InteractionResult.SUCCESS_SERVER;
     }
 

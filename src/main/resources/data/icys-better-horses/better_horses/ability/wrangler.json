@@ -9,5 +9,7 @@
   "pen_step_height": 1.0,
   "restock_days": 2,
   "house_weight": 16,
+  "daily_rides": 1,
+  "fights_raiders": 1,
   "outfit_horse_speed": 0.1
 }

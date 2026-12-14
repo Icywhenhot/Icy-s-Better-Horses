@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.DropChances;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -20,14 +21,14 @@ import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.WeakHashMap;
 
 public final class WranglerRider {
@@ -73,12 +74,14 @@ public final class WranglerRider {
         double ringAngle;
         int chargeIn;
         boolean charging;
+        boolean collecting;
         ItemStack stowed = ItemStack.EMPTY;
+        float stowedChance;
         boolean armed;
     }
 
     private static final Map<Villager, Ride> RIDES_NOW = new WeakHashMap<>();
-    private static final Map<UUID, Long> NEXT = new HashMap<>();
+    private static final Map<Villager, Long> NEXT = new WeakHashMap<>();
     private static final Map<AbstractHorse, Villager> RIDDEN = new WeakHashMap<>();
 
     private WranglerRider() {
@@ -88,20 +91,79 @@ public final class WranglerRider {
         return RIDDEN.containsKey(horse);
     }
 
+    static void stop(AbstractHorse horse) {
+        if (horse.getFirstPassenger() instanceof Villager rider && rider.getUUID().equals(Wrangler.seller(horse))) {
+            rider.stopRiding();
+        }
+        Villager villager = RIDDEN.get(horse);
+        if (villager != null) {
+            Ride ride = RIDES_NOW.get(villager);
+            if (ride != null && ride.horse == horse) {
+                if (villager.getVehicle() == horse && horse.getFirstPassenger() == villager && !horse.isTamed()) {
+                    villager.stopRiding();
+                }
+                finish(villager, ride);
+            }
+        }
+    }
+
+    static void stop(Villager villager) {
+        Ride ride = RIDES_NOW.get(villager);
+        if (ride != null) {
+            if (ride.collecting && villager.getVehicle() == ride.horse && ride.horse.getFirstPassenger() == villager) {
+                villager.stopRiding();
+            }
+            finish(villager, ride);
+        }
+    }
+
+    public static void saveHand(Villager villager, ValueOutput output) {
+        Ride ride = RIDES_NOW.get(villager);
+        if (ride != null && ride.armed) {
+            output.putFloat("BH_StowedDropChance", ride.stowedChance);
+            if (!ride.stowed.isEmpty()) {
+                output.store("BH_StowedHand", ItemStack.CODEC, ride.stowed);
+            }
+        }
+    }
+
+    public static void restoreHand(Villager villager, ValueInput input) {
+        float chance = input.getFloatOr("BH_StowedDropChance", Float.NaN);
+        if (!Float.isNaN(chance)) {
+            villager.setItemSlot(EquipmentSlot.MAINHAND, input.read("BH_StowedHand", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+            villager.setDropChance(EquipmentSlot.MAINHAND, chance);
+        } else if (Wrangler.isWrangler(villager) && villager.getMainHandItem().is(Items.CROSSBOW)
+                && villager.getDropChances().byEquipment(EquipmentSlot.MAINHAND) == 0.0F) {
+            villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            villager.setDropChance(EquipmentSlot.MAINHAND, DropChances.DEFAULT_EQUIPMENT_DROP_CHANCE);
+        }
+    }
+
     public static void settle(AbstractHorse horse) {
         BhHorseAttributes.clear(horse, Attributes.STEP_HEIGHT, BhHorseAttributes.Source.ABILITY, RIDE_KEY);
     }
 
     public static boolean tick(Villager villager, ServerLevel level) {
         if (!Wrangler.isWrangler(villager) || villager.isBaby()) {
+            stop(villager);
             return false;
         }
         Ride ride = RIDES_NOW.get(villager);
+        if (villager.isPassenger() && (!(villager.getVehicle() instanceof AbstractHorse horse)
+                || horse.getFirstPassenger() != villager || !mayRide(villager, ride, horse))) {
+            stop(villager);
+            return false;
+        }
+        if (ride != null && ride.horse != null && !mayRide(villager, ride, ride.horse)) {
+            finish(villager, ride);
+            return false;
+        }
         if (ride == null) {
             if (villager.getVehicle() instanceof AbstractHorse stranded) {
                 ride = begin(villager, stranded, Phase.HOME);
                 ride.mountSpot = villager.position();
-            } else if (villager.tickCount % 10 == 0 && DEFEND.get() > 0.0D && raider(villager, level) != null) {
+            } else if (!villager.isSleeping() && !villager.isTrading() && villager.tickCount % 10 == 0
+                    && DEFEND.get() > 0.0D && raider(villager, level) != null) {
                 ride = begin(villager, null, Phase.FIGHT);
             } else if (villager.tickCount % 20 == 0) {
                 ride = maybeRide(villager, level);
@@ -111,7 +173,7 @@ public final class WranglerRider {
             }
         }
         ride.ticks++;
-        if (ride.phase != Phase.FIGHT && villager.tickCount % 10 == 0 && DEFEND.get() > 0.0D) {
+        if (!ride.collecting && ride.phase != Phase.FIGHT && villager.tickCount % 10 == 0 && DEFEND.get() > 0.0D) {
             LivingEntity foe = raider(villager, level);
             if (foe != null) {
                 ride.phase = Phase.FIGHT;
@@ -120,7 +182,7 @@ public final class WranglerRider {
             }
         }
         switch (ride.phase) {
-            case FETCH -> fetch(villager, ride);
+            case FETCH -> fetch(villager, ride, level);
             case CALL -> call(villager, ride, level);
             case RIDE -> ride(villager, ride, level);
             case HOME -> home(villager, ride);
@@ -149,14 +211,14 @@ public final class WranglerRider {
             return null;
         }
         long now = level.getGameTime();
-        long next = NEXT.computeIfAbsent(villager.getUUID(), id -> now + FIRST_GAP + villager.getRandom().nextInt(GAP_SPREAD));
+        long next = NEXT.computeIfAbsent(villager, v -> now + FIRST_GAP + v.getRandom().nextInt(GAP_SPREAD));
         if (now < next) {
             return null;
         }
-        NEXT.put(villager.getUUID(), now + MIN_GAP + villager.getRandom().nextInt(GAP_SPREAD));
+        NEXT.put(villager, now + MIN_GAP + villager.getRandom().nextInt(GAP_SPREAD));
         List<AbstractHorse> herd = new ArrayList<>();
         for (AbstractHorse horse : Wrangler.stock(villager, level)) {
-            if (ready(horse)) {
+            if (ready(horse) && room(villager, horse, villager.position())) {
                 herd.add(horse);
             }
         }
@@ -167,10 +229,62 @@ public final class WranglerRider {
     }
 
     private static boolean ready(AbstractHorse horse) {
-        return horse.isAlive() && !horse.isBaby() && !horse.isVehicle() && !horse.isLeashed() && !busy(horse);
+        return horse.isAlive() && !horse.isBaby() && !horse.isPassenger() && !horse.isVehicle()
+                && !horse.isLeashed() && !((IForSale) horse).bh_billSold() && !busy(horse);
+    }
+
+    private static boolean owns(Villager villager, AbstractHorse horse) {
+        return !horse.isTamed() && !horse.isPassenger() && !((IForSale) horse).bh_billSold()
+                && villager.getUUID().equals(Wrangler.seller(horse));
+    }
+
+    private static boolean mayRide(Villager villager, @Nullable Ride ride, AbstractHorse horse) {
+        return owns(villager, horse) || ride != null && ride.collecting && ride.horse == horse && wild(horse);
+    }
+
+    private static boolean wild(AbstractHorse horse) {
+        return horse.isAlive() && !horse.isTamed() && !horse.isPassenger() && !horse.isLeashed()
+                && Wrangler.seller(horse) == null && !((IForSale) horse).bh_billSold();
+    }
+
+    static boolean fetchStock(Villager villager, ServerLevel level, BlockPos pen) {
+        if (villager.isNoAi() || villager.isPassenger() || villager.isSleeping() || villager.isTrading()
+                || RIDES_NOW.containsKey(villager)) {
+            return false;
+        }
+        AbstractHorse target = null;
+        double nearest = Double.MAX_VALUE;
+        Vec3 spot = Vec3.atBottomCenterOf(pen);
+        for (AbstractHorse horse : level.getEntitiesOfClass(AbstractHorse.class, villager.getBoundingBox().inflate(24.0D),
+                h -> ready(h) && wild(h) && !h.hasCustomName() && !Bandits.isFeral(h)
+                        && h.getItemBySlot(EquipmentSlot.SADDLE).isEmpty())) {
+            double distance = villager.distanceToSqr(horse);
+            if (distance >= nearest || !room(villager, horse, spot)) {
+                continue;
+            }
+            if (distance > MOUNT_REACH * MOUNT_REACH || !villager.hasLineOfSight(horse)) {
+                var path = villager.getNavigation().createPath(horse, 1);
+                if (path == null || !path.canReach()) {
+                    continue;
+                }
+            }
+            nearest = distance;
+            target = horse;
+        }
+        if (target == null) {
+            return false;
+        }
+        Ride ride = begin(villager, target, Phase.FETCH);
+        ride.collecting = true;
+        ride.pen = pen.immutable();
+        return true;
     }
 
     private static BlockPos penOf(Villager villager, AbstractHorse horse) {
+        BlockPos assigned = ((IForSale) horse).bh_getPen();
+        if (assigned != null) {
+            return assigned;
+        }
         BlockPos best = horse.blockPosition();
         double near = Double.MAX_VALUE;
         for (BlockPos spot : ((IWranglerYard) villager).bh_yard()) {
@@ -183,17 +297,33 @@ public final class WranglerRider {
         return best;
     }
 
-    private static void fetch(Villager villager, Ride ride) {
+    private static void fetch(Villager villager, Ride ride, ServerLevel level) {
         if (!alive(villager, ride)) {
             return;
         }
         if (ride.ticks % 20 == 1) {
             villager.getNavigation().moveTo(ride.horse, 0.6D);
         }
+        if (ride.collecting) {
+            if (villager.distanceTo(ride.horse) < MOUNT_REACH && villager.hasLineOfSight(ride.horse)
+                    && mount(villager, ride, level)) {
+                villager.getNavigation().stop();
+                ride.mountSpot = Vec3.atBottomCenterOf(ride.pen);
+                ride.phase = Phase.HOME;
+                ride.ticks = 0;
+            } else if (ride.ticks > FETCH_TIMEOUT) {
+                finish(villager, ride);
+            }
+            return;
+        }
         boolean close = villager.distanceTo(ride.horse) < 5.0D;
         boolean stuck = ride.ticks > 40 && villager.getNavigation().isDone();
         if (close || stuck || ride.ticks > FETCH_TIMEOUT) {
             villager.getNavigation().stop();
+            if (!close || !room(villager, ride.horse, villager.position())) {
+                finish(villager, ride);
+                return;
+            }
             ride.mountSpot = villager.position();
             ride.phase = Phase.CALL;
             ride.ticks = 0;
@@ -208,8 +338,7 @@ public final class WranglerRider {
         }
         villager.getLookControl().setLookAt(ride.horse);
         ride.horse.getMoveControl().setWantedPosition(villager.getX(), villager.getY(), villager.getZ(), CALL_PACE);
-        if (villager.distanceTo(ride.horse) < MOUNT_REACH) {
-            mount(villager, ride, level);
+        if (villager.distanceTo(ride.horse) < MOUNT_REACH && mount(villager, ride, level)) {
             planRoute(villager, ride, level);
             ride.phase = Phase.RIDE;
             ride.ticks = 0;
@@ -218,12 +347,20 @@ public final class WranglerRider {
         }
     }
 
-    private static void mount(Villager villager, Ride ride, ServerLevel level) {
+    private static boolean room(Villager villager, AbstractHorse horse, Vec3 feet) {
+        return horse.level().noCollision(horse, horse.getBoundingBox().move(feet.subtract(horse.position()))
+                .expandTowards(0.0D, villager.getBbHeight() * 0.65D, 0.0D));
+    }
+
+    private static boolean mount(Villager villager, Ride ride, ServerLevel level) {
+        if (!room(villager, ride.horse, ride.horse.position()) || !villager.startRiding(ride.horse, true, true)) {
+            return false;
+        }
         hop(ride.horse);
-        villager.startRiding(ride.horse, true, true);
         Bandits.startRide(ride.horse);
         ride.horse.playSound(SoundEvents.HORSE_AMBIENT, 0.8F, 1.0F);
         ride.nextCall = level.getGameTime() + 200 + villager.getRandom().nextInt(300);
+        return true;
     }
 
     private static void planRoute(Villager villager, Ride ride, ServerLevel level) {
@@ -290,7 +427,6 @@ public final class WranglerRider {
         if (ride.horse.position().distanceToSqr(spot) < 6.25D || ride.ticks > LEG_TIMEOUT * 2) {
             ride.horse.getNavigation().stop();
             villager.stopRiding();
-            villager.snapTo(spot.x, spot.y, spot.z, villager.getYRot(), villager.getXRot());
             Bandits.endRide(ride.horse);
             whistle(villager);
             unarm(villager, ride);
@@ -310,6 +446,9 @@ public final class WranglerRider {
         villager.getLookControl().setLookAt(horse);
         if (horse.position().distanceToSqr(spot.x, horse.getY(), spot.z) < 1.0D || ride.ticks > CALL_TIMEOUT) {
             finish(villager, ride);
+            if (ride.collecting && horse.position().distanceToSqr(spot) < 2.25D && wild(horse)) {
+                Wrangler.finishCapture(villager, level, horse, ride.pen);
+            }
         }
     }
 
@@ -342,7 +481,8 @@ public final class WranglerRider {
         if (ride.horse == null || !ride.horse.isAlive()) {
             AbstractHorse nearest = null;
             for (AbstractHorse horse : Wrangler.stock(villager, level)) {
-                if (ready(horse) && (nearest == null || horse.distanceTo(villager) < nearest.distanceTo(villager))) {
+                if (ready(horse) && room(villager, horse, villager.position())
+                        && (nearest == null || horse.distanceTo(villager) < nearest.distanceTo(villager))) {
                     nearest = horse;
                 }
             }
@@ -362,9 +502,8 @@ public final class WranglerRider {
                 villager.getNavigation().moveTo(ride.horse, 0.75D);
             }
             ride.horse.getMoveControl().setWantedPosition(villager.getX(), villager.getY(), villager.getZ(), CALL_PACE);
-            if (villager.distanceTo(ride.horse) < MOUNT_REACH) {
+            if (villager.distanceTo(ride.horse) < MOUNT_REACH && mount(villager, ride, level)) {
                 villager.getNavigation().stop();
-                mount(villager, ride, level);
                 ride.chargeIn = 60 + villager.getRandom().nextInt(80);
             }
             return;
@@ -426,6 +565,7 @@ public final class WranglerRider {
     private static void arm(Villager villager, Ride ride) {
         if (!ride.armed) {
             ride.stowed = villager.getMainHandItem().copy();
+            ride.stowedChance = villager.getDropChances().byEquipment(EquipmentSlot.MAINHAND);
             villager.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
             villager.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
             ride.armed = true;
@@ -435,6 +575,7 @@ public final class WranglerRider {
     private static void unarm(Villager villager, Ride ride) {
         if (ride.armed) {
             villager.setItemSlot(EquipmentSlot.MAINHAND, ride.stowed);
+            villager.setDropChance(EquipmentSlot.MAINHAND, ride.stowedChance);
             ride.armed = false;
         }
     }
@@ -463,9 +604,6 @@ public final class WranglerRider {
 
     private static boolean mounted(Villager villager, Ride ride) {
         if (ride.horse == null || !ride.horse.isAlive() || villager.getVehicle() != ride.horse) {
-            if (villager.isPassenger()) {
-                villager.stopRiding();
-            }
             finish(villager, ride);
             return false;
         }
@@ -475,11 +613,15 @@ public final class WranglerRider {
     private static void finish(Villager villager, Ride ride) {
         unarm(villager, ride);
         if (ride.horse != null) {
-            ride.horse.getNavigation().stop();
-            Bandits.endRide(ride.horse);
-            settle(ride.horse);
-            Wrangler.corral(ride.horse);
-            RIDDEN.remove(ride.horse);
+            if (!ride.horse.isTamed() && (Wrangler.seller(ride.horse) == null || villager.getUUID().equals(Wrangler.seller(ride.horse)))) {
+                ride.horse.getNavigation().stop();
+                Bandits.endRide(ride.horse);
+                settle(ride.horse);
+                if (owns(villager, ride.horse)) {
+                    Wrangler.corral(ride.horse);
+                }
+            }
+            RIDDEN.remove(ride.horse, villager);
         }
         RIDES_NOW.remove(villager);
     }
