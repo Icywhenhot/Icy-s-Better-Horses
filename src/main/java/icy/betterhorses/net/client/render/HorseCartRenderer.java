@@ -161,11 +161,15 @@ public final class HorseCartRenderer extends EntityRenderer<HorseCartEntity, Hor
 
     private static void coachBones(HorseCartEntity cart, BonePose pose) {
         pose.hide(cart.fitted(HorseCartEntity.FIT_BED) ? "bench_back" : "bed");
+        pose.tint("bed_blanket", ARGB.opaque(cart.bedColor().getTextureDiffuseColor()));
         if (!Stagecoach.frontBench(cart)) {
             pose.hide("bench_front");
         }
         if (!cart.hasChest()) {
             pose.hide("drawer_right");
+            pose.hide("drawer_frame");
+        } else {
+            pose.hide("drawer_panel");
         }
         boolean lit = cart.fitted(HorseCartEntity.FIT_FURNACE_LIT);
         if (!cart.fitted(HorseCartEntity.FIT_LEFT_CHEST)) {

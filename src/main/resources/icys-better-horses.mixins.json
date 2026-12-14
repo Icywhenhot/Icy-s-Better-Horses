@@ -7,6 +7,7 @@
 		"StagecoachCollisionMixin",
 		"StagecoachHorseMixin",
 		"CoachBedMixin",
+		"CoachFurnaceResultMixin",
 		"AbstractHorseMixin",
 		"RiderControlMixin",
 		"ForSaleMixin",

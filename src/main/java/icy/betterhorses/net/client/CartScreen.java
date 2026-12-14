@@ -23,6 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -368,7 +369,8 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
                 }
             }
         }
-        this.preview.dressPreview(mine && cart.hasChest(), mine && cart.hasPlough(), hidden, mine ? cart.fitMask() : 0);
+        this.preview.dressPreview(mine && cart.hasChest(), mine && cart.hasPlough(), hidden, mine ? cart.fitMask() : 0,
+                mine ? cart.bedColor() : DyeColor.WHITE);
         return this.preview;
     }
 

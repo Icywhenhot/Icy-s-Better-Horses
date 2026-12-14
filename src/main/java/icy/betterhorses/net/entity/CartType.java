@@ -26,7 +26,7 @@ public enum CartType {
 
     COACH("coach", false, "horse_coach", "drawer_left", "body",
             "wheel moving", "cargo open", "cargo close", "idle", null,
-            4.156D, 3.0D, 2.02D, 6.25D, 0.0D, 2, 2, 9, 6.656D,
+            4.28125D, 3.125D, 2.02D, 6.5D, 0.0D, 2, 2, 9, 6.90625D,
             List.of(Attachment.BED, Attachment.CHEST, Attachment.RIGHT, Attachment.LEFT), List.of(),
             2.45D, 1.75D, -0.5D, true);
 

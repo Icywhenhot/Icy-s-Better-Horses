@@ -1,17 +1,31 @@
 package icy.betterhorses.net.entity;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public final class CoachFurnace {
 
@@ -19,14 +33,41 @@ public final class CoachFurnace {
     private static final int FUEL = 1;
     private static final int RESULT = 2;
     private static final int DEFAULT_COOK = 200;
+    private final HorseCartEntity cart;
 
-    private final SimpleContainer items = new SimpleContainer(3) {
+    private final Items items = new Items();
+    private final Map<ResourceKey<Recipe<?>>, Integer> used = new HashMap<>();
+
+    public final class Items extends SimpleContainer {
+
+        Items() {
+            super(3);
+        }
+
+        public CoachFurnace furnace() {
+            return CoachFurnace.this;
+        }
+
         @Override
         public void setChanged() {
             super.setChanged();
             CoachFurnace.this.dirty = true;
         }
-    };
+
+        @Override
+        public void setItem(int slot, ItemStack stack) {
+            boolean same = !stack.isEmpty() && ItemStack.isSameItemSameComponents(this.getItem(slot), stack);
+            super.setItem(slot, stack);
+            if (slot == INPUT && !same) {
+                CoachFurnace.this.cookProgress = 0;
+            }
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return cart.hasFurnace(CoachFurnace.this) && cart.mayKeepMenuOpen(player);
+        }
+    }
     private int litTime;
     private int litDuration;
     private int cookProgress;
@@ -60,10 +101,11 @@ public final class CoachFurnace {
         }
     };
 
-    CoachFurnace() {
+    CoachFurnace(HorseCartEntity cart) {
+        this.cart = cart;
     }
 
-    public SimpleContainer items() {
+    public Items items() {
         return this.items;
     }
 
@@ -112,6 +154,7 @@ public final class CoachFurnace {
                 if (this.cookProgress >= this.cookTotal) {
                     this.cookProgress = 0;
                     this.burn(result);
+                    this.used.merge(recipe.id(), 1, Integer::sum);
                 }
             } else {
                 this.cookProgress = 0;
@@ -147,6 +190,38 @@ public final class CoachFurnace {
         this.dirty = true;
     }
 
+    public void award(ServerPlayer player) {
+        if (this.used.isEmpty()) {
+            return;
+        }
+        List<RecipeHolder<?>> recipes = new ArrayList<>();
+        this.popExperience(player.level(), player.position(), recipes);
+        player.awardRecipes(recipes);
+    }
+
+    private void popExperience(ServerLevel level, Vec3 at, List<RecipeHolder<?>> recipes) {
+        float xp = 0.0F;
+        for (Map.Entry<ResourceKey<Recipe<?>>, Integer> entry : this.used.entrySet()) {
+            RecipeHolder<?> holder = level.getServer().getRecipeManager().byKey(entry.getKey()).orElse(null);
+            if (holder == null) {
+                continue;
+            }
+            recipes.add(holder);
+            if (holder.value() instanceof AbstractCookingRecipe cooking) {
+                xp += entry.getValue() * cooking.experience();
+            }
+        }
+        this.used.clear();
+        this.dirty = true;
+        int orbs = Mth.floor(xp);
+        if (level.getRandom().nextFloat() < Mth.frac(xp)) {
+            orbs++;
+        }
+        if (orbs > 0) {
+            ExperienceOrb.award(level, at, orbs);
+        }
+    }
+
     CompoundTag save(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.put("Items", CoachItems.save(this.items, registries));
@@ -154,6 +229,9 @@ public final class CoachFurnace {
         tag.putInt("LitTotal", this.litDuration);
         tag.putInt("Cook", this.cookProgress);
         tag.putInt("CookTotal", this.cookTotal);
+        CompoundTag used = new CompoundTag();
+        this.used.forEach((key, count) -> used.putInt(key.identifier().toString(), count));
+        tag.put("Used", used);
         return tag;
     }
 
@@ -163,6 +241,14 @@ public final class CoachFurnace {
         this.litDuration = tag.getIntOr("LitTotal", 0);
         this.cookProgress = tag.getIntOr("Cook", 0);
         this.cookTotal = tag.getIntOr("CookTotal", DEFAULT_COOK);
+        this.used.clear();
+        CompoundTag used = tag.getCompoundOrEmpty("Used");
+        for (String key : used.keySet()) {
+            Identifier id = Identifier.tryParse(key);
+            if (id != null) {
+                this.used.put(ResourceKey.create(Registries.RECIPE, id), used.getIntOr(key, 0));
+            }
+        }
         this.dirty = false;
     }
 
@@ -172,6 +258,9 @@ public final class CoachFurnace {
             if (!stack.isEmpty()) {
                 Containers.dropItemStack(level, x, y, z, stack);
             }
+        }
+        if (!this.used.isEmpty()) {
+            this.popExperience(level, new Vec3(x, y, z), new ArrayList<>());
         }
         this.litTime = 0;
         this.cookProgress = 0;

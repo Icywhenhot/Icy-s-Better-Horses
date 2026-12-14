@@ -8,10 +8,13 @@ import java.util.Optional;
 import net.minecraft.world.entity.OwnableEntity;
 
 import icy.betterhorses.net.BhConfig;
+import icy.betterhorses.net.BhCriteria;
 import icy.betterhorses.net.BhFeature;
 import icy.betterhorses.net.IcysBetterHorses;
 import icy.betterhorses.net.BhHorseSteering;
 import icy.betterhorses.net.BhWaterline;
+import icy.betterhorses.net.HorseTracker;
+import icy.betterhorses.net.ICoachSleeper;
 import icy.betterhorses.net.feature.SwimBoost;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.BhRiderSeat;
@@ -20,6 +23,7 @@ import icy.betterhorses.net.ModItems;
 import icy.betterhorses.net.inventory.CartMenu;
 import icy.betterhorses.net.item.HorseCartItem;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,6 +34,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -55,6 +60,7 @@ import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import icy.betterhorses.net.inventory.GearSlot;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import icy.betterhorses.net.mixin.ShovelItemAccessor;
@@ -172,18 +178,21 @@ public final class HorseCartEntity extends Entity {
             SynchedEntityData.defineId(HorseCartEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_FIT =
             SynchedEntityData.defineId(HorseCartEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_BED_COLOR =
+            SynchedEntityData.defineId(HorseCartEntity.class, EntityDataSerializers.INT);
 
     private static final EntityDataAccessor<Integer> DATA_PARTNER_ID =
             SynchedEntityData.defineId(HorseCartEntity.class, EntityDataSerializers.INT);
     private static final Map<Integer, long[]> CLIENT_PARTNERS = new HashMap<>();
     private static final double PARTNER_REACH = 10.0D;
-    private static final double COACH_BOX_HEIGHT = 3.6D;
-    private static final double COACH_HALF_WIDTH = 1.6D;
+    private static final double COACH_BOX_HEIGHT = 69.0D / 16.0D;
+    private static final double COACH_HALF_WIDTH = 28.0D / 16.0D;
     private static final int FURNACE_SAVE_TICKS = 40;
     private static final EntityDataAccessor<Integer> DATA_OPEN =
             SynchedEntityData.defineId(HorseCartEntity.class, EntityDataSerializers.INT);
     private static final Map<UUID, HorseCartEntity> SERVER_PARTNERS = new HashMap<>();
     private static final double STORAGE_REACH = 10.0D;
+    private static final int STUCK_TICKS = 8;
 
     public static final int FIT_BED = 1;
     public static final int FIT_LEFT_CHEST = 2;
@@ -198,6 +207,9 @@ public final class HorseCartEntity extends Entity {
     private final ClipPlayer ploughPlayer = new ClipPlayer();
 
     private @Nullable UUID horseUuid;
+    private int horseGeneration = -1;
+    private @Nullable Vec3 towPos;
+    private float towYaw;
     private @Nullable AbstractHorse horse;
 
     private int cargoRestoreDeadline = RESTORE_BOARD_TICKS;
@@ -216,6 +228,8 @@ public final class HorseCartEntity extends Entity {
     private double prevZ;
 
     private @Nullable CoachFurnace furnace;
+    private @Nullable ServerPlayer sleeper;
+    private Map<Integer, Integer> stuck = Map.of();
     private int furnaceSaveTicks;
     private @Nullable AbstractHorse partner;
     private @Nullable BlockPos lanternLight;
@@ -252,6 +266,7 @@ public final class HorseCartEntity extends Entity {
     private float bedRock;
 
     private double smoothedSpeed;
+    private @Nullable Vec3 gluedAt;
     private double coastFromSpeed;
     private int coastTicks;
     private int movingTicks;
@@ -277,6 +292,7 @@ public final class HorseCartEntity extends Entity {
         }
         this.entityData.set(DATA_TYPE, type.ordinal());
         this.setBoundingBox(this.makeBoundingBox(this.position()));
+        this.checkSleeper();
         this.dropOverflowPassengers();
     }
 
@@ -300,9 +316,12 @@ public final class HorseCartEntity extends Entity {
         this.entityData.set(DATA_HIDDEN, hidden);
         this.entityData.set(DATA_PICKUP, HorseCartItem.pickup(setup));
         int fit = this.entityData.get(DATA_FIT) & FIT_FURNACE_LIT;
-        if (!HorseCartItem.fitting(setup, CartType.Attachment.BED).isEmpty()) {
+        ItemStack bed = HorseCartItem.fitting(setup, CartType.Attachment.BED);
+        if (!bed.isEmpty()) {
             fit |= FIT_BED;
         }
+        DyeColor bedColor = Block.byItem(bed.getItem()) instanceof BedBlock fittedBed ? fittedBed.getColor() : DyeColor.WHITE;
+        this.entityData.set(DATA_BED_COLOR, bedColor.getId());
         ItemStack left = HorseCartItem.fitting(setup, CartType.Attachment.LEFT);
         if (GearSlot.isStorageChest(left)) {
             fit |= FIT_LEFT_CHEST;
@@ -327,6 +346,10 @@ public final class HorseCartEntity extends Entity {
 
     public int fitMask() {
         return this.entityData.get(DATA_FIT);
+    }
+
+    public DyeColor bedColor() {
+        return DyeColor.byId(this.entityData.get(DATA_BED_COLOR));
     }
 
     public boolean fitted(int flag) {
@@ -356,6 +379,7 @@ public final class HorseCartEntity extends Entity {
         if (setup.isEmpty()) {
             return;
         }
+        List<Vec3> seats = this.type().isCoach() ? Stagecoach.seats(this) : List.of();
         if (slot == CartType.Attachment.LEFT && this.fitted(FIT_FURNACE) && !stack.is(Items.FURNACE)
                 && this.level() instanceof ServerLevel level) {
             this.coachFurnace(level).dropAll(level, this.getX(), this.getY() + 1.0D, this.getZ());
@@ -364,6 +388,16 @@ public final class HorseCartEntity extends Entity {
         }
         HorseCartItem.setFitting(setup, slot, stack);
         this.mirrorSetup(setup);
+        this.checkSleeper();
+        if (!seats.isEmpty()) {
+            List<Vec3> remaining = Stagecoach.seats(this);
+            List<Entity> riders = List.copyOf(this.getPassengers());
+            for (int i = Math.min(riders.size(), seats.size()) - 1; i >= 0; i--) {
+                if (!remaining.contains(seats.get(i))) {
+                    this.setDown(riders.get(i));
+                }
+            }
+        }
         if (!stack.isEmpty()) {
             this.playSound(SoundEvents.WOOD_PLACE, 1.0F, 1.0F);
         }
@@ -508,8 +542,9 @@ public final class HorseCartEntity extends Entity {
         return cart;
     }
 
-    public void dressPreview(boolean chest, boolean plough, int hidden, int fit) {
+    public void dressPreview(boolean chest, boolean plough, int hidden, int fit, DyeColor bedColor) {
         this.entityData.set(DATA_FIT, fit);
+        this.entityData.set(DATA_BED_COLOR, bedColor.getId());
         this.entityData.set(DATA_HAS_CHEST, chest);
         this.entityData.set(DATA_HAS_PLOW, plough);
         this.entityData.set(DATA_HIDDEN, hidden);
@@ -558,6 +593,7 @@ public final class HorseCartEntity extends Entity {
         }
         cart.closeViewers();
         cart.unloadPassengers();
+        cart.saveCoachStorage(level);
 
         cart.placedCart = cartItem.copyWithCount(1);
         gear.setItem(GearSlot.STABILIZER.ordinal(), ItemStack.EMPTY);
@@ -613,6 +649,7 @@ public final class HorseCartEntity extends Entity {
     public void bindTo(AbstractHorse boundHorse) {
         this.horse = boundHorse;
         this.horseUuid = boundHorse.getUUID();
+        this.horseGeneration = IHorseData.of(boundHorse).bh_getGeneration();
         this.entityData.set(DATA_HORSE_ID, boundHorse.getId());
         IHorseData.of(boundHorse).bh_setCartId(this.getUUID());
     }
@@ -625,12 +662,15 @@ public final class HorseCartEntity extends Entity {
             AbstractHorse boundHorse = this.clientHorse();
             if (boundHorse != null) {
                 this.glueToHorse(boundHorse);
-            } else if (this.isPlaced()) {
-                this.slackYawO = this.slackYaw;
-                this.tiltO = this.tilt;
-                this.tilt *= STRAND_SETTLE;
-                this.liftO = this.lift;
-                this.lift *= STRAND_SETTLE;
+            } else {
+                this.gluedAt = null;
+                if (this.isPlaced()) {
+                    this.slackYawO = this.slackYaw;
+                    this.tiltO = this.tilt;
+                    this.tilt *= STRAND_SETTLE;
+                    this.liftO = this.lift;
+                    this.lift *= STRAND_SETTLE;
+                }
             }
             this.updateClientSpeed();
             int partnerId = this.entityData.get(DATA_PARTNER_ID);
@@ -647,11 +687,23 @@ public final class HorseCartEntity extends Entity {
             return;
         }
 
+        if (this.horseUuid != null && this.horseGeneration >= 0
+                && this.horseGeneration < HorseTracker.getGeneration(this.horseUuid)) {
+            this.closeViewers();
+            this.discard();
+            return;
+        }
         AbstractHorse boundHorse = this.resolveHorse();
         if (boundHorse == null && this.horseUuid != null) {
             this.closeViewers();
-            if (this.horse != null && this.horse.getRemovalReason() != null
-                    && this.horse.getRemovalReason().shouldDestroy()) this.discard();
+            var last = HorseTracker.getLastKnownPosition(this.horseUuid);
+            Entity loaded = ((ServerLevel) this.level()).getEntityInAnyDimension(this.horseUuid);
+            RemovalReason reason = this.horse == null ? null : this.horse.getRemovalReason();
+            if (loaded != null ? loaded.level() != this.level()
+                    : reason != null && (reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION)
+                    || last != null && !last.dimension().equals(this.level().dimension())) {
+                this.discard();
+            }
             return;
         }
         if (boundHorse == null || !boundHorse.isAlive() || boundHorse.isRemoved()
@@ -660,15 +712,24 @@ public final class HorseCartEntity extends Entity {
             this.discard();
             return;
         }
-        this.followHorse(boundHorse);
-        this.updateRollSpeed();
         IHorseData data = IHorseData.of(boundHorse);
-        if (data.bh_getCartId() != null && !getUUID().equals(data.bh_getCartId())
-                && level().getEntity(data.bh_getCartId()) instanceof HorseCartEntity replacement) {
-            for (Entity passenger : List.copyOf(getPassengers())) passenger.startRiding(replacement, true, true);
-            discard();
+        UUID cartId = data.bh_getCartId();
+        if (cartId != null && !getUUID().equals(cartId)) {
+            if (level().getEntity(cartId) instanceof HorseCartEntity replacement) {
+                for (Entity passenger : List.copyOf(getPassengers())) {
+                    passenger.startRiding(replacement, true, true);
+                }
+            }
+            this.closeViewers();
+            this.discard();
             return;
         }
+        this.horseGeneration = data.bh_getGeneration();
+        this.followHorse(boundHorse);
+        if (this.isPlaced()) {
+            return;
+        }
+        this.updateRollSpeed();
         data.bh_setCartId(getUUID());
         this.entityData.set(DATA_HAS_CHEST, data.bh_hasCartChest());
         this.entityData.set(DATA_HAS_PLOW, data.bh_hasCartPlough());
@@ -707,31 +768,65 @@ public final class HorseCartEntity extends Entity {
         return new Vec3(2.0D * this.type().lateral(), 0.0D, 0.0D).yRot(-leadYaw * Mth.DEG_TO_RAD);
     }
 
-    public static @Nullable HorseCartEntity coachBedAt(LivingEntity sleeper, BlockPos pos) {
-        List<HorseCartEntity> coaches = sleeper.level().getEntitiesOfClass(HorseCartEntity.class, new AABB(pos).inflate(3.0D),
-                cart -> cart.type().isCoach() && cart.fitted(FIT_BED));
-        return coaches.isEmpty() ? null : coaches.getFirst();
-    }
-
     public Vec3 bedTop() {
         return this.toWorld(Stagecoach.BED_TOP);
+    }
+
+    public Vec3 renderBed(float partialTick, Vec3 offset) {
+        Vec3 base = this.gluedRenderPosition(partialTick);
+        if (base == null) {
+            base = this.getPosition(partialTick);
+        }
+        return base.add(Stagecoach.BED_TOP.add(offset).add(0.0D, 0.01D, 0.0D)
+                .xRot(this.renderTilt(partialTick) * Mth.DEG_TO_RAD)
+                .yRot(-this.gluedRenderYaw(partialTick) * Mth.DEG_TO_RAD));
     }
 
     public Vec3 bedsideStand() {
         return this.toWorld(Stagecoach.BEDSIDE);
     }
 
-    public static boolean coachBedNear(LivingEntity sleeper) {
-        return sleeper.getSleepingPos()
-                .map(pos -> !sleeper.level().getEntitiesOfClass(HorseCartEntity.class, new AABB(pos).inflate(3.0D),
-                        cart -> cart.type().isCoach() && cart.fitted(FIT_BED)).isEmpty())
-                .orElse(false);
+    public boolean hasSleeper(LivingEntity player) {
+        return this.sleeper == player && this.isAlive() && player.level() == this.level()
+                && ((ICoachSleeper) player).bh_sleepingCoach() == this
+                && this.type().isCoach() && this.fitted(FIT_BED) && (this.isPlaced() || !this.rolling())
+                && player.distanceToSqr(this.bedTop()) < 1.0D;
+    }
+
+    private void checkSleeper() {
+        ServerPlayer player = this.sleeper;
+        if (player == null) {
+            return;
+        }
+        if (!player.isAlive() || player.isRemoved() || ((ICoachSleeper) player).bh_sleepingCoach() != this) {
+            this.sleeper = null;
+        } else if (!this.hasSleeper(player)) {
+            player.stopSleeping();
+        }
+    }
+
+    public void wakeSleeper(LivingEntity player) {
+        if (this.sleeper != player) {
+            return;
+        }
+        this.sleeper = null;
+        if (player.isRemoved() || player.level() != this.level() || player.distanceToSqr(this.bedTop()) >= 1.0D) {
+            return;
+        }
+        Vec3 stand = this.bedsideStand();
+        if (!Stagecoach.clearExit(this, player, stand)) {
+            stand = Stagecoach.doorExit(this, player);
+        }
+        if (stand != null) {
+            player.setPos(stand.x, stand.y, stand.z);
+        }
     }
 
     private void coachTick(@Nullable AbstractHorse lead) {
         if (!(this.level() instanceof ServerLevel level) || !this.type().isCoach()) {
             return;
         }
+        this.checkSleeper();
         if (this.fitted(FIT_FURNACE)) {
             CoachFurnace oven = this.coachFurnace(level);
             oven.tick(level);
@@ -744,6 +839,25 @@ public final class HorseCartEntity extends Entity {
         this.tendPartner(level, lead);
         this.tendStorage(level);
         this.tendLantern(level);
+        this.tendTrapped();
+    }
+
+    private void tendTrapped() {
+        Map<Integer, Integer> next = new HashMap<>();
+        for (ServerPlayer player : this.level().getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(0.5D),
+                p -> p.isAlive() && !p.isSpectator() && !p.isPassenger() && !p.isSleeping() && Stagecoach.trapped(this, p))) {
+            int since = this.stuck.getOrDefault(player.getId(), this.tickCount);
+            if (this.tickCount - since >= STUCK_TICKS) {
+                Vec3 exit = Stagecoach.doorExit(this, player);
+                if (exit != null) {
+                    player.teleportTo(exit.x, exit.y, exit.z);
+                    player.resetFallDistance();
+                    continue;
+                }
+            }
+            next.put(player.getId(), since);
+        }
+        this.stuck = next;
     }
 
     private void tendLantern(ServerLevel level) {
@@ -767,6 +881,7 @@ public final class HorseCartEntity extends Entity {
 
     @Override
     public void onRemoval(RemovalReason reason) {
+        this.checkSleeper();
         if (this.level() instanceof ServerLevel level && this.lanternLight != null
                 && (reason.shouldDestroy() || reason == RemovalReason.DISCARDED)) {
             this.clearLantern(level);
@@ -791,6 +906,15 @@ public final class HorseCartEntity extends Entity {
             this.playSound(opening ? SoundEvents.CHEST_OPEN : SoundEvents.CHEST_CLOSE, 0.6F, 1.0F);
         }
         this.entityData.set(DATA_OPEN, open | this.doorBits);
+        this.saveCoachChests(level);
+    }
+
+    private void saveCoachStorage(ServerLevel level) {
+        this.saveFurnace(level);
+        this.saveCoachChests(level);
+    }
+
+    private void saveCoachChests(ServerLevel level) {
         ItemStack setup = this.setupStack();
         if (setup.isEmpty()) {
             return;
@@ -1020,13 +1144,17 @@ public final class HorseCartEntity extends Entity {
 
     CoachFurnace coachFurnace(ServerLevel level) {
         if (this.furnace == null) {
-            this.furnace = new CoachFurnace();
+            this.furnace = new CoachFurnace(this);
             ItemStack setup = this.setupStack();
             if (!setup.isEmpty()) {
                 this.furnace.load(HorseCartItem.furnace(setup), level.registryAccess());
             }
         }
         return this.furnace;
+    }
+
+    boolean hasFurnace(CoachFurnace furnace) {
+        return this.type().isCoach() && this.fitted(FIT_FURNACE) && this.furnace == furnace;
     }
 
     private void saveFurnace(ServerLevel level) {
@@ -1061,8 +1189,11 @@ public final class HorseCartEntity extends Entity {
             this.releasePartner(setup);
             return;
         }
-        Vec3 spot = lead.position().add(this.partnerOffset(lead.yBodyRot));
-        mate.setPos(spot.x, lead.getY(), spot.z);
+        Vec3 spot = this.partnerSpot(mate, lead.position(), lead.yBodyRot);
+        if (spot == null) {
+            spot = lead.position().add(this.partnerOffset(lead.yBodyRot));
+        }
+        mate.setPos(spot.x, spot.y, spot.z);
         mate.setYRot(lead.getYRot());
         mate.setYBodyRot(lead.yBodyRot);
         mate.setYHeadRot(lead.yBodyRot);
@@ -1071,6 +1202,26 @@ public final class HorseCartEntity extends Entity {
         mate.resetFallDistance();
         this.entityData.set(DATA_PARTNER_ID, mate.getId());
         SERVER_PARTNERS.put(mate.getUUID(), this);
+    }
+
+    private @Nullable Vec3 partnerSpot(AbstractHorse mate, Vec3 hitch, float yaw) {
+        Vec3 spot = hitch.add(this.partnerOffset(yaw));
+        double step = mate.maxUpStep();
+        for (double rise : new double[]{0.0D, step * 0.5D, step}) {
+            Vec3 at = spot.add(0.0D, rise, 0.0D);
+            if (this.level().noBlockCollision(mate, mate.getDimensions(mate.getPose()).makeBoundingBox(at))) {
+                return at;
+            }
+        }
+        return null;
+    }
+
+    private boolean partnerFits(Vec3 hitch, float yaw) {
+        AbstractHorse mate = this.partnerHorse();
+        if (mate == null || this.partnerSpot(mate, hitch, yaw) != null) {
+            return true;
+        }
+        return !this.level().noBlockCollision(mate, mate.getBoundingBox());
     }
 
     private void releasePartner(ItemStack setup) {
@@ -1129,19 +1280,30 @@ public final class HorseCartEntity extends Entity {
             player.sendOverlayMessage(Component.translatable("block.minecraft.bed.no_sleep"));
             return;
         }
-        if (!this.isPlaced() && this.smoothedSpeed > STILL_SPEED) {
+        if (!this.isPlaced() && this.rolling()) {
             player.sendOverlayMessage(Component.translatable("message.icys-better-horses.coach_moving"));
             return;
         }
-        BlockPos pos = BlockPos.containing(this.toWorld(Stagecoach.BED_SLEEP));
+        if (this.sleeper != null && this.sleeper.isAlive() && this.sleeper.isSleeping() && this.hasSleeper(this.sleeper)) {
+            player.sendOverlayMessage(Component.translatable("block.minecraft.bed.occupied"));
+            return;
+        }
+        BlockPos pos = BlockPos.containing(this.bedTop());
+        if (level.getBlockState(pos).getBlock() instanceof BedBlock) {
+            return;
+        }
         if (!level.getEntitiesOfClass(Monster.class, new AABB(pos).inflate(8.0D, 5.0D, 8.0D),
                 monster -> monster.isPreventingPlayerRest(level, player)).isEmpty()) {
             player.sendOverlayMessage(Component.translatable("block.minecraft.bed.not_safe"));
             return;
         }
         player.stopRiding();
-        player.startSleeping(pos);
+        this.sleeper = player;
+        ((ICoachSleeper) player).bh_sleepInCoach(this, pos);
         level.updateSleepingPlayerList();
+        if (player.isSleeping()) {
+            BhCriteria.fire(player, BhCriteria.COACH_SLEEP);
+        }
     }
 
     private void settleOnGround() {
@@ -1226,12 +1388,37 @@ public final class HorseCartEntity extends Entity {
     }
 
     public void setDown(Entity passenger) {
+        if (this.type().isCoach()) {
+            Vec3 exit = Stagecoach.doorExit(this, passenger);
+            passenger.stopRiding();
+            setSeatedPose(passenger, false);
+            if (exit != null) {
+                passenger.teleportTo(exit.x, exit.y, exit.z);
+                passenger.resetFallDistance();
+            }
+            return;
+        }
         passenger.stopRiding();
         setSeatedPose(passenger, false);
         Vec3 beside = this.position().add(
                 new Vec3(this.getBbWidth() * 0.5D + 0.6D, 0.0D, 0.0D)
                         .yRot(-this.getYRot() * ((float) Math.PI / 180.0F)));
         passenger.teleportTo(beside.x, this.getY(), beside.z);
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        if (this.type().isCoach()) {
+            Vec3 exit = Stagecoach.doorExit(this, passenger);
+            if (exit != null) {
+                return exit;
+            }
+            Vec3 stand = this.bedsideStand();
+            if (Stagecoach.clearExit(this, passenger, stand)) {
+                return stand;
+            }
+        }
+        return super.getDismountLocationForPassenger(passenger);
     }
 
     private boolean restoringCargo() {
@@ -1269,6 +1456,10 @@ public final class HorseCartEntity extends Entity {
         this.entityData.set(DATA_ROLL_SPEED, speed);
     }
 
+    private boolean rolling() {
+        return this.level().isClientSide() ? this.smoothedSpeed > STILL_SPEED : this.entityData.get(DATA_ROLL_SPEED) >= STILL_SPEED;
+    }
+
     private void updateClientSpeed() {
         double instant = this.entityData.get(DATA_ROLL_SPEED);
 
@@ -1290,19 +1481,70 @@ public final class HorseCartEntity extends Entity {
     }
 
     private void followHorse(AbstractHorse boundHorse) {
-        Vec3 target = cartPosFor(boundHorse.getX(), boundHorse.getY(), boundHorse.getZ(), boundHorse.yBodyRot);
+        Vec3 hitch = boundHorse.position();
+        float yaw = boundHorse.yBodyRot;
+        Vec3 target = cartPosFor(hitch.x, hitch.y, hitch.z, yaw);
         this.settle(boundHorse, target);
+        Vec3 next = target.add(0.0D, this.lift, 0.0D);
+        if (this.type().isCoach() && this.towPos != null) {
+            boolean sweep = this.position().distanceToSqr(next) < 100.0D;
+            if (!Stagecoach.towClear(this, this.position(), this.getYRot(), next, this.slackYaw, sweep)
+                    || !this.partnerFits(hitch, yaw)) {
+                this.slackYaw = this.slackYawO;
+                this.tilt = this.tiltO;
+                this.lift = this.liftO;
+                if (sweep) {
+                    this.stopTow(boundHorse);
+                } else if (!this.level().isClientSide()) {
+                    strand(boundHorse);
+                }
+                return;
+            }
+        }
+        this.towPos = hitch;
+        this.towYaw = yaw;
         this.setYRot(this.slackYaw);
         this.setYBodyRot(this.slackYaw);
         this.setYHeadRot(this.slackYaw);
 
-        this.setPos(target.x, target.y + this.lift, target.z);
+        this.setPos(next.x, next.y, next.z);
         this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void stopTow(AbstractHorse lead) {
+        if (this.level().isClientSide() && !lead.isLocalInstanceAuthoritative()) {
+            return;
+        }
+        Vec3 hitch = this.towPos;
+        if (hitch == null) {
+            return;
+        }
+        boolean moved = lead.position().distanceToSqr(hitch) > 1.0E-8D;
+        if (moved) {
+            lead.setPos(hitch.x, hitch.y, hitch.z);
+        }
+        lead.setDeltaMovement(Vec3.ZERO);
+        lead.setYBodyRot(this.towYaw);
+        for (Entity rider : lead.getPassengers()) {
+            lead.positionRider(rider);
+        }
+        if (moved && lead.getControllingPassenger() instanceof ServerPlayer player) {
+            player.connection.send(ClientboundMoveVehiclePacket.fromEntity(lead));
+        }
+    }
+
+    public boolean canTowAt(Vec3 hitch, float yaw) {
+        Vec3 at = this.cartPosFor(hitch.x, hitch.y, hitch.z, yaw);
+        AbstractHorse mate = this.partnerHorse();
+        return Stagecoach.towClear(this, at, yaw, at, yaw, false)
+                && !this.level().containsAnyLiquid(boxFor(this.type(), at, yaw))
+                && (mate == null || this.partnerSpot(mate, hitch, yaw) != null);
     }
 
     public void followTeleport(AbstractHorse boundHorse) {
         this.ejectPassengers();
         this.settled = false;
+        this.towPos = null;
         this.teleportTo(boundHorse.getX(), boundHorse.getY(), boundHorse.getZ());
         this.followHorse(boundHorse);
     }
@@ -1360,12 +1602,18 @@ public final class HorseCartEntity extends Entity {
             interpolation.cancel();
         }
 
+        if (this.type().isCoach() && this.gluedAt != null) {
+            this.setPos(this.gluedAt);
+        }
+        Vec3 last = this.position();
         this.followHorse(boundHorse);
+        this.gluedAt = this.position();
         IHorseData.of(boundHorse).bh_bindCartEntity(this);
 
-        Vec3 previous = cartPosFor(boundHorse.xo, boundHorse.yo, boundHorse.zo, boundHorse.yBodyRotO);
+        Vec3 previous = this.type().isCoach() ? last
+                : cartPosFor(boundHorse.xo, boundHorse.yo + this.liftO, boundHorse.zo, boundHorse.yBodyRotO);
         this.xo = previous.x;
-        this.yo = previous.y + this.liftO;
+        this.yo = previous.y;
         this.zo = previous.z;
         this.yRotO = this.slackYawO;
     }
@@ -1383,6 +1631,9 @@ public final class HorseCartEntity extends Entity {
         AbstractHorse boundHorse = this.clientHorse();
         if (boundHorse == null) {
             return null;
+        }
+        if (this.type().isCoach()) {
+            return this.getPosition(partialTick);
         }
         Vec3 horsePos = boundHorse.getPosition(partialTick);
         return cartPosFor(horsePos.x, horsePos.y + this.renderLift(partialTick), horsePos.z,
@@ -1419,7 +1670,7 @@ public final class HorseCartEntity extends Entity {
     }
 
     private @Nullable AbstractHorse resolveHorse() {
-        if (this.horse != null && this.horse.isAlive() && !this.horse.isRemoved()) {
+        if (this.horse != null && this.horse.level() == this.level() && this.horse.isAlive() && !this.horse.isRemoved()) {
             return this.horse;
         }
         if (this.horseUuid != null && this.level() instanceof ServerLevel serverLevel
@@ -2120,6 +2371,10 @@ public final class HorseCartEntity extends Entity {
 
     private void breakIntoItems(ServerLevel level, boolean dropCart) {
         this.closeViewers();
+        if (this.type().isCoach()) {
+            this.unloadPassengers();
+            this.saveCoachStorage(level);
+        }
         this.dropChest();
         this.dropPlough();
         if (dropCart) {
@@ -2158,6 +2413,7 @@ public final class HorseCartEntity extends Entity {
         builder.define(DATA_HIDDEN, 0);
         builder.define(DATA_PICKUP, PICKUP_DEFAULT);
         builder.define(DATA_FIT, 0);
+        builder.define(DATA_BED_COLOR, DyeColor.WHITE.getId());
         builder.define(DATA_PARTNER_ID, -1);
         builder.define(DATA_OPEN, 0);
     }
@@ -2166,6 +2422,7 @@ public final class HorseCartEntity extends Entity {
     protected void readAdditionalSaveData(ValueInput input) {
         this.lanternLight = input.read("BhLantern", BlockPos.CODEC).orElse(null);
         this.horseUuid = input.read("BhHorse", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        this.horseGeneration = input.getIntOr("BhHorseGeneration", -1);
         this.entityData.set(DATA_PLACED, input.getBooleanOr("BhPlaced", false));
         if (this.isPlaced()) {
             this.setNoGravity(false);
@@ -2202,7 +2459,10 @@ public final class HorseCartEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         if (this.lanternLight != null) output.store("BhLantern", BlockPos.CODEC, this.lanternLight);
-        if (this.horseUuid != null) output.store("BhHorse", net.minecraft.core.UUIDUtil.CODEC, this.horseUuid);
+        if (this.horseUuid != null) {
+            output.store("BhHorse", net.minecraft.core.UUIDUtil.CODEC, this.horseUuid);
+            output.putInt("BhHorseGeneration", this.horseGeneration);
+        }
         output.putBoolean("BhPlaced", this.isPlaced());
         output.putBoolean("BhHasChest", this.hasChest());
         if (!this.placedChestItem.isEmpty()) {

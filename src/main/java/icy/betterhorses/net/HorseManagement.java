@@ -445,7 +445,6 @@ public final class HorseManagement {
         if (horse.distanceToSqr(player) > CALL_TELEPORT_DIST_SQ
                 && !HorsePlacement.arrive(horse, player)) return Outcome.fail(MSG_UNSAFE);
         takeBackFromNpcs(horse);
-        takeBackFromNpcs(horse);
         data.bh_setCommand(BhContent.COMMAND_FOLLOW.key());
         return Outcome.OK;
     }
@@ -581,6 +580,7 @@ public final class HorseManagement {
 
         CompoundTag body = snapshot.copy();
         body.remove("Passengers");
+        body.remove("BH_CartId");
         Entity loaded = EntityType.loadEntityRecursive(
                 body, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), EntityProcessor.NOP);
         if (!(loaded instanceof AbstractHorse horse)) {
