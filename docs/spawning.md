@@ -45,7 +45,7 @@ On top of the herds:
 | Group size | **2-6** horses | `tuning.spawn_group_min` / `_max` |
 | Minimum creature spawn probability | **0.10** | `tuning.spawn_probability_floor` |
 
-All three are editable. Setting the weight to `0` stops the mod adding horse herd spawns, which is what you want if another mod in the pack manages animal spawning. It doesn't touch wild horses, donkeys or undead horses. See [Configuration](configuration#tuning).
+All three are editable. Setting the weight to `0` stops the mod adding horse, wild horse and donkey spawns, which is what you want if another mod in the pack manages animal spawning. Biomes that already spawn horses or donkeys keep them, and undead horses aren't affected. See [Configuration](configuration#tuning).
 
 Two rules keep this from being intrusive:
 
