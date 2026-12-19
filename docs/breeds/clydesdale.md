@@ -7,7 +7,7 @@ nav_order: 7
 # Clydesdale
 {: .no_toc }
 
-Scotland's draft giant, easy to spot by its white-feathered legs and bold field markings.
+Scotland's draft giant, easy to spot by its white-feathered legs and bold markings.
 {: .fs-5 .fw-300 }
 
 1. TOC
@@ -17,31 +17,37 @@ Scotland's draft giant, easy to spot by its white-feathered legs and bold field 
 
 ## Class: Draft
 
-Slowest and toughest. Four rows of storage, a chest *and* two riders, no cart penalty, half spook chance.
+Slowest and toughest. Four rows of storage by default, a chest *and* a second rider, no cart penalty, pulls the large cart, resists knockback (60%, 75% at bond 40, 90% at bond 100), half the usual spook chance.
 
-See [Breeds](index) for what every class shares.
+Chest: **4 rows**. Body size: **large**, which decides how big its [mule](mules) foals come out.
+
+See [Breeds](index#what-each-class-shares) for what every class shares.
 
 ## Breed ability: Ironclad
 
-Equipped barding grants **25% more armour** on a Clydesdale. Charge and kick damage also read armour, so this gives a modest damage bonus.
-
 | Bond | Effect |
 |:---|:---|
-| 0 | equipped barding grants 25% more armour |
-| 40 | that protection extends to the rider |
-| 100 | **Deflect**: projectiles are stopped before they land |
+| 0 | equipped barding gives **25% more armour** on a Clydesdale |
+| 40 | **Bulwark**: while the horse wears any armour, the rider has Resistance I |
+| 100 | **Deflection**: arrows and other projectiles are knocked away from the horse and its rider |
 
 ## Coats
 
-{: .note }
-> Always carries **White Field** markings.
+8 coats, each its own texture. Foals have their own versions of every coat.
 
 | Coat |
 |:---|
-| Brown + White Field |
-| Black + White Field |
-| Dark Brown + White Field |
-| Chestnut + White Field |
+| Bay Sabino |
+| Seal Brown |
+| Black Sabino |
+| Red Bay |
+| Chestnut Roan |
+| Dapple Bay |
+| Sooty Bay |
+| Rose Roan |
+
+{: .note }
+> The handbook shows these as a live model you can page through. If a coat is added to the mod, it appears there without the page being edited.
 
 ## Where to find them
 

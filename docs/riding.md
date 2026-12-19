@@ -33,7 +33,7 @@ Gear up stops at **Gallop** and gear down stops at a **halt**; neither wraps aro
 Holding <kbd>W</kbd> or <kbd>S</kbd> hands speed control back to you and the horse animates to whatever pace you actually ride at. Let go and the selected gait takes over again. Double-tapping <kbd>W</kbd> for [auto-ride](#auto-ride) clears the gait outright, and so does getting off the horse or onto another one.
 
 {: .note }
-> The [Icelandic](breeds/icelandic) has no trot. Gear 2 gives you its **tölt** instead -- a four-beat lateral gait that stays smooth in the saddle at a speed where other breeds are bouncing you around. Gears 3 and 4 canter and gallop as normal.
+> The [Icelandic](breeds/icelandic) has no trot. Gear 2 gives you its **tölt** instead: a four-beat lateral gait that stays smooth in the saddle at a speed where other breeds are bouncing you around. Gears 3 and 4 canter and gallop as normal.
 
 ## Auto-ride
 
@@ -55,6 +55,12 @@ Press the **Rear key** (default <kbd>H</kbd>) to make a horse rear up: the one y
 
 It's cosmetic, and it's the vanilla rear animation the mod otherwise suppresses so that jumping looks like jumping. The horse neighs as it goes up; `rear_neigh` in the [config](configuration) keeps it quiet. A bond-100 [Friesian](breeds/friesian) turns the rear into **Dressage**, throwing back every hostile in front of it.
 
+## Jumping
+
+Hold jump to charge as in vanilla. Instead of vanilla's rear-up, the horse plays a proper jump: it gathers, takes off, tucks its legs over the obstacle and lands. Big drops get a landing of their own. How high a horse can jump is the **Jump** figure on the [Horse Info screen](horse-info-screen), and bond raises it.
+
+Nearly full-charge jumps that clear 2 blocks or more also build [bond](ownership-and-bonding#gaining-bond).
+
 ## Getting off
 
 You dismount on the side you're looking toward, instead of wherever the game finds room first. Look at the bank before stepping off a horse in a river.
@@ -72,7 +78,9 @@ With a [cart](equipment/horse-cart) hitched, a second icon under the first opens
 
 ## The HUD while riding
 
-Your **hunger bar stays visible** in the saddle, with the horse's hearts stacked above it, and the **XP bar** shows unless you're holding jump or winding up a charge. The [charge meter](combat#the-charge-meter) and the [Glidewing Harness](equipment/horse-stabilizer) fuel gauge sit beside the hotbar; both can be moved in the [HUD config](configuration#hud-placement).
+Your **hunger bar stays visible** in the saddle, with the horse's hearts stacked above it, and the **XP bar** shows unless you're holding jump or winding up a charge. The [charge meter](combat#the-charge-meter) and the [Glidewing Harness](equipment/horse-stabilizer) fuel gauge sit beside the hotbar; both can be moved in the [HUD config](configuration#hud-and-screens).
+
+When one of the horse's breed abilities kicks in, a small banner on the right of the screen names it and shows whether it's ready or recovering. `ability_banners` in the HUD config hides them.
 
 ## The horse gets out of your way
 
@@ -83,8 +91,8 @@ Two changes keep the horse from blocking your view:
 
 ## Step height and mining
 
-- Step height is raised **10%**, so a galloping horse doesn't trip over slabs, dirt paths, or a single block in the way.
-- Mounted block-breaking is **75%** of your on-foot speed.
+- Horses step up **1.125 blocks**, so they walk straight up a full block without jumping. Ponies and donkeys step up **2 blocks**. While someone is riding, every horse gets another **0.1** on top.
+- Mounted block-breaking is **75%** of your on-foot speed, instead of vanilla's 20%.
 
 ---
 
@@ -92,7 +100,9 @@ Two changes keep the horse from blocking your view:
 
 ### Water
 
-Horses **float instead of sinking**, and they cross water noticeably faster than in vanilla. Rivers and lakes stop being walls.
+Horses **float instead of sinking**: in water deeper than a block they rise to the surface, and they climb out at the bank instead of getting stuck. A ridden horse swims about an eighth faster than in vanilla, up to 6 blocks a second, so rivers and lakes stop being walls.
+
+Skeleton horses and drowned horses are different: they sink and walk along the bottom. See their pages under [Breeds](breeds/).
 
 ### Leaves
 
@@ -111,7 +121,7 @@ Two players can share one horse. The **first rider keeps the reins** and does th
 Combined with [owner-only riding](ownership-and-bonding#owner-only-riding), this means a friend can ride with you but can never take your horse out from under you. Servers can disable multi-riding entirely. See [Configuration](configuration).
 
 {: .note }
-> Want to carry more than one passenger? A [Horse Cart](equipment/horse-cart) seats **four**: two on the driver's bench and two in the bed.
+> Want to carry more passengers? A [Horse Cart](equipment/horse-cart) has a two-seat driver's bench plus seats in the back. The large wagon and the Stagecoach carry more.
 
 ---
 
@@ -129,13 +139,14 @@ Using a saddle, vanilla or [upgraded](equipment/upgraded-saddle), on a horse in 
 | Auto-ride | Double-tap <kbd>W</kbd>; any movement key cancels |
 | Free look | Up to 90° while stationary; hold <kbd>Left Ctrl</kbd> for full |
 | Rear | <kbd>H</kbd> on the horse you ride or look at |
+| Jump | A real takeoff and landing instead of the vanilla rear |
 | Dismount | On the side you're looking toward; the horse wanders there by default |
 | Inventory switcher | <kbd>Ctrl</kbd> + inventory key swaps the horse screen for your own |
 | HUD | Hunger and XP bars stay visible in the saddle |
 | Camera | Horse fades when you look down; head drops while ridden |
-| Step height | +10% |
+| Step height | 1.125 blocks (2 for ponies and donkeys), +0.1 while ridden |
 | Mounted mining | 75% of on-foot speed |
-| Water | Floats, and moves faster than vanilla |
+| Water | Floats, and swims faster than vanilla (skeleton and drowned horses sink) |
 | Leaves | No collision while riding |
 | Powder snow | Walkable with [Horseshoes](equipment/horse-hooves) |
 | Passengers | 2 per horse, owner drives |
@@ -145,7 +156,7 @@ Using a saddle, vanilla or [upgraded](equipment/upgraded-saddle), on a horse in 
 
 ## Related pages
 
-- [Horse carts](equipment/horse-cart): four seats and a double chest
+- [Horse carts](equipment/horse-cart): buggy, wagon and Stagecoach
 - [Horseshoes](equipment/horse-hooves): snow walking and Frost Walker
 - [Glidewing Harness](equipment/horse-stabilizer): surviving the drop off a cliff
 - [Configuration](configuration): turning multi-riding off

@@ -69,9 +69,9 @@ That means a horse that can reach your base storage from the far side of the wor
 
 ## Carpets
 
-Any vanilla **carpet** goes in the carpet slot and is drawn on the horse in place of the saddle, over the top of any armour. Every colour has its own design, and each of the fifteen breeds has its own fitted version, so a carpet on a Shire and the same carpet on an Arabian don't look alike.
+Any vanilla **carpet** goes in the carpet slot and is drawn on the horse in place of the saddle, over the top of any armour. Every colour has its own design, and each breed, including the donkeys and mules, has its own fitted version, so a carpet on a Shire and the same carpet on an Arabian don't look alike.
 
-Carpets are cosmetic. They do nothing else, and they're only for the mod's breeds: donkeys, mules and vanilla-style horses don't get the slot.
+Carpets are cosmetic. They do nothing else.
 
 ---
 
@@ -109,5 +109,6 @@ Only the owner can shear a saddle off an owned horse.
 ## Related pages
 
 - [Recipes](../recipes): every craft in one place
-- [Horse Cart](horse-cart): shares the stabilizer slot
+- [Horse Cart](horse-cart): shares the harness slot
+- [Saddle Rack](western-gear#saddle-rack): somewhere to hang it when it's off the horse
 - [Horse Info screen](../horse-info-screen): the full stat readout

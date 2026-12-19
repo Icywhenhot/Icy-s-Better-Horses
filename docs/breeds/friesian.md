@@ -17,23 +17,27 @@ The all-black horse of the Dutch lowlands. Tall, powerful, and always show-ready
 
 ## Class: War
 
-Never spooks, never rears when struck, medkits last twice as long, hits hardest.
+Never spooks, never rears when struck, and a fitted medkit lasts 2x as long (2.5x at bond 40, 3x at bond 100). Hits hard.
 
-See [Breeds](index) for what every class shares.
+Chest: **3 rows**. Body size: **medium**, which decides how big its [mule](mules) foals come out.
+
+See [Breeds](index#what-each-class-shares) for what every class shares.
 
 ## Breed ability: Presence
 
-Neutral mobs lose interest in you. Anything already angry at the horse or its rider drops the grudge.
+Only works while someone is riding. Mobs that are after you or the horse lose interest.
+
+When you mount, anything within **24 blocks** that is targeting you or the horse is calmed, even mobs you started the fight with. After that, every half second it calms anything within **12 blocks** that turns on you, as long as you didn't hit it first. Calmed mobs stay calm while you stay in the saddle.
 
 | Bond | Effect |
 |:---|:---|
-| 0 | calms neutral mobs in radius |
-| 40 | calms hostiles as well |
-| 100 | **Dressage**: rearing throws hostiles in front back and clears their target |
+| 0 | calms neutral mobs (wolves, bees, endermen, piglins and so on) |
+| 40 | calms hostile mobs as well |
+| 100 | **Dressage**: when the horse rears, hostiles within 5 blocks in front are shoved back and drop their target |
 
 ## Coats
 
-5 coats, each its own texture — these breeds don't use vanilla's coat and marking system.
+5 coats, each its own texture. Foals have their own versions of every coat.
 
 | Coat |
 |:---|
@@ -48,10 +52,11 @@ Neutral mobs lose interest in you. Anything already angry at the horse or its ri
 
 ## Where to find them
 
-Damp temperate woodland:
+Dark and old woodland:
 
 - Dark Forest
 - Forest
+- Pale Garden
 - Old Growth Spruce Taiga
 - Taiga
 

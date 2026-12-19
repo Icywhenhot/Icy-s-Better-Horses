@@ -217,7 +217,7 @@ This puts a new horse of that breed at your feet, rolled the same way a wild one
 /horse spawn arabian coat=wild_bay gender=female speed=15 jump=4.5 health=20 bond=100 owner=Steve
 ```
 
-> Spawned a Arabian: Wild Bay, Female, speed 15.0 blk/s, jump 4.5 blk, health 20.0 HP.
+Chat confirms the breed, coat, gender and the stats it ended up with.
 
 | Option | Value | If you leave it out |
 |:---|:---|:---|

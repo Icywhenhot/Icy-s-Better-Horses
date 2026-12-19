@@ -46,6 +46,7 @@ The default file, abbreviated. The `abilities` block holds one entry for every c
   "horse_management": "yes",
   "horse_revival": "yes",
   "horse_death_message": "yes",
+  "wild_herds": "yes",
   "horse_charge": "yes",
   "horse_kick": "yes",
   "horse_defend": "yes",
@@ -120,6 +121,7 @@ This file is for switches and a handful of server numbers. The finer numbers, li
 | `horse_management` | `yes` | Off: the Manage Horses key does nothing and the [roster](managing-your-horses) can't be opened. Whistling and the info screen still work |
 | `horse_revival` | `yes` | Off: dead horses are hidden from the roster and can't be [summoned back](managing-your-horses#bringing-a-horse-back) |
 | `horse_death_message` | `yes` | Off: owners don't get a chat message when their horse dies. With it on, the message also needs the `showDeathMessages` game rule, and the owner has to be online |
+| `wild_herds` | `yes` | Off: wild horses stop [moving as a herd](spawning#herds) and each one wanders on its own |
 
 `hoof_dust` is a purely visual, per-player option. On a server your own file decides it, not the server's.
 
@@ -310,7 +312,7 @@ data/icys-better-horses/tags/worldgen/biome/spawns/<breed>.json
 { "replace": false, "values": ["yourmod:redwood_forest"] }
 ```
 
-With `"replace": false` your entries are added to the mod's own list rather than replacing it. There is also an umbrella tag, `icys-better-horses:spawns_horses`, which decides where horses spawn **at all**; it includes the per-breed tags, so adding a biome to any breed tag adds it to both.
+With `"replace": false` your entries are added to the mod's own list rather than replacing it. There is also an umbrella tag, `icys-better-horses:spawns_horses`, which decides where horses spawn **at all**; it includes the per-breed horse tags, so adding a biome to any horse breed's tag adds it to both.
 
 See [Spawning](spawning#modded-biomes) for the worked example.
 

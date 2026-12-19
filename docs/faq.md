@@ -15,11 +15,11 @@ nav_order: 16
 
 ### What do I need to run it?
 
-For Minecraft **26.2**, use Fabric Loader **0.19.3+**, **Java 25 or newer**, Fabric API, and the updated build of Icy's Lib **1.2.0**. [Fabric API](https://modrinth.com/mod/fabric-api)
+For Minecraft **26.2**: Fabric Loader **0.19.3+**, **Java 25 or newer**, [Fabric API](https://modrinth.com/mod/fabric-api), and Icy's Lib **1.2.0** or newer. These docs cover mod version **2.5.0**.
 
 ### The game won't start and it mentions Icy's Lib.
 
-Install the updated Icy's Lib **1.2.0** build for Fabric 26.2. It powers the Stable Handbook and renders the carts and stabilizers.
+Install Icy's Lib **1.2.0** or newer for Fabric 26.2. It provides the book screen the Stable Handbook opens in, and the mod won't load without it.
 
 ### Do I need Mod Menu and Cloth Config?
 
@@ -29,7 +29,11 @@ No. They're optional and only add the in-game settings screen. Without them, edi
 
 Yes, nothing is deleted. Your horses keep their name, owner, bond, gear, and inventory.
 
-They **do** change colour once, though. The mod reads the vanilla coat each horse is wearing, works out the closest matching breed from it, then gives it one of that breed's own coats. Coats that don't match anything become [Mustangs](breeds/mustang). It's a one-time change on first load and the new coat sticks.
+They **do** change colour once, though. The mod reads the vanilla coat each horse is wearing, works out the closest matching breed from it, then gives it one of that breed's own coats. Coats that don't match anything become [Mustangs](breeds/mustang). It's a one-time change on first load and the new coat sticks. Vanilla donkeys become one of the seven donkey breeds the same way.
+
+### What happens to my horses if I remove the mod?
+
+They survive. Breed horses are saved in a form vanilla can read, with the mod's data kept in a backup tag. Without the mod they load as plain vanilla horses; put the mod back and they return with their breed, coat, stats, bond and owner. See [Managing your horses](managing-your-horses#your-horses-are-safe-if-the-mod-is-removed).
 
 ### Does it work on a server?
 
@@ -37,9 +41,13 @@ Yes. The gear toggles, `horse_exclusivity` and `horse_pvp` exist specifically fo
 
 ### Will horses spawn in my modded biomes?
 
-Not on their own. Every breed ships with a list of vanilla biomes, so in a pack that replaces the overworld you'll find horses only in whatever vanilla biomes are left.
+See [Spawning](spawning#modded-biomes). Breeds read biome tags, so a small datapack can add any biome to a breed's list.
 
-Adding them is a small datapack: each breed reads a biome tag, so you add your biomes to `icys-better-horses:tags/worldgen/biome/spawns/<breed>` and they spawn there. Worked example on the [Spawning](spawning#modded-biomes) page.
+### How do I turn off bandits or the Wrangler's houses?
+
+Both are [datapack tuning](datapack-tuning) files. Set `patrol_chance` to `0` in `better_horses/ability/bandits.json` to stop bandit patrols, and `raid_bandits_per_wave` to `0` to keep them out of raids. Set `house_weight` to `0` in `better_horses/ability/wrangler.json` to stop new Wrangler houses.
+
+The houses are added to the village pools when the world starts, so the change needs a restart rather than `/reload`, and villages that already generated keep theirs.
 
 ---
 
@@ -68,10 +76,18 @@ Check these:
 1. **Is its bond above 0?** A freshly tamed horse ignores the whistle entirely: *"Build some bond with this horse before it will answer your whistle."* One point is enough.
 2. **Is it the active horse?** If you've marked one with **Set Active** on the [roster](managing-your-horses), only that one answers. Without one, the horse you rode last comes, then your nearest.
 3. **Same dimension?** *"That horse is in another dimension."*
-4. **Is it towing a cart?** *"Unhitch the cart before calling or teleporting this horse."*
+4. **Is it towing a cart?** *"Unhitch the cart before calling or teleporting this horse."* Mules are the exception.
 5. **Is it out of range?** *"That horse is too far away to hear your whistle."* The server has set a `whistle_range`. See [Configuration](configuration#tuning).
+
+The whistle doesn't teleport a far horse onto you: it turns up 8 to 12 blocks behind you and walks over, so turn around.
 6. **Are you mounted?** While riding, <kbd>P</kbd> opens the info screen instead of whistling.
 7. **Is one of your horses fighting?** Then <kbd>P</kbd> calls it off instead of summoning anything. Press it again once the fight is over.
+
+### Why can't I ride the Wrangler's horses?
+
+They aren't yours yet. Until you buy them, clicking one just says *"This horse belongs to the Wrangler."* Buy that horse's **Bill of Sale** from the Wrangler and use it on the horse to claim it. A bill only works on the horse it was written for. See [The Wrangler](wrangler).
+
+If the bill doesn't take, check whether the server has an ownership limit (`max_bonded_horses`). At the limit you get *"You can't bond with any more horses. Disown one to make room."* and keep the bill.
 
 ### What does "Resting" mean on the roster?
 
@@ -93,7 +109,15 @@ It's still wearing gear: *"Take your equipment off this horse before disowning i
 
 ### How long does it take to reach 100 bond?
 
-About **100 minutes** of standing within 10 blocks of it (+1/minute). A [Name Tag](ownership-and-bonding#gaining-bond) gives +10 once, and each Golden Apple +2, so feeding shortens it considerably.
+About **100 minutes** of standing within 10 blocks of it (+1 a minute). Riding adds +1 per 1,000 blocks, a [Name Tag](ownership-and-bonding#gaining-bond) gives +10 once, and golden apples, the favourite treat and brushing each give bond every five minutes. Big jumps, mounted kills and saving your horse add a few more a day.
+
+### Why did my horse lose bond?
+
+You hit it. Every hit you land on your own horse while you're not riding it costs **2** bond. Summoning a fallen horse back also costs 20 by default.
+
+### What is the "???" next to Treat?
+
+The horse's favourite treat, which you haven't found yet. Feed it foods horses like; when you hit the favourite you get +1 bond and the screen shows what it is. See [Favourite treat](ownership-and-bonding#favourite-treat).
 
 ### Do a second and third name tag give more bond?
 
@@ -101,7 +125,7 @@ No. The +10 is **once per horse**.
 
 ### Does bond gain work while I'm away?
 
-No. The owner has to be within 10 blocks, in the same dimension. Park the horse near where you're building and it accumulates while you play.
+Not the passive kind. The owner has to be online, within 10 blocks, in the same dimension. Park the horse near where you're building and it builds up while you play.
 
 ### Why is my bonded horse still slow?
 
@@ -115,11 +139,15 @@ Bond is a **percentage** bonus on the horse's own base stats, up to +75% at 100 
 
 Almost always the same gender: *"These horses are the same gender and can't breed."* They both go into love mode first, hearts and all, so the hearts aren't a promise. Check on the [info screen](horse-info-screen) *before* feeding golden apples, because both apples are consumed either way.
 
-If you'd rather not think about it, set `gender_breeding` to `no` in the [config](configuration).
+If you'd rather not think about it, turn `gender_breeding` off in the [config](configuration). Also check neither horse is a **Gelding** or **Spayed Mare**: [gelded](ownership-and-bonding#gelding) horses never breed.
 
 ### How do I get a better horse?
 
 Each foal stat is the **better** parent's value plus a small roll, -0.5 to +1.0, clamped to the breed's class range. So most foals beat both parents, a weak partner doesn't drag them down, and no amount of breeding pushes a horse past its class ceiling. Full method: [breeding loop](genetics#a-practical-breeding-loop).
+
+### How do I get a mule?
+
+Breed a horse with a donkey. The mule's size comes from its parents. See [Breeds](breeds/).
 
 ### What is the (mix) tag?
 
@@ -141,10 +169,6 @@ Gear comes off in reverse order. If a cart is hitched: *"Unhitch the cart before
 
 It isn't empty. A loaded chest refuses removal rather than spilling its contents.
 
-### My Glidewing Harness won't fit on my mule.
-
-Harnesses are **horses only**, not mules, donkeys, skeleton horses, or zombie horses.
-
 ### My horse died. Is it gone?
 
 No. It stays on your [roster](managing-your-horses#bringing-a-horse-back), marked **Fallen**, and **Summon** brings it back for 10 XP levels and 20 bond by default. Its gear drops where it died, so go back for it. A server can change the cost, or turn revival off.
@@ -155,10 +179,24 @@ It fired. Medkits are **one use**, consumed the moment the horse drops below hal
 
 ### Can I enchant horse gear?
 
-Two pieces take enchantments, both from books at an anvil:
+Two pieces take enchantments from books at an anvil:
 
-- **Horse armour** takes armour enchantments: the Protection family, Thorns, Feather Falling, Depth Strider, Respiration and the curses.
-- **[Horseshoes](equipment/horse-hooves#frost-walker)** take **Frost Walker**.
+- **Horse armour** takes armour enchantments.
+- **[Horseshoes](equipment/horse-hooves)** take Frost Walker, Feather Falling, Soul Speed, Depth Strider, Fire Aspect, Knockback and the mod's own **Momentum**.
+
+### How do I get a Stagecoach?
+
+Fit a [Horse Cart](equipment/horse-cart) to a horse, open it with <kbd>Left Alt</kbd>, and pick **Stagecoach** on the **Cart** tab. It's too heavy for one horse: lead a second horse to it on a lead and right-click the stagecoach. Then fit it with a bed, drawers, a furnace, a crafting table or chests. Sleeping in its bed earns **Room and Board**.
+
+### How do I dye cowboy gear?
+
+Put the hat, chaps or boots in a crafting grid with any dye. Ponchos are sold in a village's own colours and can be re-dyed the same way. The **sombrero** that savanna Wranglers sell can't be dyed. All the pieces come from [Wranglers](wrangler), and bandits sometimes drop a hat.
+
+Wear hat (or sombrero), poncho, chaps and boots together and any horse you ride runs 10% faster.
+
+### How do I get one of the special name-tag coats?
+
+Name the horse with the right name. Each special coat belongs to one breed and one name. The list is on [Named coats](named-coats).
 
 ---
 
@@ -172,7 +210,7 @@ Two pieces take enchantments, both from books at an anvil:
 
 ### How do I get the big wagon?
 
-Put a cart on a **draft horse** ([Percheron](breeds/percheron), [Clydesdale](breeds/clydesdale), [Shire](breeds/shire), [Belgian](breeds/belgian)), then press <kbd>Left Alt</kbd> while looking at it and pick the **Wagon** on the **Cart** tab. Only draft horses can pull it. See [Horse Cart](equipment/horse-cart#the-large-wagon).
+Put a cart on a **draft horse** ([Percheron](breeds/percheron), [Clydesdale](breeds/clydesdale), [Shire](breeds/shire), [Belgian](breeds/belgian)), then press <kbd>Left Alt</kbd> while looking at it and pick the **Wagon** on the **Cart** tab. Only draft horses can pull it. See [Horse Cart](equipment/horse-cart).
 
 ### How do I turn on auto-ride?
 
@@ -180,7 +218,11 @@ Put a cart on a **draft horse** ([Percheron](breeds/percheron), [Clydesdale](bre
 
 ### The horse turns when I move the mouse. Can I look around?
 
-You already can. You get up to **90 degrees** of free look while stationary before the horse follows your gaze. Past that it turns to match you.
+You already can. You get up to **90 degrees** of free look while stationary before the horse follows your gaze. Hold <kbd>Left Ctrl</kbd> (Free Look) to look all the way round while the horse keeps its heading.
+
+### Can I change how the command wheel looks?
+
+Yes. **Command wheel style** in the HUD config switches between the horseshoe (default) and the dial. See [Command wheel](command-wheel#the-two-styles).
 
 ---
 
