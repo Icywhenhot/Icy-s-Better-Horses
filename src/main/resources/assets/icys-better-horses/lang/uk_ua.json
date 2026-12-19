@@ -521,6 +521,8 @@
   "config.icys-better-horses.horse_revival.tooltip": "Загиблі коні лишаються у спискові затемненими, і їх можна оживити за рівні досвіду. Споряд випадає на місці загибелі. Вимкнено: загиблих коней буде приховано.",
   "config.icys-better-horses.horse_death_message": "Вістка про смерть коня",
   "config.icys-better-horses.horse_death_message.tooltip": "Увімкнено: господар одержить звістку, коли його кінь загине. Надобне ігрове правило showDeathMessages.",
+  "config.icys-better-horses.wild_herds": "Дикі табуни",
+  "config.icys-better-horses.wild_herds.tooltip": "Увімкнено: дикі коні поблизу тримаються гурту, ходять разом і зрідка мчать галопом відкритою місциною. Вимкнено: кожен блукає сам.",
   "config.icys-better-horses.breeding_foods": "Їжа розплоду",
   "config.icys-better-horses.breeding_foods.tooltip": "ID речей, якими можна розмножувати коней, як-от minecraft:golden_carrot. Решта їжі все ще зцілює й помагає приборкати коней, утім лошати від неї не буде.",
   "config.icys-better-horses.breeding_foods.unknown": "Нема речі з таким ID",

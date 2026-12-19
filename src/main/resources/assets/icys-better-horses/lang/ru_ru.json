@@ -505,6 +505,8 @@
   "config.icys-better-horses.horse_revival.tooltip": "Погибшие лошади остаются в свитке затемнёнными, и их можно вернуть за уровни опыта. Снаряжение выпадает на месте гибели. При отключении погибшие лошади скрыты.",
   "config.icys-better-horses.horse_death_message": "Сообщения о гибели лошадей",
   "config.icys-better-horses.horse_death_message.tooltip": "Владелец получает сообщение в чате, когда его лошадь погибает. Также требуется правило игры showDeathMessages.",
+  "config.icys-better-horses.wild_herds": "Дикие табуны",
+  "config.icys-better-horses.wild_herds.tooltip": "Дикие лошади поблизости держатся вместе, ходят группой и изредка проносятся галопом по открытой местности. Выкл.: каждая бродит сама по себе.",
   "config.icys-better-horses.breeding_foods": "Еда для размножения",
   "config.icys-better-horses.breeding_foods.tooltip": "ID предметов, после которых приручённая взрослая лошадь готова к размножению, например minecraft:golden_carrot. Еда не из этого списка по-прежнему лечит и помогает приручать, но не вызывает размножение.",
   "config.icys-better-horses.breeding_foods.unknown": "Предмета с таким ID нет",
