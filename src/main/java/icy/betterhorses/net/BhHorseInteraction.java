@@ -42,8 +42,17 @@ public final class BhHorseInteraction {
             return null;
         }
         UUID owner = data.bh_getOwner() != null ? data.bh_getOwner() : (horse.getOwnerReference() != null ? horse.getOwnerReference().getUUID() : null);
-        if (horse.level().isClientSide() || !player.getUUID().equals(owner) || horse.isBaby() || data.bh_isGelded()
-                || horse instanceof Mule || horse instanceof BhBreedMule || horse instanceof BhUndeadHorse) {
+        if (horse.level().isClientSide()) {
+            return null;
+        }
+        String refusal = !player.getUUID().equals(owner) ? data.bh_getBreed().noun(MSG + "not_owner")
+                : horse instanceof Mule || horse instanceof BhBreedMule ? MSG + "mule"
+                : horse instanceof BhUndeadHorse ? MSG + "cant"
+                : horse.isBaby() ? MSG + "baby"
+                : data.bh_isGelded() ? MSG + "already"
+                : null;
+        if (refusal != null) {
+            player.sendOverlayMessage(Component.translatable(refusal, horse.getDisplayName()));
             return null;
         }
 

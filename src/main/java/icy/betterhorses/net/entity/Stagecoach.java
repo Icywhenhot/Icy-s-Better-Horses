@@ -43,6 +43,7 @@ public final class Stagecoach {
     public static final int CHEST_ROWS = 4;
     public static final int DRAWER_ROWS = 6;
     public static final int DRAWER_COLUMNS = 9;
+    public static final int CABIN_SEATS = 4;
 
     static final Sequence DRAWER_OPEN = Sequence.hold("drawer open");
     static final Sequence DRAWER_CLOSE = Sequence.hold("drawer close");

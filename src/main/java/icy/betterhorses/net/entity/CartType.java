@@ -304,6 +304,9 @@ public enum CartType {
     }
 
     public int chestSlots() {
+        if (this.isCoach()) {
+            return Stagecoach.DRAWER_ROWS * Stagecoach.DRAWER_COLUMNS + 2 * Stagecoach.CHEST_ROWS * 9;
+        }
         return this.chestColumns * CHEST_ROWS;
     }
 
@@ -312,6 +315,6 @@ public enum CartType {
     }
 
     public int seats() {
-        return BENCH_SEATS + this.rearSeatCount;
+        return BENCH_SEATS + (this.isCoach() ? Stagecoach.CABIN_SEATS : this.rearSeatCount);
     }
 }

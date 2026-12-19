@@ -407,7 +407,18 @@ public final class HorseCartEntity extends Entity {
         return (this.entityData.get(DATA_HIDDEN) & (1 << index)) != 0;
     }
 
+    private static boolean ownedBy(AbstractHorse horse, Player player) {
+        UUID owner = IHorseData.of(horse).bh_getOwner();
+        if (owner == null && horse.getOwnerReference() != null) {
+            owner = horse.getOwnerReference().getUUID();
+        }
+        return player.getUUID().equals(owner);
+    }
+
     public boolean shaded() {
+        if (this.type().isCoach()) {
+            return true;
+        }
         List<CartType.Part> parts = this.type().parts();
         for (int i = 0; i < parts.size(); i++) {
             if (parts.get(i).shades() && !this.partHidden(i)) {
@@ -1249,8 +1260,18 @@ public final class HorseCartEntity extends Entity {
         if (setup.isEmpty() || HorseCartItem.partner(setup).isPresent()) {
             return false;
         }
-        if (!IHorseData.of(mate).bh_mayPullCart()) {
-            player.sendSystemMessage(Refusal.DRAFT_ONLY.message());
+        AbstractHorse lead = this.boundHorse();
+        if (lead == null || !ownedBy(lead, player)) {
+            player.sendSystemMessage(Component.translatable("message.icys-better-horses.partner_not_your_coach"));
+            return true;
+        }
+        IHorseData mateData = IHorseData.of(mate);
+        if (!ownedBy(mate, player)) {
+            player.sendSystemMessage(Component.translatable(mateData.bh_getBreed().noun("message.icys-better-horses.partner_not_yours")));
+            return true;
+        }
+        if (!mateData.bh_mayPullCart()) {
+            player.sendSystemMessage(Component.translatable("message.icys-better-horses.partner_cant_pull", mate.getDisplayName()));
             return true;
         }
         mate.dropLeash();
