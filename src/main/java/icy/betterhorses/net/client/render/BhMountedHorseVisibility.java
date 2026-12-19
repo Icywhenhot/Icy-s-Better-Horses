@@ -30,7 +30,7 @@ public final class BhMountedHorseVisibility {
             return 1.0F;
         }
 
-        float delta = Mth.clamp((Math.min(angle, END_ANGLE) - START_ANGLE) / (END_ANGLE - START_ANGLE), 0.0F, 1.0F);
+        float delta = Math.clamp((Math.min(angle, END_ANGLE) - START_ANGLE) / (END_ANGLE - START_ANGLE), 0.0F, 1.0F);
         return Mth.lerp(delta, 1.0F, MIN_OPACITY);
     }
 

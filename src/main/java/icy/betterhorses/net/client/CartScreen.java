@@ -12,11 +12,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.network.chat.Component;
@@ -84,6 +85,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     private @Nullable HorseCartEntity preview;
     private @Nullable CartType previewType;
     private boolean errored;
+    private int slotLayout;
 
     public CartScreen(CartMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, CartMenu.width(menu.type()), CartMenu.HEIGHT);
@@ -162,6 +164,47 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
             this.addRenderableWidget(new BackToHorse(x - 18, y + 24));
         }
         this.refresh();
+        this.updateSlotWidgets();
+    }
+
+    private int slotLayout() {
+        int hash = this.leftPos * 31 + this.topPos;
+        for (Slot slot : this.menu.slots) {
+            if (slot.isActive()) {
+                hash = ((hash * 31 + slot.index) * 31 + slot.x) * 31 + slot.y;
+            }
+        }
+        return hash;
+    }
+
+    @Override
+    protected void updateSlotWidgets() {
+        this.slotLayout = this.slotLayout();
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            if (slot.isActive()) {
+                widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos,
+                        SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this::emptySlotTooltip)));
+            }
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    private @Nullable Tooltip emptySlotTooltip(Slot slot) {
+        if (!(slot instanceof CartMenu.RigSlot rig)) {
+            return null;
+        }
+        if (rig.locked()) {
+            return Tooltip.create(Component.translatable("gui.icys-better-horses.cart.slot.drawers_need_bed"));
+        }
+        if (!this.menu.getCarried().isEmpty()) {
+            return null;
+        }
+        String key = rig.kind().name().toLowerCase(Locale.ROOT);
+        if (this.menu.type().isCoach() && rig.kind() == CartType.Attachment.CHEST) {
+            key = "drawers";
+        }
+        return Tooltip.create(Component.translatable("gui.icys-better-horses.cart.slot." + key));
     }
 
     private boolean ridingBoundHorse() {
@@ -214,15 +257,12 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     private void refresh() {
         int tab = this.menu.tab();
         for (AbstractButton widget : this.cartWidgets) {
-            widget.visible = tab == CartMenu.TAB_CART;
-            if (widget instanceof Chip) {
-                widget.visible &= !this.browsing();
-            }
+            widget.setVisible(tab == CartMenu.TAB_CART && !(widget instanceof Chip && this.browsing())
+                    && (widget != this.switchButton || this.browsing()));
         }
         for (AbstractButton widget : this.riderWidgets) {
-            widget.visible = tab == CartMenu.TAB_RIDERS;
+            widget.setVisible(tab == CartMenu.TAB_RIDERS);
         }
-        this.switchButton.visible &= this.browsing();
         HorseCartEntity.Refusal refusal = this.refusal();
         this.switchButton.active = refusal == null;
         this.switchButton.setMessage(refusal == null
@@ -252,8 +292,11 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(gfx, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor gfx) {
+        super.extractBackground(gfx);
+        if (this.slotLayout != this.slotLayout()) {
+            this.updateSlotWidgets();
+        }
         int x = this.leftPos;
         int y = this.topPos;
         int tab = this.menu.tab();
@@ -268,7 +311,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
 
         for (Slot slot : this.menu.slots) {
             if (slot.isActive()) {
-                gfx.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
+                gfx.blitSprite(GuiPipeline.TEXTURED, SLOT_SPRITE, x + slot.x - 1, y + slot.y - 1, 18, 18);
             }
         }
 
@@ -297,7 +340,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     private void drawTab(GuiGraphicsExtractor gfx, int tab, boolean selected) {
         int x = this.leftPos + tab * TAB_STEP;
         int y = this.topPos - TAB_H;
-        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("container/creative_inventory/tab_top_"
+        gfx.blitSprite(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("container/creative_inventory/tab_top_"
                 + (selected ? "selected_" : "unselected_") + (tab + 1)), x, y, TAB_W, 32);
         ItemStack icon = switch (tab) {
             case CartMenu.TAB_CARGO -> new ItemStack(Items.CHEST);
@@ -396,8 +439,8 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(gfx, mouseX, mouseY, partialTick);
+    public void extractContents(GuiGraphicsExtractor gfx) {
+        super.extractContents(gfx);
         List<Slot> ghosts = new ArrayList<>();
         if (this.menu.tab() == CartMenu.TAB_CART) {
             for (int i = CartMenu.RIG_START; i < CartMenu.RIG_START + CartType.Attachment.values().length; i++) {
@@ -437,7 +480,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor gfx) {
         HorseCartEntity cart = this.cart();
         Component name = cart != null && cart.hasCustomName() ? cart.getCustomName() : this.menu.type().displayName();
         gfx.text(this.font, name, this.titleLabelX, this.titleLabelY, INK, false);
@@ -499,30 +542,16 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
-        super.extractTooltip(gfx, mouseX, mouseY);
-        int tab = this.hoveredTab(mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor gfx) {
+        super.extractRenderState(gfx);
+        int tab = this.hoveredTab(gfx.mouseX(), gfx.mouseY());
         if (tab >= 0) {
             Component label = Component.translatable("gui.icys-better-horses.cart.tab." + switch (tab) {
                 case CartMenu.TAB_CARGO -> this.hasChest() ? "cargo" : "cargo.locked";
                 case CartMenu.TAB_CART -> "cart";
                 default -> "riders";
             });
-            gfx.setTooltipForNextFrame(this.font, label, mouseX, mouseY);
-            return;
-        }
-        if (this.hoveredSlot instanceof CartMenu.RigSlot rig && !rig.hasItem() && rig.locked()) {
-            gfx.setTooltipForNextFrame(this.font, Component.translatable("gui.icys-better-horses.cart.slot.drawers_need_bed"),
-                    mouseX, mouseY);
-            return;
-        }
-        if (this.menu.getCarried().isEmpty() && this.hoveredSlot instanceof CartMenu.RigSlot rig && !rig.hasItem()) {
-            String key = rig.kind().name().toLowerCase(Locale.ROOT);
-            if (this.menu.type().isCoach() && rig.kind() == CartType.Attachment.CHEST) {
-                key = "drawers";
-            }
-            gfx.setTooltipForNextFrame(this.font, Component.translatable("gui.icys-better-horses.cart.slot." + key),
-                    mouseX, mouseY);
+            gfx.setTooltipForNextFrame(this.font, label, gfx.mouseX(), gfx.mouseY());
         }
     }
 
@@ -550,24 +579,24 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        return super.hasClickedOutside(mouseX, mouseY, left, top) && this.hoveredTab(mouseX, mouseY) < 0;
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY) && this.hoveredTab(mouseX, mouseY) < 0;
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ContainerInput input) {
-        if (slot instanceof CartMenu.RigSlot rig && rig.kind() == CartType.Attachment.CHEST
+    protected void slotClicked(@Nullable SlotWidget widget, int slotId, int mouseButton, ContainerInput input) {
+        if (widget != null && widget.slot() instanceof CartMenu.RigSlot rig && rig.kind() == CartType.Attachment.CHEST
                 && rig.hasItem() && !this.menu.chestEmpty()) {
             BhSlotFlash.trigger(slotId);
             this.minecraft.player.sendSystemMessage(
                     Component.translatable("message.icys-better-horses.cart_chest_in_use"));
             return;
         }
-        super.slotClicked(slot, slotId, mouseButton, input);
+        super.slotClicked(widget, slotId, mouseButton, input);
     }
 
     private static void buttonSprite(GuiGraphicsExtractor gfx, boolean on, boolean lit, int x, int y, int w, int h) {
-        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, !on ? BUTTON_OFF : lit ? BUTTON_LIT : BUTTON, x, y, w, h);
+        gfx.blitSprite(GuiPipeline.TEXTURED, !on ? BUTTON_OFF : lit ? BUTTON_LIT : BUTTON, x, y, w, h);
     }
 
     private final class Chip extends AbstractButton {
@@ -587,9 +616,9 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor gfx) {
             boolean lit = this.on.getAsBoolean();
-            buttonSprite(gfx, lit, this.isHoveredOrFocused(), this.getX(), this.getY(), this.width, this.height);
+            buttonSprite(gfx, lit, this.isHighlighted(), this.getX(), this.getY(), this.width, this.height);
             int bx = this.getX() + 3;
             int by = this.getY() + 3;
             gfx.fill(bx, by, bx + 7, by + 7, 0xFF373737);
@@ -622,7 +651,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor gfx) {
             boolean serverOn = BhConfig.cartPickupEnabled();
             boolean on = pickupOn();
             int x = this.getX();
@@ -632,7 +661,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
             gfx.fill(x, y, x + 1, y + 11, 0xFF373737);
             gfx.fill(x + 1, y + 11, x + 22, y + 12, PANEL_HIGHLIGHT);
             gfx.fill(x + 21, y + 1, x + 22, y + 12, PANEL_HIGHLIGHT);
-            buttonSprite(gfx, serverOn, this.isHoveredOrFocused(), on ? x + 11 : x + 1, y + 1, 10, 10);
+            buttonSprite(gfx, serverOn, this.isHighlighted(), on ? x + 11 : x + 1, y + 1, 10, 10);
             if (!serverOn) {
                 gfx.pose().pushMatrix();
                 gfx.pose().translate(x - 9, y + 1);
@@ -667,7 +696,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor gfx) {
             boolean live = pickupOn();
             int x = this.getX();
             int y = this.getY();
@@ -683,7 +712,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
                     gfx.fill(x + p[0], y + p[1] - 1, x + p[0] + 1, y + p[1] + 1, mark);
                 }
             }
-            if (live && this.isHoveredOrFocused()) {
+            if (live && this.isHighlighted()) {
                 gfx.fill(x + 1, y + 1, x + 9, y + 9, 0x30FFFFFF);
             }
             gfx.text(font, this.getMessage(), x + 14, y + 1, live ? INK : FADED, false);
@@ -709,8 +738,8 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-            gfx.blit(RenderPipelines.GUI_TEXTURED, HORSE_ICON, this.getX(), this.getY(), 0.0F, 0.0F, 16, 22, 16, 22);
+        protected void extractContents(GuiGraphicsExtractor gfx) {
+            gfx.blit(GuiPipeline.TEXTURED, HORSE_ICON, this.getX(), this.getY(), 0.0F, 0.0F, 16, 22, 16, 22);
         }
 
         @Override

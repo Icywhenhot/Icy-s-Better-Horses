@@ -27,7 +27,7 @@ public abstract class HorseSaddleSlotMixin extends Slot implements BhArmorSlotAc
     private EquipmentSlot slot;
 
     private HorseSaddleSlotMixin() {
-        super(null, 0, 0, 0);
+        super(null, 0, 0, 0, Section.EQUIPMENT);
     }
 
     @Override

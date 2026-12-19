@@ -10,11 +10,12 @@ import icy.betterhorses.net.client.BhScreenDraw;
 import icy.betterhorses.net.client.BhSlotFlash;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractMountInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -35,6 +36,8 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.world.entity.animal.equine.Horse;
 
@@ -43,8 +46,6 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
 
     @Shadow protected LivingEntity mount;
     @Shadow @Final protected int inventoryColumns;
-    @Shadow private float xMouse;
-    @Shadow private float yMouse;
 
     @Unique private static final Identifier BH_SLOT_SPRITE =
             Identifier.withDefaultNamespace("container/slot");
@@ -93,6 +94,7 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
     @Unique private @Nullable EffectsInInventory bh_effects;
     @Unique private float bh_starHover;
     @Unique private long bh_starLastMs = -1L;
+    @Unique private int bh_slotLayout;
 
     protected HorseInventoryScreenMixin(AbstractMountInventoryMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -124,7 +126,7 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
     }
 
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-    private void bh_renderChestLayout(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void bh_renderChestLayout(GuiGraphicsExtractor gfx, CallbackInfo ci) {
         AbstractHorse horse = this.bh_getHorseOrNull();
         if (horse == null) {
             return;
@@ -144,12 +146,12 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
             this.inventoryLabelY = this.imageHeight + 1000;
             boolean upgraded = this.bh_hasUpgradedSaddleInMenu();
             Identifier screen = chest ? bh_screen("horse_chest_" + rows) : upgraded ? BH_SCREEN_GEAR : BH_SCREEN_PLAIN;
-            gfx.blit(RenderPipelines.GUI_TEXTURED, screen, x, y, 0.0F, 0.0F,
+            gfx.blit(GuiPipeline.TEXTURED, screen, x, y, 0.0F, 0.0F,
                     this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
             if (!upgraded) {
                 for (int row = 0; row < 3; row++) {
                     for (int col = 0; col < this.inventoryColumns; col++) {
-                        gfx.blit(RenderPipelines.GUI_TEXTURED, BH_SCREEN_GEAR,
+                        gfx.blit(GuiPipeline.TEXTURED, BH_SCREEN_GEAR,
                                 x + BH_GEAR_PANEL_X + col * 18, y + BH_GEAR_PANEL_Y + row * 18,
                                 BH_GEAR_PANEL_X, BH_GEAR_PANEL_Y, 18, 18, this.imageWidth, BH_VANILLA_IMAGE_HEIGHT);
                     }
@@ -171,11 +173,11 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
                 0, BH_TOP_SECTION_HEIGHT, this.imageWidth, BH_VANILLA_IMAGE_HEIGHT - BH_TOP_SECTION_HEIGHT);
 
         if (horse.canUseSlot(EquipmentSlot.SADDLE)) {
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, BH_SLOT_SPRITE, x + 7, y + 17, 18, 18);
+            gfx.blitSprite(GuiPipeline.TEXTURED, BH_SLOT_SPRITE, x + 7, y + 17, 18, 18);
         }
 
         if (horse.canUseSlot(EquipmentSlot.BODY)) {
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, BH_SLOT_SPRITE, x + 7, y + 35, 18, 18);
+            gfx.blitSprite(GuiPipeline.TEXTURED, BH_SLOT_SPRITE, x + 7, y + 35, 18, 18);
         }
 
         this.bh_drawGearPanel(gfx, true);
@@ -187,21 +189,19 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
 
     @Unique
     private void bh_drawMount(GuiGraphicsExtractor gfx, AbstractHorse horse, int x, int y) {
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                 gfx,
                 x + 26,
                 y + 18,
                 x + 78,
                 y + 70,
-                17,
+                17.0F,
                 0.25F,
-                this.xMouse,
-                this.yMouse,
                 horse);
     }
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
-    private void bh_renderGearOnlyOverlay(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void bh_renderGearOnlyOverlay(GuiGraphicsExtractor gfx, CallbackInfo ci) {
         if (this.bh_getHorseOrNull() == null) {
             return;
         }
@@ -213,9 +213,39 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
         this.bh_drawGearPanel(gfx, true);
     }
 
-    @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void bh_drawEffects(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        this.bh_effects().extractRenderState(gfx, mouseX, mouseY);
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor gfx) {
+        this.bh_effects().extractRenderState(gfx);
+        super.extractRenderState(gfx);
+        this.bh_drawTextOverlay(gfx);
+    }
+
+    @Unique
+    private int bh_currentSlotLayout() {
+        int hash = this.leftPos * 31 + this.topPos;
+        for (Slot slot : this.menu.slots) {
+            if (slot.isActive()) {
+                hash = ((hash * 31 + slot.index) * 31 + slot.x) * 31 + slot.y;
+            }
+        }
+        return hash;
+    }
+
+    @Override
+    protected void updateSlotWidgets() {
+        if (this.bh_getHorseOrNull() == null) {
+            super.updateSlotWidgets();
+            return;
+        }
+        this.bh_slotLayout = this.bh_currentSlotLayout();
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            if (slot.isActive()) {
+                widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos,
+                        SlotWidget.defaultTooltip(this.minecraft)));
+            }
+        }
+        this.setSlotWidgets(widgets);
     }
 
     @Override
@@ -231,14 +261,14 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
         return this.bh_effects;
     }
 
-    @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void bh_drawTextOverlay(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    @Unique
+    private void bh_drawTextOverlay(GuiGraphicsExtractor gfx) {
         AbstractHorse horse = this.bh_getHorseOrNull();
         if (horse == null || !this.bh_hasUpgradedSaddleInMenu()) {
             return;
         }
         this.bh_drawStatsLines(gfx, horse);
-        this.bh_drawBondStar(gfx, horse, mouseX, mouseY);
+        this.bh_drawBondStar(gfx, horse, gfx.mouseX(), gfx.mouseY());
     }
 
     @Unique
@@ -263,6 +293,9 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
         }
 
         this.inventoryLabelY = upgradedSaddleLayout ? this.imageHeight + 1000 : BH_DEFAULT_INVENTORY_LABEL_Y;
+        if (this.bh_slotLayout != this.bh_currentSlotLayout()) {
+            this.updateSlotWidgets();
+        }
     }
 
     @Unique
@@ -298,7 +331,7 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
         gfx.pose().translate(cx, cy);
         gfx.pose().scale(scale, scale);
         gfx.pose().translate(-BH_STAR_SIZE / 2.0F, -BH_STAR_SIZE / 2.0F);
-        gfx.blit(RenderPipelines.GUI_TEXTURED, star, 0, 0, 0.0F, 0.0F,
+        gfx.blit(GuiPipeline.TEXTURED, star, 0, 0, 0.0F, 0.0F,
                 BH_STAR_SIZE, BH_STAR_SIZE, BH_STAR_SIZE, BH_STAR_SIZE);
         gfx.pose().popMatrix();
 
@@ -348,7 +381,7 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
         for (int i = 0; slots && i < GearSlot.COUNT; i++) {
             int slotIndex = this.bh_getGearSlotIndex(i);
             if (slotIndex >= 0 && this.menu.getSlot(slotIndex).isActive()) {
-                gfx.blitSprite(RenderPipelines.GUI_TEXTURED, BH_SLOT_SPRITE, x + i * 18, y, 18, 18);
+                gfx.blitSprite(GuiPipeline.TEXTURED, BH_SLOT_SPRITE, x + i * 18, y, 18, 18);
             }
         }
         if (!this.bh_hasUpgradedSaddleInMenu()) {
@@ -381,7 +414,7 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
         int x = this.leftPos + slot.x;
         int y = this.topPos + slot.y;
         if (slotBackground) {
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, BH_SLOT_SPRITE, x - 1, y - 1, 18, 18);
+            gfx.blitSprite(GuiPipeline.TEXTURED, BH_SLOT_SPRITE, x - 1, y - 1, 18, 18);
         }
         if (slot.hasItem()) {
             return;
@@ -424,7 +457,7 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
         int y = this.topPos + BH_CHEST_PANEL_Y;
         for (int row = 0; row < this.bh_chestRows(); row++) {
             for (int col = 0; col < 9; col++) {
-                gfx.blitSprite(RenderPipelines.GUI_TEXTURED, BH_SLOT_SPRITE, x + col * 18, y + row * 18, 18, 18);
+                gfx.blitSprite(GuiPipeline.TEXTURED, BH_SLOT_SPRITE, x + col * 18, y + row * 18, 18, 18);
             }
         }
     }
@@ -464,7 +497,7 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
     @Unique
     private static void bh_blitGui(GuiGraphicsExtractor gfx, Identifier texture,
                                    int x, int y, int u, int v, int width, int height) {
-        gfx.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, (float) u, (float) v, width, height, 256, 256);
+        gfx.blit(GuiPipeline.TEXTURED, texture, x, y, (float) u, (float) v, width, height, 256, 256);
     }
 
     @Unique

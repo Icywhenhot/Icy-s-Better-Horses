@@ -1,7 +1,6 @@
 package icy.betterhorses.net.registry;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
@@ -180,15 +179,15 @@ public final class ArchetypeType {
     }
 
     public double clampSpeed(double v) {
-        return Mth.clamp(v, lowSpeed(), highSpeed());
+        return Math.clamp(v, lowSpeed(), highSpeed());
     }
 
     public double clampHealth(double v) {
-        return Math.round(Mth.clamp(v, lowHealth(), highHealth()));
+        return Math.round(Math.clamp(v, lowHealth(), highHealth()));
     }
 
     public double clampJump(double v) {
-        return Mth.clamp(v, lowJump(), highJump());
+        return Math.clamp(v, lowJump(), highJump());
     }
 
     public double midSpeed() {

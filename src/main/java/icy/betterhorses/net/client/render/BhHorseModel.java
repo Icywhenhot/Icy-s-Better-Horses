@@ -226,10 +226,10 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
         final float max = midPivot ? GRAZE_NECK_MID_MAX : GRAZE_NECK_MAX;
         float neck = max;
         if (r > 1.0E-4F) {
-            float k = Mth.clamp((GRAZE_MUZZLE_Y - neckBaseY - snoutReach) / r, -1.0F, 1.0F);
+            float k = Math.clamp((GRAZE_MUZZLE_Y - neckBaseY - snoutReach) / r, -1.0F, 1.0F);
             neck = (float) (Math.atan2(b, a) - Math.acos(k));
         }
-        this.grazeNeck = Mth.clamp(neck, GRAZE_NECK_MIN, max);
+        this.grazeNeck = Math.clamp(neck, GRAZE_NECK_MIN, max);
         this.grazeHeadRel = Mth.PI / 2.0F - this.grazeNeck;
         final float muzzle = neckBaseY + a * Mth.cos(this.grazeNeck) + b * Mth.sin(this.grazeNeck) + snoutReach;
         this.grazeSink = midPivot ? Math.max(0.0F, GRAZE_MUZZLE_Y - muzzle) : 0.0F;
@@ -327,7 +327,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
         final float phase = state.phaseOffset;
         final float age = state.ageInTicks;
         final float stride = state.stridePhase;
-        final float speed = Mth.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
+        final float speed = Math.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
 
         final float walk = state.walkWeight;
         final float trot = state.trotWeight;
@@ -380,10 +380,10 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
         final float stay = state.stayWeight;
         final float beg = state.begTilt * (1.0F - graze) * (1.0F - rear);
         final float settle = state.mountSettle;
-        final float feed = Mth.clamp(state.feedingAnimation, 0.0F, 1.0F);
+        final float feed = Math.clamp(state.feedingAnimation, 0.0F, 1.0F);
         final float chewing = Math.max(graze, feed);
         final float flinch = state.hurt * state.hurt
-                * Mth.clamp((1.0F - state.hurt) * 8.0F, 0.0F, 1.0F);
+                * Math.clamp((1.0F - state.hurt) * 8.0F, 0.0F, 1.0F);
 
         final float notRearingEarly = 1.0F - rear;
         final float bank = state.bankWeight * (0.55F + 0.45F * run) * notRearingEarly;
@@ -398,19 +398,19 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
 
         final float kickRaw = state.kickPhase;
         final float kickCoil = (0.5F - 0.5F * Mth.cos(
-                Mth.clamp(kickRaw / 0.18F, 0.0F, 1.0F)
-              * Mth.clamp((0.34F - kickRaw) / 0.16F, 0.0F, 1.0F) * Mth.PI)) * notRearingEarly;
+                Math.clamp(kickRaw / 0.18F, 0.0F, 1.0F)
+              * Math.clamp((0.34F - kickRaw) / 0.16F, 0.0F, 1.0F) * Mth.PI)) * notRearingEarly;
         final float kickSnap = (0.5F - 0.5F * Mth.cos(
-                Mth.clamp((kickRaw - 0.30F) / 0.14F, 0.0F, 1.0F)
-              * Mth.clamp((1.0F - kickRaw) / 0.56F, 0.0F, 1.0F) * Mth.PI)) * notRearingEarly;
+                Math.clamp((kickRaw - 0.30F) / 0.14F, 0.0F, 1.0F)
+              * Math.clamp((1.0F - kickRaw) / 0.56F, 0.0F, 1.0F) * Mth.PI)) * notRearingEarly;
 
         final float stompRaw = state.stompPhase;
         final float stompLift = 0.5F - 0.5F * Mth.cos(
-                Mth.clamp(stompRaw / 0.30F, 0.0F, 1.0F)
-              * Mth.clamp((0.52F - stompRaw) / 0.22F, 0.0F, 1.0F) * Mth.PI);
+                Math.clamp(stompRaw / 0.30F, 0.0F, 1.0F)
+              * Math.clamp((0.52F - stompRaw) / 0.22F, 0.0F, 1.0F) * Mth.PI);
         final float stompDrive = 0.5F - 0.5F * Mth.cos(
-                Mth.clamp((stompRaw - 0.46F) / 0.10F, 0.0F, 1.0F)
-              * Mth.clamp((1.0F - stompRaw) / 0.44F, 0.0F, 1.0F) * Mth.PI);
+                Math.clamp((stompRaw - 0.46F) / 0.10F, 0.0F, 1.0F)
+              * Math.clamp((1.0F - stompRaw) / 0.44F, 0.0F, 1.0F) * Mth.PI);
         final int stompLeg = state.random01 > 0.5F ? 0 : 1;
 
         final float soreSign = state.random01 > 0.5F ? 1.0F : -1.0F;
@@ -504,7 +504,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
 
         float neckYaw = (16.0F * Mth.DEG_TO_RAD) * bank
               + (14.0F * Mth.DEG_TO_RAD) * pivotDir * pivot
-              + Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -0.6F, 0.6F) * 0.35F
+              + Math.clamp(state.yRot * Mth.DEG_TO_RAD, -0.6F, 0.6F) * 0.35F
               + (3.0F * Mth.DEG_TO_RAD)
                 * Mth.sin(-Mth.PI / 7.0F + idleT + Mth.sin(-Mth.PI / 7.0F + idleT * 2.0F) / 2.0F)
                 * (1.0F - Mth.cos(idleT / 2.0F + Mth.cos(idleT) / 2.0F)) * alive;
@@ -514,14 +514,14 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
         neck.yRot = neckRest.yRot() + neckYaw;
         neck.zRot = neckRest.zRot()
               + Mth.cos(shakeT) / 8.0F * shake
-              + (2.0F * Mth.cos(Mth.clamp(0.5F - Mth.sin(-Mth.PI / 12.0F + idleT) * 0.7F,
+              + (2.0F * Mth.cos(Math.clamp(0.5F - Mth.sin(-Mth.PI / 12.0F + idleT) * 0.7F,
                                           0.0F, 1.0F) * Mth.PI)
                  * (0.8F - Mth.cos(idleT / 4.0F + Mth.sin(idleT / 4.0F))) * alive) * Mth.DEG_TO_RAD
               + (6.0F * Mth.DEG_TO_RAD) * beg;
 
         head.xRot = headRest.xRot()
               - viewDuck
-              + Mth.clamp(state.xRot * Mth.DEG_TO_RAD, -0.7F, 0.7F) * (1.0F - graze)
+              + Math.clamp(state.xRot * Mth.DEG_TO_RAD, -0.7F, 0.7F) * (1.0F - graze)
                 * (1.0F - 0.7F * rear)
               + ((-10.0F * Mth.DEG_TO_RAD)
                  - Mth.sin(Mth.PI / 6.0F + stride) / 7.0F * (1.0F - land))
@@ -539,10 +539,10 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
               - (8.0F * Mth.DEG_TO_RAD) * skid
               + (-6.0F + 6.0F * Mth.sin(panicT * 1.7F + 2.1F)) * Mth.DEG_TO_RAD * panic;
 
-        float headYaw = Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -0.6F, 0.6F) * 0.5F
+        float headYaw = Math.clamp(state.yRot * Mth.DEG_TO_RAD, -0.6F, 0.6F) * 0.5F
               + (10.0F * Mth.DEG_TO_RAD) * bank
               + (5.0F * Mth.DEG_TO_RAD)
-                * Mth.cos(Mth.clamp(0.5F - Mth.sin(idleT) * 1.5F, 0.0F, 1.0F) * Mth.PI) * alive
+                * Mth.cos(Math.clamp(0.5F - Mth.sin(idleT) * 1.5F, 0.0F, 1.0F) * Mth.PI) * alive
               + (-Mth.sin(shakeT) / 3.0F + Mth.cos(shakeT) / 8.0F) * shake
               + (10.0F * Mth.DEG_TO_RAD) * Mth.sin(panicT * 0.9F) * panic;
 
@@ -550,7 +550,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
         head.zRot = headRest.zRot()
               + BANK_ROLL * 0.45F * bank
               + (2.0F * Mth.DEG_TO_RAD)
-                * Mth.cos(Mth.clamp(0.5F - Mth.sin(idleT) * 1.5F, 0.0F, 1.0F) * Mth.PI)
+                * Mth.cos(Math.clamp(0.5F - Mth.sin(idleT) * 1.5F, 0.0F, 1.0F) * Mth.PI)
                 * alive * (1.0F - graze)
               + (-Mth.sin(shakeT) / 3.0F) * shake
               + (24.0F * Mth.DEG_TO_RAD) * beg;
@@ -691,12 +691,12 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
                     float s = Mth.sin(ls - Mth.sin(ls) / trotInner);
                     rot = Mth.sin(breath) / 60.0F
                         + (((FIVE_DEG * trot + s) / 1.8F * moveClamped)
-                           + Mth.clamp(-Mth.cos(ls) / 2.0F * toltKneeGain, 0.0F, toltKneeCeil)
+                           + Math.clamp(-Mth.cos(ls) / 2.0F * toltKneeGain, 0.0F, toltKneeCeil)
                              * (1.0F + trot / 2.0F + 0.2F * tolt) / 2.0F * move) * notRearing * walk
-                        + ((-Mth.cos(ls) / 1.6F + Mth.clamp(-Mth.sin(ls) / 4.0F, 0.0F, NINTH_PI))
+                        + ((-Mth.cos(ls) / 1.6F + Math.clamp(-Mth.sin(ls) / 4.0F, 0.0F, NINTH_PI))
                            * speed * 1.2F * notRearing) * run
                         + (-Mth.cos(st) / 2.0F
-                           + Mth.clamp(-Mth.sin(st) / 3.0F, 0.0F, NINTH_PI)) * notRearing * swim
+                           + Math.clamp(-Mth.sin(st) / 3.0F, 0.0F, NINTH_PI)) * notRearing * swim
                         + landFront
                         + (12.0F * Math.max(0.0F, stampSwing * 1.5F + 0.4F))
                           * Mth.DEG_TO_RAD * stampFL;
@@ -705,7 +705,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
                           + (-Mth.cos(st) * 6.0F * notRearing) * swim
                           + Math.max(0.0F, Mth.sin(Mth.PI / 4.0F + stampT) / 1.5F + 0.4F) * stampFL
                           + braceFront;
-                    lift = Mth.clamp((-1.7F * trot + Mth.cos(ls) * 2.0F * toltLift * move * notRearing) * walk
+                    lift = Math.clamp((-1.7F * trot + Mth.cos(ls) * 2.0F * toltLift * move * notRearing) * walk
                           + (-2.3F * speed * notRearing + Mth.sin(ls) * 2.0F * speed * notRearing)
                             * run * 1.2F
                           + (-2.0F + Mth.sin(st) * 1.5F * notRearing) * swim
@@ -716,18 +716,18 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
                     float rl = Mth.PI / 6.0F + ls;
                     rot = Mth.sin(breath) / 60.0F
                         + (((FIVE_DEG * trot + s) / 1.8F * moveClamped)
-                           + Mth.clamp(Mth.cos(ls) / 2.0F * toltKneeGain, 0.0F, toltKneeCeil)
+                           + Math.clamp(Mth.cos(ls) / 2.0F * toltKneeGain, 0.0F, toltKneeCeil)
                              * (1.0F + trot / 2.0F + 0.2F * tolt) / 2.0F * move) * notRearing * walk
-                        + ((-Mth.sin(rl) / 1.6F + Mth.clamp(Mth.cos(rl) / 4.0F, 0.0F, NINTH_PI))
+                        + ((-Mth.sin(rl) / 1.6F + Math.clamp(Mth.cos(rl) / 4.0F, 0.0F, NINTH_PI))
                            * speed * 1.2F * notRearing) * run
                         + (Mth.cos(st) / 2.0F
-                           + Mth.clamp(Mth.sin(st) / 3.0F, 0.0F, NINTH_PI)) * notRearing * swim
+                           + Math.clamp(Mth.sin(st) / 3.0F, 0.0F, NINTH_PI)) * notRearing * swim
                         + landFront;
                     reach = ((1.0F / 6.5F * trot + s) * 6.5F * toltReach * moveClamped * notRearing) * walk
                           + (-Mth.sin(rl) * 8.0F * speed * notRearing) * run
                           + (Mth.cos(st) * 6.0F * notRearing) * swim
                           + braceFront;
-                    lift = Mth.clamp((-1.7F * trot - Mth.cos(ls) * 2.0F * toltLift * move * notRearing) * walk
+                    lift = Math.clamp((-1.7F * trot - Mth.cos(ls) * 2.0F * toltLift * move * notRearing) * walk
                           + (-2.3F * speed * notRearing - Mth.cos(rl) * 2.0F * speed * notRearing)
                             * run * 1.2F
                           + (-2.0F - Mth.sin(st) * 1.5F * notRearing) * swim, toltLiftFloor, 0.0F);
@@ -737,13 +737,13 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
                             + Mth.cos(ls - Mth.cos(ls) / 2.5F) * (1.0F - trot);
                     rot = -Mth.sin(breath) / 60.0F
                         + (((w + FIVE_DEG * trot) / 1.8F * moveClamped)
-                           + Mth.clamp(-Mth.cos(ls) / 4.0F * trot - Mth.sin(ls) / 4.0F * (1.0F - trot),
+                           + Math.clamp(-Mth.cos(ls) / 4.0F * trot - Mth.sin(ls) / 4.0F * (1.0F - trot),
                                        -NINTH_PI, 0.0F)
                              * (1.0F + trot / 2.0F) / 2.0F * move) * walk
-                        + ((Mth.sin(ls) / 1.6F + Mth.clamp(Mth.cos(ls) / 4.0F, -NINTH_PI, 0.0F))
+                        + ((Mth.sin(ls) / 1.6F + Math.clamp(Mth.cos(ls) / 4.0F, -NINTH_PI, 0.0F))
                            * speed * 1.2F) * run
                         + (Mth.sin(st) / 2.0F
-                           + Mth.clamp(Mth.cos(st) / 3.0F, -NINTH_PI, 0.0F)) * swim
+                           + Math.clamp(Mth.cos(st) / 3.0F, -NINTH_PI, 0.0F)) * swim
                         + landBack;
                     reach = (((-Mth.sin(ls + Mth.sin(ls) / 4.5F) + 1.0F / 6.5F) * trot
                               + Mth.cos(ls - Mth.cos(ls) / 2.5F) * (1.0F - trot))
@@ -752,7 +752,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
                           + (Mth.sin(st) * 6.0F) * swim
                           - toltEngage
                           + braceBack;
-                    lift = Mth.clamp((-1.7F * trot
+                    lift = Math.clamp((-1.7F * trot
                             + (-Mth.cos(ls) * trot - Mth.sin(ls) * (1.0F - trot))
                               * 2.0F * move * notRearing) * walk
                           + (-2.3F * speed + Mth.cos(ls) * 2.0F * speed) * run * 1.2F
@@ -764,13 +764,13 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
                     float rl = Mth.PI / 6.0F + ls;
                     rot = -Mth.sin(breath) / 60.0F
                         + (((w + FIVE_DEG * trot) / 1.8F * moveClamped)
-                           + Mth.clamp(Mth.cos(ls) / 4.0F * trot + Mth.sin(ls) / 4.0F * (1.0F - trot),
+                           + Math.clamp(Mth.cos(ls) / 4.0F * trot + Mth.sin(ls) / 4.0F * (1.0F - trot),
                                        -NINTH_PI, 0.0F)
                              * (1.0F + trot / 2.0F) / 2.0F * move) * walk
-                        + ((-Mth.cos(rl) / 1.6F + Mth.clamp(Mth.sin(rl) / 4.0F, -NINTH_PI, 0.0F))
+                        + ((-Mth.cos(rl) / 1.6F + Math.clamp(Mth.sin(rl) / 4.0F, -NINTH_PI, 0.0F))
                            * speed * 1.2F) * run
                         + (-Mth.sin(st) / 2.0F
-                           + Mth.clamp(-Mth.cos(st) / 3.0F, -NINTH_PI, 0.0F)) * swim
+                           + Math.clamp(-Mth.cos(st) / 3.0F, -NINTH_PI, 0.0F)) * swim
                         + landBack
                         + (-6.0F * stampRoll) * Mth.DEG_TO_RAD * stampBR;
                     reach = (((Mth.sin(ls - Mth.sin(ls) / 4.5F) + 1.0F / 6.5F) * trot
@@ -781,7 +781,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
                           - toltEngage
                           + (-stampRoll * 1.5F) * stampBR
                           + braceBack;
-                    lift = Mth.clamp((-1.7F * trot
+                    lift = Math.clamp((-1.7F * trot
                             + (Mth.cos(ls) * trot + Mth.sin(ls) * (1.0F - trot))
                               * 2.0F * move * notRearing) * walk
                           + (-2.3F * speed + Mth.sin(rl) * 2.0F * speed) * run * 1.2F
@@ -806,7 +806,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
 
                 rot += sweep * (front ? CANTER_ROT_FRONT : CANTER_ROT_BACK) * on;
                 reach += sweep * (front ? CANTER_REACH_FRONT : CANTER_REACH_BACK) * on;
-                lift += Mth.clamp(
+                lift += Math.clamp(
                         -swing * (front ? CANTER_LIFT_FRONT : CANTER_LIFT_BACK) * on,
                         -4.0F, 0.0F);
             }
@@ -817,10 +817,10 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
             lift *= calm;
             if (panic > 0.0F) {
                 final float u = panicT + PANIC_LEG_PHASE[i];
-                final float knee = Mth.clamp(-Mth.sin(u) / 3.0F, 0.0F, NINTH_PI);
+                final float knee = Math.clamp(-Mth.sin(u) / 3.0F, 0.0F, NINTH_PI);
                 rot += (-Mth.cos(u) / 2.0F + (front ? knee : -knee)) * PANIC_STROKE * panic;
                 reach += -Mth.cos(u) * 6.0F * PANIC_STROKE * panic;
-                lift += Mth.clamp(-2.0F + Mth.sin(u) * 1.5F, -4.0F, 0.0F) * panic;
+                lift += Math.clamp(-2.0F + Mth.sin(u) * 1.5F, -4.0F, 0.0F) * panic;
             }
 
             final float gait = gaitScale(front);

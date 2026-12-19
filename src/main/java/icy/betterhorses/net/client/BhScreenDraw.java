@@ -2,7 +2,7 @@ package icy.betterhorses.net.client;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -71,12 +71,12 @@ public final class BhScreenDraw {
     }
 
     public static void panelTexture(GuiGraphicsExtractor gfx, int x, int y, int width, int height, Identifier texture) {
-        gfx.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height);
+        gfx.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height);
     }
 
     public static void textureButton(GuiGraphicsExtractor gfx, Font font, Identifier texture,
                                      int x, int y, int width, int height, Component label, int textColor, int tint) {
-        gfx.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height, tint);
+        gfx.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height, tint);
         int textY = y + (height - font.lineHeight) / 2 + 1;
         gfx.text(font, label, x + width / 2 - font.width(label) / 2, textY, textColor, false);
     }
@@ -92,13 +92,13 @@ public final class BhScreenDraw {
                                    int width, int height, int baseAlpha, float alpha) {
         int a = Math.round(baseAlpha * BhAnim.clamp01(alpha));
         if (a <= 0) return;
-        gfx.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height, a << 24);
+        gfx.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height, a << 24);
     }
 
     public static void panelTexture(GuiGraphicsExtractor gfx, int x, int y, int width, int height,
                                     Identifier texture, float alpha) {
         int a = Math.round(255f * BhAnim.clamp01(alpha));
-        gfx.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height,
+        gfx.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height,
                 (a << 24) | 0xFFFFFF);
     }
 
@@ -108,7 +108,7 @@ public final class BhScreenDraw {
 
     public static void rowPlate(GuiGraphicsExtractor gfx, int x, int rowTop, int rowWidth, int rowHeight, int tint) {
         int texHeight = rowHeight + 2;
-        gfx.blit(RenderPipelines.GUI_TEXTURED, ROW_TEXTURE, x, rowTop - 1, 0.0F, 0.0F,
+        gfx.blit(GuiPipeline.TEXTURED, ROW_TEXTURE, x, rowTop - 1, 0.0F, 0.0F,
                 rowWidth, texHeight, rowWidth, texHeight, tint);
     }
 
@@ -120,7 +120,7 @@ public final class BhScreenDraw {
     public static void button(GuiGraphicsExtractor gfx, Font font, int x, int y, int width, int height,
                               Component label, int color, int textColor, boolean shadow) {
         if (TEXTURED_BUTTONS) {
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, BUTTON_SPRITE, x, y, width, height, color);
+            gfx.blitSprite(GuiPipeline.TEXTURED, BUTTON_SPRITE, x, y, width, height, color);
         } else {
             gfx.fill(x, y, x + width, y + height, color);
         }

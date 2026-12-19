@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -149,7 +148,7 @@ public final class Bandits {
         if (speed <= 1.0E-4D) {
             return;
         }
-        double boost = Mth.clamp(Math.sqrt(PLAYER_INPUT / speed) - 1.0D, 0.0D, 10.0D);
+        double boost = Math.clamp(Math.sqrt(PLAYER_INPUT / speed) - 1.0D, 0.0D, 10.0D);
         BhHorseAttributes.apply(horse, Attributes.MOVEMENT_SPEED, BhHorseAttributes.Source.ABILITY, RIDE_KEY,
                 boost, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }

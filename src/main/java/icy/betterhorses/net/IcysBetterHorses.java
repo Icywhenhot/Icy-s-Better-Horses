@@ -36,6 +36,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import icy.betterhorses.net.item.UndeadEggDispense;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.registry.BhRegistries;
 import icy.betterhorses.net.registry.CommandType;
@@ -82,7 +83,7 @@ public class IcysBetterHorses implements ModInitializer {
         ModEntities.init();
         Wrangler.register();
         ModItems.init();
-        ModItems.registerEggDispensing();
+        UndeadEggDispense.register();
         DefaultItemComponentEvents.MODIFY.register(context -> {
             context.modify(Items.LEATHER_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(15)));
             context.modify(Items.COPPER_HORSE_ARMOR, builder -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(8)));

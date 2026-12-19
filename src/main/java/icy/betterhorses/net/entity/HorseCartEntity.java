@@ -401,7 +401,7 @@ public final class HorseCartEntity extends Entity {
             }
         }
         if (!stack.isEmpty()) {
-            this.playSound(SoundEvents.WOOD_PLACE, 1.0F, 1.0F);
+            this.playSound(SoundEvents.WOOD.placeSound().orElseThrow(), 1.0F, 1.0F);
         }
     }
 
@@ -535,7 +535,7 @@ public final class HorseCartEntity extends Entity {
         String key = parts.get(index).key();
         HorseCartItem.setPartHidden(setup, key, !HorseCartItem.partHidden(setup, key));
         this.mirrorSetup(setup);
-        this.playSound(SoundEvents.WOOL_PLACE, 0.8F, 1.0F);
+        this.playSound(SoundEvents.WOOL.placeSound().orElseThrow(), 0.8F, 1.0F);
     }
 
     public void togglePickup(int flag) {
@@ -581,7 +581,7 @@ public final class HorseCartEntity extends Entity {
         if (!level.addFreshEntity(cart)) {
             return null;
         }
-        cart.playSound(SoundEvents.WOOD_PLACE, 1.0F, 1.0F);
+        cart.playSound(SoundEvents.WOOD.placeSound().orElseThrow(), 1.0F, 1.0F);
         return cart;
     }
 
@@ -1335,7 +1335,7 @@ public final class HorseCartEntity extends Entity {
     private void settleOnGround() {
         double surface = BhWaterline.surface(this.level(), this.getX(), this.getY(), this.getZ());
         if (!Double.isNaN(surface)) {
-            double rise = Mth.clamp((surface - FLOAT_DRAFT - this.getY()) * FLOAT_EASE, -MAX_FLOAT_SPEED, MAX_FLOAT_SPEED);
+            double rise = Math.clamp((surface - FLOAT_DRAFT - this.getY()) * FLOAT_EASE, -MAX_FLOAT_SPEED, MAX_FLOAT_SPEED);
             this.setDeltaMovement(0.0D, rise, 0.0D);
             this.move(MoverType.SELF, this.getDeltaMovement());
             return;
@@ -1600,7 +1600,7 @@ public final class HorseCartEntity extends Entity {
 
         if (swimming || boundHorse.onGround()) {
             float target = swimming ? 0.0F : this.groundTilt(hitch);
-            this.tilt += Mth.clamp((target - this.tilt) * TILT_EASE, -MAX_TILT_STEP, MAX_TILT_STEP);
+            this.tilt += Math.clamp((target - this.tilt) * TILT_EASE, -MAX_TILT_STEP, MAX_TILT_STEP);
         }
     }
 
@@ -1611,7 +1611,7 @@ public final class HorseCartEntity extends Entity {
                 this.groundBelow(hitch.add(new Vec3(-WHEEL_SIDE, 0.0D, -behind).yRot(rad))),
                 this.groundBelow(hitch.add(new Vec3(WHEEL_SIDE, 0.0D, -behind).yRot(rad))));
         float angle = (float) Math.toDegrees(Math.atan2(hitch.y - ground, behind));
-        return Mth.clamp(angle, -MAX_TILT, MAX_TILT);
+        return Math.clamp(angle, -MAX_TILT, MAX_TILT);
     }
 
     private double groundBelow(Vec3 wheel) {
@@ -2413,7 +2413,7 @@ public final class HorseCartEntity extends Entity {
             this.spawnAtLocation(level, this.placedCart.isEmpty()
                     ? new ItemStack(ModItems.HORSE_CART) : this.placedCart.copy());
         }
-        this.playSound(SoundEvents.WOOD_BREAK, 1.0F, 1.0F);
+        this.playSound(SoundEvents.WOOD.breakSound().orElseThrow(), 1.0F, 1.0F);
         this.discard();
     }
 
@@ -2574,7 +2574,7 @@ public final class HorseCartEntity extends Entity {
             }
             return false;
         }
-        player.speed((float) Mth.clamp(this.smoothedSpeed / REFERENCE_SPEED, MIN_ANIM_SPEED, MAX_ANIM_SPEED));
+        player.speed((float) Math.clamp(this.smoothedSpeed / REFERENCE_SPEED, MIN_ANIM_SPEED, MAX_ANIM_SPEED));
         return player.play(dragging);
     }
 
@@ -2613,7 +2613,7 @@ public final class HorseCartEntity extends Entity {
             return false;
         }
         double floor = this.coastTicks > 0 ? 0.0D : MIN_ANIM_SPEED;
-        player.speed((float) Mth.clamp(this.smoothedSpeed / REFERENCE_SPEED, floor, MAX_ANIM_SPEED));
+        player.speed((float) Math.clamp(this.smoothedSpeed / REFERENCE_SPEED, floor, MAX_ANIM_SPEED));
         return player.play(this.type().wheelsRolling());
     }
     private final class Rig implements Container {

@@ -172,7 +172,8 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
         this.bh_gearStartIndex = this.slots.size();
         for (GearSlot slot : GearSlot.values()) {
             final GearSlot type = slot;
-            this.addSlot(new Slot(gear, slot.ordinal(), BH_GEAR_SLOT_X + slot.ordinal() * 18, BH_GEAR_SLOT_Y) {
+            this.addSlot(new Slot(gear, slot.ordinal(), BH_GEAR_SLOT_X + slot.ordinal() * 18, BH_GEAR_SLOT_Y,
+                    Slot.Section.EQUIPMENT) {
                 @Override public boolean mayPlace(ItemStack stack) {
                     if (type == GearSlot.STABILIZER
                             && HorseInventoryMenuMixin.this.bh_isCartSlotLocked()) {
@@ -227,7 +228,8 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
         for (int row = 0; row < BH_MAX_CHEST_ROWS; row++) {
             for (int col = 0; col < 9; col++) {
                 final int chestSlot = col + row * 9;
-                this.addSlot(new Slot(extraStorage, chestSlot, BH_CHEST_SLOT_X + col * 18, BH_CHEST_SLOT_Y + row * 18) {
+                this.addSlot(new Slot(extraStorage, chestSlot, BH_CHEST_SLOT_X + col * 18, BH_CHEST_SLOT_Y + row * 18,
+                        Slot.Section.CONTAINER) {
                     @Override
                     public int getMaxStackSize(ItemStack stack) {
                         return extraStorage.getMaxStackSize(stack);
@@ -256,7 +258,8 @@ public abstract class HorseInventoryMenuMixin extends AbstractContainerMenu impl
         }
 
         this.bh_bannerSlotIndex = this.slots.size();
-        this.addSlot(new Slot(data.bh_getBannerContainer(), 0, BH_BANNER_SLOT_X, BH_BANNER_SLOT_Y) {
+        this.addSlot(new Slot(data.bh_getBannerContainer(), 0, BH_BANNER_SLOT_X, BH_BANNER_SLOT_Y,
+                Slot.Section.EQUIPMENT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof BannerItem && !HorseInventoryMenuMixin.this.bh_isBannerSlotLocked();

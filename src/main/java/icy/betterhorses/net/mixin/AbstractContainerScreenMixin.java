@@ -6,6 +6,7 @@ import icy.betterhorses.net.client.BhSlotFlash;
 import icy.betterhorses.net.client.RiderPanel;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -14,7 +15,7 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -30,10 +31,10 @@ public abstract class AbstractContainerScreenMixin {
 
     @Shadow public abstract AbstractContainerMenu getMenu();
 
-    @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V",
+    @Inject(method = "slotClicked(Lnet/minecraft/client/gui/components/inventory/SlotWidget;IILnet/minecraft/world/inventory/ContainerInput;)V",
             at = @At("HEAD"), cancellable = true)
     private void bh_refuseLockedSlot(
-            Slot slot, int slotId, int mouseButton, ContainerInput input, CallbackInfo ci) {
+            @Nullable SlotWidget widget, int slotId, int mouseButton, ContainerInput input, CallbackInfo ci) {
         if (!(this.getMenu() instanceof HorseInventoryLayoutAccess layoutAccess)) {
             return;
         }
@@ -52,7 +53,7 @@ public abstract class AbstractContainerScreenMixin {
             return;
         }
         if (slotId >= 0 && slotId == layoutAccess.bh_getBannerSlotIndex() && layoutAccess.bh_isBannerSlotLocked()
-                && slot != null && !slot.hasItem()) {
+                && widget != null && !widget.slot().hasItem()) {
             AbstractHorse mount = layoutAccess.bh_mount();
             String key = "message.icys-better-horses.banner_needs_armor";
             bh_refuse(slotId, mount == null ? key : IHorseData.of(mount).bh_getBreed().noun(key));

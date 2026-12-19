@@ -15,7 +15,7 @@ import icy.betterhorses.net.registry.BreedType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -262,12 +262,12 @@ public final class BhAbilityBadges {
         int left = x + slide;
         int tint = (Math.round(255.0F * a) << 24) | 0xFFFFFF;
 
-        gfx.blit(RenderPipelines.GUI_TEXTURED, plate.tex(), left, y,
+        gfx.blit(GuiPipeline.TEXTURED, plate.tex(), left, y,
                 0.0F, 0.0F, plate.width(), HEIGHT, plate.width(), HEIGHT, tint);
 
         Identifier own = badge.icon();
         if (present(own)) {
-            gfx.blit(RenderPipelines.GUI_TEXTURED, own,
+            gfx.blit(GuiPipeline.TEXTURED, own,
                     left + plate.iconX(), y + ICON_Y, 0.0F, 0.0F, ICON, ICON, ICON, ICON, tint);
         } else {
             ItemStack stock = STOCK_ICONS.get(badge.key);
@@ -302,7 +302,7 @@ public final class BhAbilityBadges {
 
         int span = Math.round(BAR_W * badge.fill);
         if (span > 0) {
-            gfx.blit(RenderPipelines.GUI_TEXTURED, BAR, left + BAR_X, y,
+            gfx.blit(GuiPipeline.TEXTURED, BAR, left + BAR_X, y,
                     BAR_X, 0.0F, span, HEIGHT, WIDE.width(), HEIGHT,
                     BhAnim.fade(badge.cooling ? FILL_COOL : FILL, a));
         }
@@ -391,7 +391,7 @@ public final class BhAbilityBadges {
         int y = screenH - HOTBAR_HEIGHT + (HOTBAR_HEIGHT - BASH_SIZE) / 2;
         int frame = Math.clamp(Math.round(charge * BASH_FRAMES / 100.0F), 0, BASH_FRAMES);
 
-        gfx.blit(RenderPipelines.GUI_TEXTURED, BASH[frame], x, y,
+        gfx.blit(GuiPipeline.TEXTURED, BASH[frame], x, y,
                 0.0F, 0.0F, BASH_SIZE, BASH_SIZE, BASH_SIZE, BASH_SIZE);
     }
 

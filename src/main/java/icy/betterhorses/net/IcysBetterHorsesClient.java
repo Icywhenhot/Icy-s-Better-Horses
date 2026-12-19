@@ -59,7 +59,11 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import icy.betterhorses.net.client.StagecoachCarry;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.core.WritableRegistry;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import icy.betterhorses.net.client.RiderPanel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -114,6 +118,12 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
 
     private boolean callKeyWasDown = false;
     private boolean tookServerBreeds = false;
+
+    private static EntityRendererProvider<BhUndeadHorse> undead(ModelLayerLocation body, ModelLayerLocation saddle,
+                                                                 ModelLayerLocation carpet, ModelLayerLocation armor,
+                                                                 ModelLayerLocation chest, BhTackTextures textures) {
+        return context -> new UndeadHorseRenderer(context, body, saddle, carpet, armor, chest, textures);
+    }
 
     @Override
     public void onInitializeClient() {
@@ -189,9 +199,9 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
 
         RiderPanel.register();
 
-        EntityRendererRegistry.register(ModEntities.HORSE_CART, HorseCartRenderer::new);
-        EntityRendererRegistry.register(ModEntities.BANDIT, BanditRenderer::new);
-        MenuScreens.register(ModMenus.CART, CartScreen::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HORSE_CART, HorseCartRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.BANDIT, BanditRenderer::new);
+        MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, ModMenus.CART, CartScreen::new);
 
         BhModelLayers.register();
         CowboyGearRenderer.register();
@@ -200,91 +210,91 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
         BhBreedCarpets.register();
         BhJumpClips.register();
         RigAssets.register();
-        EntityRendererRegistry.register(ModEntities.LARGE_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.LARGE_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
                 BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
-        EntityRendererRegistry.register(ModEntities.MEDIUM_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MEDIUM_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.MEDIUM_UNDEAD_HORSE, BhModelLayers.MEDIUM_SADDLE, BhModelLayers.MEDIUM_CARPET,
                 BhModelLayers.MEDIUM_ARMOR, BhModelLayers.MEDIUM_CHEST, BhTackTextures.MEDIUM));
-        EntityRendererRegistry.register(ModEntities.SMALL_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.SMALL_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.SMALL_UNDEAD_HORSE, BhModelLayers.SMALL_SADDLE, BhModelLayers.SMALL_CARPET,
                 BhModelLayers.SMALL_ARMOR, BhModelLayers.SMALL_CHEST, BhTackTextures.SMALL));
-        EntityRendererRegistry.register(ModEntities.LARGE_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.LARGE_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
                 BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
-        EntityRendererRegistry.register(ModEntities.MEDIUM_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MEDIUM_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.MEDIUM_UNDEAD_HORSE, BhModelLayers.MEDIUM_SADDLE, BhModelLayers.MEDIUM_CARPET,
                 BhModelLayers.MEDIUM_ARMOR, BhModelLayers.MEDIUM_CHEST, BhTackTextures.MEDIUM));
-        EntityRendererRegistry.register(ModEntities.SMALL_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.SMALL_ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.SMALL_UNDEAD_HORSE, BhModelLayers.SMALL_SADDLE, BhModelLayers.SMALL_CARPET,
                 BhModelLayers.SMALL_ARMOR, BhModelLayers.SMALL_CHEST, BhTackTextures.SMALL));
         for (List<EntityType<BhUndeadHorse>> kind : List.of(ModEntities.STRAYS, ModEntities.SCULKS,
                 ModEntities.HUSKS, ModEntities.DROWNEDS)) {
-            EntityRendererRegistry.register(kind.get(0), context -> new UndeadHorseRenderer(context,
+            EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, kind.get(0), undead(
                     BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
                     BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
-            EntityRendererRegistry.register(kind.get(1), context -> new UndeadHorseRenderer(context,
+            EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, kind.get(1), undead(
                     BhModelLayers.MEDIUM_UNDEAD_HORSE, BhModelLayers.MEDIUM_SADDLE, BhModelLayers.MEDIUM_CARPET,
                     BhModelLayers.MEDIUM_ARMOR, BhModelLayers.MEDIUM_CHEST, BhTackTextures.MEDIUM));
-            EntityRendererRegistry.register(kind.get(2), context -> new UndeadHorseRenderer(context,
+            EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, kind.get(2), undead(
                     BhModelLayers.SMALL_UNDEAD_HORSE, BhModelLayers.SMALL_SADDLE, BhModelLayers.SMALL_CARPET,
                     BhModelLayers.SMALL_ARMOR, BhModelLayers.SMALL_CHEST, BhTackTextures.SMALL));
         }
-        EntityRendererRegistry.register(ModEntities.ICELANDIC_HORSE, context ->
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.ICELANDIC_HORSE, context ->
                 new IcelandicHorseRenderer(context,
                         BhModelLayers.ICELANDIC_HORSE,
                         BhModelLayers.ICELANDIC_HORSE_BABY));
-        EntityRendererRegistry.register(ModEntities.FRIESIAN_HORSE, context ->
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.FRIESIAN_HORSE, context ->
                 new FriesianHorseRenderer(context,
                         BhModelLayers.FRIESIAN_HORSE,
                         BhModelLayers.FRIESIAN_HORSE_BABY));
 
-        EntityRendererRegistry.register(ModEntities.HAFLINGER_HORSE, HaflingerHorseRenderer::new);
-        EntityRendererRegistry.register(ModEntities.PRZEWALSKI_HORSE, PrzewalskiHorseRenderer::new);
-        EntityRendererRegistry.register(ModEntities.TARPAN_HORSE, TarpanHorseRenderer::new);
-        EntityRendererRegistry.register(ModEntities.GIGANTEUS_HORSE, context ->
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HAFLINGER_HORSE, HaflingerHorseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.PRZEWALSKI_HORSE, PrzewalskiHorseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.TARPAN_HORSE, TarpanHorseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.GIGANTEUS_HORSE, context ->
                 new GiganteusHorseRenderer(context,
                         BhModelLayers.GIGANTEUS_HORSE, BhModelLayers.GIGANTEUS_HORSE_BABY));
 
-        EntityRendererRegistry.register(ModEntities.ANDALUSIAN_DONKEY, context -> new DonkeyRenderer(context,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.ANDALUSIAN_DONKEY, context -> new DonkeyRenderer(context,
                 BhModelLayers.ANDALUSIAN_DONKEY, BhModelLayers.ANDALUSIAN_DONKEY_BABY,
                 BhModelLayers.ANDALUSIAN_DONKEY_SADDLE, BhModelLayers.ANDALUSIAN_DONKEY_SADDLE_BABY,
                 BhModelLayers.ANDALUSIAN_DONKEY_CARPET, BhModelLayers.ANDALUSIAN_DONKEY_CARPET_BABY,
                 BhModelLayers.ANDALUSIAN_DONKEY_ARMOR, BhModelLayers.ANDALUSIAN_DONKEY_ARMOR_BABY,
                 BhModelLayers.ANDALUSIAN_DONKEY_CHEST, BhModelLayers.ANDALUSIAN_DONKEY_CHEST_BABY,
                 BhTackTextures.ANDALUSIAN_DONKEY));
-        EntityRendererRegistry.register(ModEntities.ASINARA_DONKEY, context -> new DonkeyRenderer(context, AsinaraDonkeyModel::new,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.ASINARA_DONKEY, context -> new DonkeyRenderer(context, AsinaraDonkeyModel::new,
                 BhModelLayers.ASINARA_DONKEY, BhModelLayers.ASINARA_DONKEY_BABY,
                 BhModelLayers.ASINARA_DONKEY_SADDLE, BhModelLayers.ASINARA_DONKEY_SADDLE_BABY,
                 BhModelLayers.ASINARA_DONKEY_CARPET, BhModelLayers.ASINARA_DONKEY_CARPET_BABY,
                 BhModelLayers.ASINARA_DONKEY_ARMOR, BhModelLayers.ASINARA_DONKEY_ARMOR_BABY,
                 BhModelLayers.ASINARA_DONKEY_CHEST, BhModelLayers.ASINARA_DONKEY_CHEST_BABY,
                 BhTackTextures.ASINARA_DONKEY));
-        EntityRendererRegistry.register(ModEntities.MAMMOTH_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.MAMMOTH_DONKEY, BhModelLayers.MAMMOTH_DONKEY_BABY,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MAMMOTH_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.MAMMOTH_DONKEY, BhModelLayers.MAMMOTH_DONKEY_BABY,
                 BhModelLayers.MAMMOTH_DONKEY_SADDLE, BhModelLayers.MAMMOTH_DONKEY_SADDLE_BABY,
                 BhModelLayers.MAMMOTH_DONKEY_CARPET, BhModelLayers.MAMMOTH_DONKEY_CARPET_BABY,
                 BhModelLayers.MAMMOTH_DONKEY_ARMOR, BhModelLayers.MAMMOTH_DONKEY_ARMOR_BABY,
                 BhModelLayers.MAMMOTH_DONKEY_CHEST, BhModelLayers.MAMMOTH_DONKEY_CHEST_BABY,
                 BhTackTextures.MAMMOTH_DONKEY));
-        EntityRendererRegistry.register(ModEntities.MINIATURE_DONKEY, context -> new DonkeyRenderer(context, MiniatureDonkeyModel::new, BhModelLayers.MINIATURE_DONKEY, BhModelLayers.MINIATURE_DONKEY_BABY,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MINIATURE_DONKEY, context -> new DonkeyRenderer(context, MiniatureDonkeyModel::new, BhModelLayers.MINIATURE_DONKEY, BhModelLayers.MINIATURE_DONKEY_BABY,
                 BhModelLayers.MINIATURE_DONKEY_SADDLE, BhModelLayers.MINIATURE_DONKEY_SADDLE_BABY,
                 BhModelLayers.MINIATURE_DONKEY_CARPET, BhModelLayers.MINIATURE_DONKEY_CARPET_BABY,
                 BhModelLayers.MINIATURE_DONKEY_ARMOR, BhModelLayers.MINIATURE_DONKEY_ARMOR_BABY,
                 BhModelLayers.MINIATURE_DONKEY_CHEST, BhModelLayers.MINIATURE_DONKEY_CHEST_BABY,
                 BhTackTextures.MINIATURE_DONKEY));
-        EntityRendererRegistry.register(ModEntities.PEGA_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.PEGA_DONKEY, BhModelLayers.PEGA_DONKEY_BABY,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.PEGA_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.PEGA_DONKEY, BhModelLayers.PEGA_DONKEY_BABY,
                 BhModelLayers.PEGA_DONKEY_SADDLE, BhModelLayers.PEGA_DONKEY_SADDLE_BABY,
                 BhModelLayers.PEGA_DONKEY_CARPET, BhModelLayers.PEGA_DONKEY_CARPET_BABY,
                 BhModelLayers.PEGA_DONKEY_ARMOR, BhModelLayers.PEGA_DONKEY_ARMOR_BABY,
                 BhModelLayers.PEGA_DONKEY_CHEST, BhModelLayers.PEGA_DONKEY_CHEST_BABY,
                 BhTackTextures.PEGA_DONKEY));
-        EntityRendererRegistry.register(ModEntities.POITOU_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.POITOU_DONKEY, BhModelLayers.POITOU_DONKEY_BABY,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.POITOU_DONKEY, context -> new DonkeyRenderer(context, LargeDonkeyModel::new, BhModelLayers.POITOU_DONKEY, BhModelLayers.POITOU_DONKEY_BABY,
                 BhModelLayers.POITOU_DONKEY_SADDLE, BhModelLayers.POITOU_DONKEY_SADDLE_BABY,
                 BhModelLayers.POITOU_DONKEY_CARPET, BhModelLayers.POITOU_DONKEY_CARPET_BABY,
                 BhModelLayers.POITOU_DONKEY_ARMOR, BhModelLayers.POITOU_DONKEY_ARMOR_BABY,
                 BhModelLayers.POITOU_DONKEY_CHEST, BhModelLayers.POITOU_DONKEY_CHEST_BABY,
                 BhTackTextures.POITOU_DONKEY));
-        EntityRendererRegistry.register(ModEntities.ZAMORANO_DONKEY, context -> new DonkeyRenderer(context,
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.ZAMORANO_DONKEY, context -> new DonkeyRenderer(context,
                 BhModelLayers.ZAMORANO_DONKEY, BhModelLayers.ZAMORANO_DONKEY_BABY,
                 BhModelLayers.ZAMORANO_DONKEY_SADDLE, BhModelLayers.ZAMORANO_DONKEY_SADDLE_BABY,
                 BhModelLayers.ZAMORANO_DONKEY_CARPET, BhModelLayers.ZAMORANO_DONKEY_CARPET_BABY,
@@ -292,35 +302,35 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
                 BhModelLayers.ZAMORANO_DONKEY_CHEST, BhModelLayers.ZAMORANO_DONKEY_CHEST_BABY,
                 BhTackTextures.ZAMORANO_DONKEY));
 
-        EntityRendererRegistry.register(ModEntities.APPALOOSA_HORSE, context ->
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.APPALOOSA_HORSE, context ->
                 new MediumHorseRenderer<>(context, BhModelLayers.APPALOOSA_HORSE));
-        EntityRendererRegistry.register(ModEntities.THOROUGHBRED_HORSE, MediumHorseRenderer::new);
-        EntityRendererRegistry.register(ModEntities.AMERICAN_PAINT_HORSE, MediumHorseRenderer::new);
-        EntityRendererRegistry.register(ModEntities.ANDALUSIAN_HORSE, MediumHorseRenderer::new);
-        EntityRendererRegistry.register(ModEntities.MUSTANG_HORSE, MediumHorseRenderer::new);
-        EntityRendererRegistry.register(ModEntities.QUARTER_HORSE, MediumHorseRenderer::new);
-        EntityRendererRegistry.register(ModEntities.SMALL_MULE, ctx -> new MuleRenderer(ctx, 0));
-        EntityRendererRegistry.register(ModEntities.MEDIUM_MULE, ctx -> new MuleRenderer(ctx, 1));
-        EntityRendererRegistry.register(ModEntities.LARGE_MULE, ctx -> new MuleRenderer(ctx, 2));
-        EntityRendererRegistry.register(ModEntities.ARABIAN_HORSE, SmallHorseRenderer::new);
-        EntityRendererRegistry.register(ModEntities.MORGAN_HORSE, SmallHorseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.THOROUGHBRED_HORSE, MediumHorseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.AMERICAN_PAINT_HORSE, MediumHorseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.ANDALUSIAN_HORSE, MediumHorseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MUSTANG_HORSE, MediumHorseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.QUARTER_HORSE, MediumHorseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.SMALL_MULE, ctx -> new MuleRenderer(ctx, 0));
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MEDIUM_MULE, ctx -> new MuleRenderer(ctx, 1));
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.LARGE_MULE, ctx -> new MuleRenderer(ctx, 2));
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.ARABIAN_HORSE, SmallHorseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MORGAN_HORSE, SmallHorseRenderer::new);
 
-        EntityRendererRegistry.register(ModEntities.PERCHERON_HORSE, context ->
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.PERCHERON_HORSE, context ->
                 new PercheronHorseRenderer(context,
                         BhModelLayers.PERCHERON_HORSE,
                         BhModelLayers.PERCHERON_HORSE_BABY));
 
-        EntityRendererRegistry.register(ModEntities.SHIRE_HORSE, context ->
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.SHIRE_HORSE, context ->
                 new ShireHorseRenderer(context,
                         BhModelLayers.SHIRE_HORSE,
                         BhModelLayers.SHIRE_HORSE_BABY));
 
-        EntityRendererRegistry.register(ModEntities.BELGIAN_HORSE, context ->
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.BELGIAN_HORSE, context ->
                 new BelgianHorseRenderer(context,
                         BhModelLayers.BELGIAN_HORSE,
                         BhModelLayers.BELGIAN_HORSE_BABY));
 
-        EntityRendererRegistry.register(ModEntities.CLYDESDALE_HORSE, context ->
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.CLYDESDALE_HORSE, context ->
                 new ClydesdaleHorseRenderer(context,
                         BhModelLayers.CLYDESDALE_HORSE,
                         BhModelLayers.CLYDESDALE_HORSE_BABY));

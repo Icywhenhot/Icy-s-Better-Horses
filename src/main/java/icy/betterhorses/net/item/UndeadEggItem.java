@@ -22,7 +22,7 @@ public class UndeadEggItem extends SpawnEggItem {
     private final List<EntityType<BhUndeadHorse>> sizes;
 
     public UndeadEggItem(List<EntityType<BhUndeadHorse>> sizes, Properties props) {
-        super(props.spawnEgg(sizes.get(1)));
+        super(props.spawns(sizes.get(1)).dispensed(UndeadEggDispense.KEY));
         this.sizes = sizes;
     }
 

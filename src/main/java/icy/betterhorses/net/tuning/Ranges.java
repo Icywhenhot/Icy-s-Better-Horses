@@ -3,7 +3,6 @@ package icy.betterhorses.net.tuning;
 import com.google.gson.JsonObject;
 import icy.betterhorses.net.BhJumpHeight;
 import icy.betterhorses.net.registry.ArchetypeType;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 import java.util.function.Consumer;
@@ -78,17 +77,17 @@ public record Ranges(double lowSpeed, double highSpeed,
 
     public double clampSpeed(ArchetypeType.Stats cls, double v) {
         double[] r = speed(cls);
-        return Mth.clamp(v, r[0], r[1]);
+        return Math.clamp(v, r[0], r[1]);
     }
 
     public double clampHealth(ArchetypeType.Stats cls, double v) {
         double[] r = health(cls);
-        return Math.round(Mth.clamp(v, r[0], r[1]));
+        return Math.round(Math.clamp(v, r[0], r[1]));
     }
 
     public double clampJump(ArchetypeType.Stats cls, double v) {
         double[] r = jump(cls);
-        return Mth.clamp(v, r[0], r[1]);
+        return Math.clamp(v, r[0], r[1]);
     }
 
     private static double[] pick(double lo, double hi, double clsLo, double clsHi) {

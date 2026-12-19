@@ -42,7 +42,7 @@ dependencies {
 	testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:5.10.0"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.0"
 	implementation "icy.lib:icys_lib-fabric-${project.minecraft_version}:${project.icys_lib_version}"
-	compileOnly "maven.modrinth:jade:71CTWqdE"
+	compileOnly "maven.modrinth:jade:cyoM09gp"
 
 
 	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"

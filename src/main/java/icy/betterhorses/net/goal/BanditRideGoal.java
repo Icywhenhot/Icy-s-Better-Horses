@@ -9,7 +9,6 @@ import icy.betterhorses.net.entity.Bandit;
 import icy.betterhorses.net.feature.HorseCombat;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;

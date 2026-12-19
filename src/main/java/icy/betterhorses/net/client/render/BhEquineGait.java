@@ -247,7 +247,7 @@ public final class BhEquineGait {
         state.jumpChargeInput = player != null
                 && player.getVehicle() == entity
                 && client.options.keyJump.isDown()
-                ? Mth.clamp(player.getJumpRidingScale(), 0.0F, 1.0F)
+                ? Math.clamp(player.getJumpRidingScale(), 0.0F, 1.0F)
                 : 0.0F;
     }
 
@@ -365,22 +365,22 @@ public final class BhEquineGait {
         if (Float.isNaN(lastAgeInTicks)) {
             deltaSeconds = 0.0F;
         } else {
-            deltaSeconds = Mth.clamp((ageInTicks - lastAgeInTicks) / 20.0F, 0.0F, 0.25F);
+            deltaSeconds = Math.clamp((ageInTicks - lastAgeInTicks) / 20.0F, 0.0F, 0.25F);
         }
         lastAgeInTicks = ageInTicks;
 
         final float phase = state.phaseOffset;
-        final float limbSpeed = Mth.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
+        final float limbSpeed = Math.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
         final float rear = Math.min(state.standAnimation,
                 Math.max(0.0F, 1.0F - lastJumpActive));
         state.rearWeight = rear;
         final float graze = state.eatAnimation;
         boolean swimming = !state.isPassenger && !state.onGround && state.isInWater;
 
-        swimRamp = Mth.clamp(
+        swimRamp = Math.clamp(
                 swimRamp + (swimming ? SWIM_IN_PER_SECOND : -SWIM_OUT_PER_SECOND) * deltaSeconds,
                 0.0F, 1.0F);
-        float swim = Mth.clamp(-0.5F + swimRamp * 2.0F, 0.0F, 1.0F);
+        float swim = Math.clamp(-0.5F + swimRamp * 2.0F, 0.0F, 1.0F);
 
         float runThreshold = state.isRidden ? 0.8F : (state.isBaby ? 0.7F : 0.97F);
         float canterThreshold = state.isRidden ? 0.62F : (state.isBaby ? 0.55F : 0.78F);
@@ -393,21 +393,21 @@ public final class BhEquineGait {
                 : limbSpeed >= trotThreshold ? BhGears.TROT_GEAR
                 : BhGears.WALK_GEAR;
 
-        run = Mth.clamp(
+        run = Math.clamp(
                 run + (gait == BhGears.GALLOP_GEAR ? RAMP_PER_SECOND : -RAMP_PER_SECOND) * deltaSeconds,
                 0.0F, Math.max(0.0F, 1.0F - swim));
-        canter = Mth.clamp(
+        canter = Math.clamp(
                 canter + (gait == BhGears.CANTER_GEAR ? RAMP_PER_SECOND : -RAMP_PER_SECOND) * deltaSeconds,
                 0.0F, Math.max(0.0F, 1.0F - swim - run));
-        trot = Mth.clamp(
+        trot = Math.clamp(
                 trot + (gait == BhGears.TROT_GEAR ? RAMP_PER_SECOND : -RAMP_PER_SECOND) * deltaSeconds,
                 0.0F, Math.max(0.0F, 1.0F - swim - run - canter));
-        ridden = Mth.clamp(
+        ridden = Math.clamp(
                 ridden + (state.isRidden ? MOUNT_PER_SECOND : -MOUNT_PER_SECOND) * deltaSeconds,
                 0.0F, 1.0F);
         state.mountSettle = Mth.sin(ridden * Mth.PI);
 
-        toltRamp = Mth.clamp(
+        toltRamp = Math.clamp(
                 toltRamp + (state.toltRequest > 0.5F ? RAMP_PER_SECOND : -RAMP_PER_SECOND)
                         * deltaSeconds,
                 0.0F, 1.0F);
@@ -421,7 +421,7 @@ public final class BhEquineGait {
         walk = Math.max(0.0F, 1.0F - swim - runOut - canterOut);
 
         boolean reversing = state.forwardSpeed < -BACK_SPEED_TRIGGER && !swimming;
-        back = Mth.clamp(back + (reversing ? BACK_IN_PER_SECOND : -BACK_OUT_PER_SECOND)
+        back = Math.clamp(back + (reversing ? BACK_IN_PER_SECOND : -BACK_OUT_PER_SECOND)
                 * deltaSeconds, 0.0F, Math.max(0.0F, 1.0F - rear));
         state.backWeight = back;
 
@@ -449,7 +449,7 @@ public final class BhEquineGait {
         state.runWeight = runOut;
         state.toltWeight = tolt;
 
-        exertion = Mth.clamp(
+        exertion = Math.clamp(
                 exertion + (run > 0.5F ? EXERTION_IN_PER_SECOND : -EXERTION_OUT_PER_SECOND)
                         * deltaSeconds,
                 0.0F, 1.0F);
@@ -476,22 +476,22 @@ public final class BhEquineGait {
             lastYawTick = tick;
         }
 
-        float bankTarget = Mth.clamp(yawRate / BANK_YAW_FULL, -1.0F, 1.0F)
+        float bankTarget = Math.clamp(yawRate / BANK_YAW_FULL, -1.0F, 1.0F)
                 * move * Math.max(0.0F, 1.0F - swim) * (1.0F - rear)
                 * (state.isRidden && !state.pullingCart ? 1.0F : 0.0F);
         float bankStep = BANK_PER_SECOND * deltaSeconds;
-        bank += Mth.clamp(bankTarget - bank, -bankStep, bankStep);
+        bank += Math.clamp(bankTarget - bank, -bankStep, bankStep);
         state.bankWeight = bank;
 
-        float pivotTarget = Mth.clamp(Math.abs(yawRate) / PIVOT_YAW_FULL, 0.0F, 1.0F)
+        float pivotTarget = Math.clamp(Math.abs(yawRate) / PIVOT_YAW_FULL, 0.0F, 1.0F)
                 * Math.max(0.0F, 1.0F - move * PIVOT_WALK_SUPPRESS)
                 * Math.max(0.0F, 1.0F - swim) * (1.0F - rear);
-        pivot += Mth.clamp(pivotTarget - pivot,
+        pivot += Math.clamp(pivotTarget - pivot,
                 -PIVOT_OUT_PER_SECOND * deltaSeconds, PIVOT_IN_PER_SECOND * deltaSeconds);
         pivotPhase += Math.abs(yawRate) * deltaSeconds * PIVOT_STEPS_PER_DEGREE;
         state.pivotWeight = pivot;
         state.pivotPhase = pivotPhase;
-        state.pivotDir = Mth.clamp(yawRate / PIVOT_YAW_FULL, -1.0F, 1.0F);
+        state.pivotDir = Math.clamp(yawRate / PIVOT_YAW_FULL, -1.0F, 1.0F);
 
         float runLost = deltaSeconds > 0.0F ? (previousRun - run) / deltaSeconds : 0.0F;
         if (state.onGround && previousRun >= SKID_MIN_RUN
@@ -505,12 +505,12 @@ public final class BhEquineGait {
         }
         state.skidWeight = Mth.sin(skidPhase * Mth.PI) * skidPower;
 
-        float limpTarget = Mth.clamp(
+        float limpTarget = Math.clamp(
                 (LIMP_HEALTH_START - state.healthFraction) / LIMP_HEALTH_SPAN,
                 0.0F, 1.0F);
         float limpStep = LIMP_PER_SECOND * deltaSeconds;
-        limp += Mth.clamp(limpTarget - limp, -limpStep, limpStep);
-        float limpSpeedGate = Mth.clamp(
+        limp += Math.clamp(limpTarget - limp, -limpStep, limpStep);
+        float limpSpeedGate = Math.clamp(
                 (LIMP_SPEED_MAX - limbSpeed) / LIMP_SPEED_FADE, 0.0F, 1.0F);
         state.limpWeight = limp * limpSpeedGate * Math.max(0.0F, 1.0F - swim);
 
@@ -531,13 +531,13 @@ public final class BhEquineGait {
         state.landPhase = landPhase;
         state.landWeight = Mth.sin((landPhase - landPhase * landPhase / 2.0F) * Mth.TWO_PI);
 
-        stay = Mth.clamp(
+        stay = Math.clamp(
                 stay + (state.commandedToStay ? STAY_IN_PER_SECOND : -STAY_OUT_PER_SECOND)
                         * deltaSeconds,
                 0.0F, Math.max(0.0F, 1.0F - move));
         state.stayWeight = stay;
 
-        wetness = Mth.clamp(
+        wetness = Math.clamp(
                 wetness + (state.isInWater ? WETNESS_IN_PER_SECOND : -WETNESS_OUT_PER_SECOND)
                         * deltaSeconds,
                 0.0F, 1.0F);
@@ -557,12 +557,12 @@ public final class BhEquineGait {
         float shakeSignal = Mth.sin(phase + (ageInTicks + state.walkAnimationPos) / 400.0F);
         boolean shaking = waterShakeTimer > 0.0F
                 || (state.onGround && shakeSignal > SHAKE_TRIGGER);
-        shake = Mth.clamp(
+        shake = Math.clamp(
                 shake + (shaking ? SHAKE_IN_PER_SECOND : -SHAKE_OUT_PER_SECOND) * deltaSeconds,
                 0.0F, Math.max(0.0F, 1.0F - 0.7F * run - rear - graze));
         state.shakeRaw = shake;
 
-        waterShake = Mth.clamp(
+        waterShake = Math.clamp(
                 waterShake + (waterShakeTimer > 0.0F ? SHAKE_IN_PER_SECOND : -SHAKE_OUT_PER_SECOND)
                         * deltaSeconds,
                 0.0F, Math.min(shake, Math.max(0.0F, 1.0F - rear)));
@@ -575,7 +575,7 @@ public final class BhEquineGait {
         if (kickClock < KICK_SECONDS) {
             kickClock += deltaSeconds;
         }
-        state.kickPhase = Mth.clamp(kickClock / KICK_SECONDS, 0.0F, 1.0F);
+        state.kickPhase = Math.clamp(kickClock / KICK_SECONDS, 0.0F, 1.0F);
 
         if (state.stompTicks > lastStompTicks) {
             stompClock = 0.0F;
@@ -584,16 +584,16 @@ public final class BhEquineGait {
         if (stompClock < STOMP_SECONDS) {
             stompClock += deltaSeconds;
         }
-        state.stompPhase = Mth.clamp(stompClock / STOMP_SECONDS, 0.0F, 1.0F);
+        state.stompPhase = Math.clamp(stompClock / STOMP_SECONDS, 0.0F, 1.0F);
 
         float stampSignal = phase + (ageInTicks + state.walkAnimationPos) / 130.0F;
         float stampCeiling = Math.max(0.0F, idle - rear);
         boolean grounded = !state.isInWater && state.onGround;
-        frontLeftStamp = Mth.clamp(frontLeftStamp
+        frontLeftStamp = Math.clamp(frontLeftStamp
                         + (grounded && Mth.cos(stampSignal) > STAMP_TRIGGER
                                 ? STAMP_PER_SECOND : -STAMP_PER_SECOND) * deltaSeconds,
                 0.0F, stampCeiling);
-        backRightStamp = Mth.clamp(backRightStamp
+        backRightStamp = Math.clamp(backRightStamp
                         + (grounded && Mth.sin(stampSignal) < -STAMP_TRIGGER
                                 ? STAMP_PER_SECOND : -STAMP_PER_SECOND) * deltaSeconds,
                 0.0F, stampCeiling);
@@ -625,8 +625,8 @@ public final class BhEquineGait {
         state.tailSwishRaw = tailSwish;
 
         float t = ageInTicks + state.walkAnimationPos;
-        float breadth = Mth.clamp(-1.0F + Mth.sin(phase + t / 73.0F) * 3.0F, 0.0F, 1.0F);
-        float gate = Mth.clamp(1.0F + Mth.sin(phase + t / 117.0F) * 5.0F,
+        float breadth = Math.clamp(-1.0F + Mth.sin(phase + t / 73.0F) * 3.0F, 0.0F, 1.0F);
+        float gate = Math.clamp(1.0F + Mth.sin(phase + t / 117.0F) * 5.0F,
                 0.0F, Math.max(0.0F, 1.0F - run));
         state.idleEnergy = (0.3F + 0.7F * (0.5F - 0.5F * Mth.cos(breadth * Mth.PI)))
                 * (0.5F - 0.5F * Mth.cos(gate * Mth.PI));
@@ -637,7 +637,7 @@ public final class BhEquineGait {
     }
 
     private void advanceJump(BhHorseRenderState state, float dt, float ageInTicks, float move) {
-        final float verticalSpeed = Mth.clamp(state.verticalSpeed, -3.0F, 3.0F);
+        final float verticalSpeed = Math.clamp(state.verticalSpeed, -3.0F, 3.0F);
         final boolean airborne = !state.onGround && !state.isInWater && !state.isPassenger;
         final int tick = (int) ageInTicks;
         final float sinceSense = Math.max(0.0F, (ageInTicks - senseTick) / 20.0F);
@@ -652,7 +652,7 @@ public final class BhEquineGait {
         final boolean cued = state.jumpCue != lastJumpCue;
         lastJumpCue = state.jumpCue;
 
-        final float charge = airborne || state.isInWater ? 0.0F : Mth.clamp(state.jumpChargeInput, 0.0F, 1.0F);
+        final float charge = airborne || state.isInWater ? 0.0F : Math.clamp(state.jumpChargeInput, 0.0F, 1.0F);
         if (lastCharge > 0.0F && charge <= 0.0F && !airborne) {
             jumpArmedUntil = Math.max(jumpArmedUntil, tick + JUMP_ARM_TICKS);
         }
@@ -692,7 +692,7 @@ public final class BhEquineGait {
             jumpAirSeconds += dt;
             jumpDeepestFall = Math.min(jumpDeepestFall, verticalSpeed);
             if (inAir(jumpPhase) && jumpPhase != JUMP_TAKEOFF) {
-                flailRamp = Mth.clamp((jumpAirSeconds - FLAIL_START_SECONDS)
+                flailRamp = Math.clamp((jumpAirSeconds - FLAIL_START_SECONDS)
                         / (FLAIL_FULL_SECONDS - FLAIL_START_SECONDS), 0.0F, 1.0F);
             }
         } else if (jumpWasAirborne) {
@@ -706,7 +706,7 @@ public final class BhEquineGait {
             }
             if (state.onGround) {
                 float landingSpeed = Math.min(jumpDeepestFall, verticalSpeed);
-                float power = Mth.clamp(-landingSpeed / JUMP_FALL_FULL,
+                float power = Math.clamp(-landingSpeed / JUMP_FALL_FULL,
                         JUMP_IMPACT_POWER_MIN, JUMP_IMPACT_POWER_MAX);
                 if (jumped && jumpAirSeconds >= JUMP_MIN_AIR_SECONDS) {
                     jumpImpactClock = 0.0F;
@@ -726,12 +726,12 @@ public final class BhEquineGait {
 
         final boolean panicking = airborne && state.stabilizer != 0
                 && (panic > 0.0F || landLeft > PANIC_MIN_LAND_SECONDS);
-        panic = Mth.clamp(panic + (panicking ? PANIC_IN_PER_SECOND : -PANIC_OUT_PER_SECOND) * dt,
+        panic = Math.clamp(panic + (panicking ? PANIC_IN_PER_SECOND : -PANIC_OUT_PER_SECOND) * dt,
                 0.0F, 1.0F);
 
         final float dampTarget = airborne && !inAir(jumpPhase) && jumpAirSeconds > FALL_DAMP_START_SECONDS
                 ? FALL_DAMP_MAX : 0.0F;
-        fallDamp += Mth.clamp(dampTarget - fallDamp,
+        fallDamp += Math.clamp(dampTarget - fallDamp,
                 -FALL_DAMP_OUT_PER_SECOND * dt, FALL_DAMP_IN_PER_SECOND * dt);
 
         stepJumpClock(dt, apexLeft, landLeft, airborne);
@@ -739,7 +739,7 @@ public final class BhEquineGait {
         switch (jumpPhase) {
             case JUMP_HOLD -> {
                 float target = smoothstep(holdPeak);
-                jumpWeight += Mth.clamp(target - jumpWeight,
+                jumpWeight += Math.clamp(target - jumpWeight,
                         -HOLD_OUT_PER_SECOND * dt, HOLD_IN_PER_SECOND * dt);
                 if (holdPeak <= 0.0F && jumpWeight <= 0.0F) {
                     jumpPhase = JUMP_NONE;
@@ -785,10 +785,10 @@ public final class BhEquineGait {
         final boolean flying = jumpPhase >= JUMP_TAKEOFF;
         state.jumpAir = flying ? weight : 0.0F;
         state.jumpFlail = (jumpPhase >= JUMP_RISE ? weight * flailRamp : 0.0F)
-                * Math.max(0.0F, 1.0F - Mth.clamp(state.jumpImpact, 0.0F, 1.0F));
+                * Math.max(0.0F, 1.0F - Math.clamp(state.jumpImpact, 0.0F, 1.0F));
         if (jumpPhase == JUMP_TAKEOFF) {
             float span = BhJumpClips.length(BhJumpClips.TAKEOFF) - BhJumpClips.crouchEnd();
-            float p = span > 0.0F ? Mth.clamp((jumpClipTime - BhJumpClips.crouchEnd()) / span, 0.0F, 1.0F) : 1.0F;
+            float p = span > 0.0F ? Math.clamp((jumpClipTime - BhJumpClips.crouchEnd()) / span, 0.0F, 1.0F) : 1.0F;
             state.jumpPush = Mth.sin(p * Mth.PI) * weight;
         } else {
             state.jumpPush = 0.0F;
@@ -825,8 +825,8 @@ public final class BhEquineGait {
                     ? (apexAt - jumpClipTime) / Math.max(apexLeft, 0.02F)
                     : (apexEnd - jumpClipTime) / Math.max(landLeft, 0.02F);
         }
-        target = Mth.clamp(target, 1.0F, JUMP_MAX_RATE);
-        jumpRate += Mth.clamp(target - jumpRate, -JUMP_RATE_SLEW * dt, JUMP_RATE_SLEW * dt);
+        target = Math.clamp(target, 1.0F, JUMP_MAX_RATE);
+        jumpRate += Math.clamp(target - jumpRate, -JUMP_RATE_SLEW * dt, JUMP_RATE_SLEW * dt);
 
         switch (jumpPhase) {
             case JUMP_TAKEOFF -> {
@@ -870,7 +870,7 @@ public final class BhEquineGait {
         jumpArmedUntil = Integer.MIN_VALUE;
         float remaining = BhJumpClips.length(BhJumpClips.TAKEOFF) - BhJumpClips.crouchEnd()
                 + BhJumpClips.apexAt();
-        jumpRate = Mth.clamp(remaining / Math.max(apexLeft, 0.02F), 1.0F, JUMP_MAX_RATE);
+        jumpRate = Math.clamp(remaining / Math.max(apexLeft, 0.02F), 1.0F, JUMP_MAX_RATE);
     }
 
     private void crossTo(int clip, float time) {
@@ -902,12 +902,12 @@ public final class BhEquineGait {
     }
 
     private static float impactFirst(float progress) {
-        return smoothPulse(Mth.clamp(progress / JUMP_IMPACT_FIRST_SPAN, 0.0F, 1.0F),
+        return smoothPulse(Math.clamp(progress / JUMP_IMPACT_FIRST_SPAN, 0.0F, 1.0F),
                 JUMP_IMPACT_FIRST_ATTACK);
     }
 
     private static float impactSecond(float progress) {
-        return smoothPulse(Mth.clamp((progress - JUMP_IMPACT_SECOND_START)
+        return smoothPulse(Math.clamp((progress - JUMP_IMPACT_SECOND_START)
                         / (1.0F - JUMP_IMPACT_SECOND_START), 0.0F, 1.0F),
                 JUMP_IMPACT_SECOND_ATTACK);
     }
@@ -919,7 +919,7 @@ public final class BhEquineGait {
     }
 
     private static float smoothstep(float x) {
-        float t = Mth.clamp(x, 0.0F, 1.0F);
+        float t = Math.clamp(x, 0.0F, 1.0F);
         return t * t * (3.0F - 2.0F * t);
     }
 

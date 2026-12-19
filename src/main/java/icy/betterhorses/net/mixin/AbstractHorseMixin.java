@@ -1274,7 +1274,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Override
     public void bh_setGear(int gear) {
-        this.bh_gear = Mth.clamp(gear, 0, BhGears.TOP_GEAR);
+        this.bh_gear = Math.clamp(gear, 0, BhGears.TOP_GEAR);
         this.entityData.set(BH_GEAR_SYNCED, this.bh_gear);
     }
 
@@ -1387,7 +1387,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Override
     public void bh_setGaitGear(int gear) {
-        this.entityData.set(BH_GAIT_GEAR_SYNCED, Mth.clamp(gear, 0, BhGears.TOP_GEAR));
+        this.entityData.set(BH_GAIT_GEAR_SYNCED, Math.clamp(gear, 0, BhGears.TOP_GEAR));
     }
 
     @Inject(method = "getRiddenSpeed", at = @At("RETURN"), cancellable = true)

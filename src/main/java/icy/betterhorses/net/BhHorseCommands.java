@@ -3,10 +3,10 @@ package icy.betterhorses.net;
 import icy.betterhorses.net.tuning.BondRules;
 import icy.betterhorses.net.tuning.Tuning;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -23,14 +23,18 @@ import icy.betterhorses.net.registry.GenderType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
@@ -51,6 +55,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -144,52 +149,52 @@ public final class BhHorseCommands {
 
     public static void build(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("horse")
-                .then(properties(Commands.literal("set").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)), false)
+                .then(properties(Commands.literal("set").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)), false)
                         .then(properties(Commands.argument("targets", EntityArgument.entities()), true)))
                 .then(Commands.literal("spawn")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("breed", IdentifierArgument.id())
-                                .suggests(BhHorseCommands::suggestBreeds)
+                                .suggests(SuggestionProviders.serverOnly(BhHorseCommands::suggestBreeds))
                                 .executes(context -> spawn(context, ""))
-                                .then(Commands.argument("options", StringArgumentType.greedyString())
-                                        .suggests(BhHorseCommands::suggestOptions)
+                                .then(Commands.argument("options", StringArgument.greedyString())
+                                        .suggests(SuggestionProviders.serverOnly(BhHorseCommands::suggestOptions))
                                         .executes(context -> spawn(context,
-                                                StringArgumentType.getString(context, "options"))))))
+                                                StringArgument.getString(context, "options"))))))
                 .then(Commands.literal("bandits")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(context -> bandits(context, 4))
-                        .then(Commands.argument("size", IntegerArgumentType.integer(1, 12))
-                                .executes(context -> bandits(context, IntegerArgumentType.getInteger(context, "size")))))
+                        .then(Commands.argument("size", IntegerArgument.integer(1, 12))
+                                .executes(context -> bandits(context, IntegerArgument.getInteger(context, "size")))))
                 .then(Commands.literal("wrangler")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(BhHorseCommands::wranglerYard))
                 .then(Commands.literal("coats")
                         .executes(context -> listCoats(context, implicitHorse(context.getSource())))
                         .then(Commands.argument("breed", IdentifierArgument.id())
-                                .suggests(BhHorseCommands::suggestBreeds)
+                                .suggests(SuggestionProviders.serverOnly(BhHorseCommands::suggestBreeds))
                                 .executes(context -> listCoats(context, breed(context))))));
     }
 
     private static <T extends ArgumentBuilder<CommandSourceStack, T>> T properties(T node, boolean targeted) {
         node.then(Commands.literal("coat")
-                .then(Commands.argument("coat", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestTargetCoats(context, builder, targeted))
+                .then(Commands.argument("coat", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestTargetCoats(context, builder, targeted)))
                         .executes(context -> setCoat(context, targeted))));
         node.then(Commands.literal("gender")
-                .then(Commands.argument("gender", StringArgumentType.word())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(genderIds(), builder))
+                .then(Commands.argument("gender", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(genderIds(), builder)))
                         .executes(context -> setGender(context, targeted))));
         node.then(Commands.literal("gelded")
-                .then(Commands.argument("gelded", BoolArgumentType.bool())
+                .then(Commands.argument("gelded", BooleanArgument.bool())
                         .executes(context -> setGelded(context, targeted))));
         for (Stat stat : Stat.values()) {
             node.then(Commands.literal(stat.key)
-                    .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0D))
-                            .suggests((context, builder) -> suggestTargetRange(context, builder, targeted, stat))
+                    .then(Commands.argument("value", DoubleArgument.doubleArg(0.0D))
+                            .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestTargetRange(context, builder, targeted, stat)))
                             .executes(context -> setStat(context, targeted, stat))));
         }
         node.then(Commands.literal("bond")
-                .then(Commands.argument("level", IntegerArgumentType.integer(0, BondRules.CEILING))
+                .then(Commands.argument("level", IntegerArgument.integer(0, BondRules.CEILING))
                         .executes(context -> setBond(context, targeted))));
         return node;
     }
@@ -200,8 +205,22 @@ public final class BhHorseCommands {
             BhBreedHorse horse = implicitHorse(context.getSource());
             return List.of(horse);
         }
+        return horses(EntityArgument.getEntities(context, "targets"));
+    }
+
+    private static List<BhBreedHorse> hinted(CommandContext<? extends SuggestionContext> context, boolean targeted)
+            throws CommandSyntaxException {
+        if (!(context.getSource().entity() instanceof ServerPlayer player)) {
+            throw NO_HORSE.create();
+        }
+        CommandSourceStack source = player.createCommandSourceStack();
+        return targeted ? horses(context.getArgument("targets", EntitySelector.class).findEntities(source))
+                : List.of(implicitHorse(source));
+    }
+
+    private static List<BhBreedHorse> horses(Collection<? extends Entity> picked) throws CommandSyntaxException {
         List<BhBreedHorse> found = new ArrayList<>();
-        for (Entity entity : EntityArgument.getEntities(context, "targets")) {
+        for (Entity entity : picked) {
             if (entity instanceof BhBreedHorse horse) {
                 found.add(horse);
             }
@@ -255,7 +274,7 @@ public final class BhHorseCommands {
     private static int setCoat(CommandContext<CommandSourceStack> context, boolean targeted)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        String coat = StringArgumentType.getString(context, "coat");
+        String coat = StringArgument.getString(context, "coat");
         int done = 0;
         for (BhBreedHorse horse : targets(context, targeted)) {
             BreedCoatSet coats = horse.bhCoatSet();
@@ -277,7 +296,7 @@ public final class BhHorseCommands {
     private static int setGender(CommandContext<CommandSourceStack> context, boolean targeted)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        String raw = StringArgumentType.getString(context, "gender");
+        String raw = StringArgument.getString(context, "gender");
         int done = 0;
         for (BhBreedHorse horse : targets(context, targeted)) {
             ResourceKey<GenderType> gender = gender(raw, horse);
@@ -293,7 +312,7 @@ public final class BhHorseCommands {
     private static int setGelded(CommandContext<CommandSourceStack> context, boolean targeted)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        boolean gelded = BoolArgumentType.getBool(context, "gelded");
+        boolean gelded = BooleanArgument.getBool(context, "gelded");
         int done = 0;
         for (BhBreedHorse horse : targets(context, targeted)) {
             IHorseData data = IHorseData.of(horse);
@@ -308,7 +327,7 @@ public final class BhHorseCommands {
     private static int setStat(CommandContext<CommandSourceStack> context, boolean targeted, Stat stat)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        double wanted = DoubleArgumentType.getDouble(context, "value");
+        double wanted = DoubleArgument.getDouble(context, "value");
         int done = 0;
         for (BhBreedHorse horse : targets(context, targeted)) {
             report(source, horse, stat, wanted, applyStat(horse, stat, wanted));
@@ -345,7 +364,7 @@ public final class BhHorseCommands {
     private static int setBond(CommandContext<CommandSourceStack> context, boolean targeted)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        int level = IntegerArgumentType.getInteger(context, "level");
+        int level = IntegerArgument.getInteger(context, "level");
         int done = 0;
         for (BhBreedHorse horse : targets(context, targeted)) {
             IHorseData.of(horse).bh_setBond(level);
@@ -577,7 +596,7 @@ public final class BhHorseCommands {
         return key;
     }
 
-    private static @Nullable ResourceKey<BreedType> breedOrNull(CommandContext<CommandSourceStack> context) {
+    private static @Nullable ResourceKey<BreedType> breedOrNull(CommandContext<?> context) {
         Identifier id = context.getArgument("breed", Identifier.class);
         if (!BhRegistries.breedTypeRegistry().containsKey(id) && id.getNamespace().equals("minecraft")) {
             id = Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, id.getPath());
@@ -613,7 +632,8 @@ public final class BhHorseCommands {
         return String.format(Locale.ROOT, "%.1f", value);
     }
 
-    private static CompletableFuture<Suggestions> suggestBreeds(CommandContext<CommandSourceStack> context,
+    private static CompletableFuture<Suggestions> suggestBreeds(MinecraftServer server,
+                                                                CommandContext<? extends SuggestionContext> context,
                                                                 SuggestionsBuilder builder) {
         List<String> ids = new ArrayList<>();
         for (Identifier id : BhRegistries.breedTypeRegistry().keySet()) {
@@ -621,15 +641,15 @@ public final class BhHorseCommands {
                 ids.add(shortId(id));
             }
         }
-        return SharedSuggestionProvider.suggest(ids, builder);
+        return SuggestionContext.suggest(ids, builder);
     }
 
-    private static CompletableFuture<Suggestions> suggestTargetCoats(CommandContext<CommandSourceStack> context,
+    private static CompletableFuture<Suggestions> suggestTargetCoats(CommandContext<? extends SuggestionContext> context,
                                                                      SuggestionsBuilder builder, boolean targeted) {
         List<String> ids = new ArrayList<>();
         ids.add(RANDOM);
         try {
-            for (BhBreedHorse horse : targets(context, targeted)) {
+            for (BhBreedHorse horse : hinted(context, targeted)) {
                 for (String id : horse.bhCoatSet().coatIds()) {
                     if (!ids.contains(id)) {
                         ids.add(id);
@@ -638,14 +658,14 @@ public final class BhHorseCommands {
             }
         } catch (CommandSyntaxException ignored) {
         }
-        return SharedSuggestionProvider.suggest(ids, builder);
+        return SuggestionContext.suggest(ids, builder);
     }
 
-    private static CompletableFuture<Suggestions> suggestTargetRange(CommandContext<CommandSourceStack> context,
+    private static CompletableFuture<Suggestions> suggestTargetRange(CommandContext<? extends SuggestionContext> context,
                                                                      SuggestionsBuilder builder, boolean targeted,
                                                                      Stat stat) {
         try {
-            List<BhBreedHorse> horses = targets(context, targeted);
+            List<BhBreedHorse> horses = hinted(context, targeted);
             return suggestRange(builder, archetype(horses.get(0)), stat);
         } catch (CommandSyntaxException e) {
             return builder.buildFuture();
@@ -664,7 +684,8 @@ public final class BhHorseCommands {
         return builder.buildFuture();
     }
 
-    private static CompletableFuture<Suggestions> suggestOptions(CommandContext<CommandSourceStack> context,
+    private static CompletableFuture<Suggestions> suggestOptions(MinecraftServer server,
+                                                                 CommandContext<? extends SuggestionContext> context,
                                                                  SuggestionsBuilder builder) {
         String remaining = builder.getRemaining();
         int tokenStart = remaining.lastIndexOf(' ') + 1;
@@ -700,25 +721,25 @@ public final class BhHorseCommands {
                 if (type != null) {
                     ids.addAll(type.coats().coatIds());
                 }
-                return SharedSuggestionProvider.suggest(ids, values);
+                return SuggestionContext.suggest(ids, values);
             }
             case "gender" -> {
                 List<String> ids = new ArrayList<>(genderIds());
                 ids.add(RANDOM);
-                return SharedSuggestionProvider.suggest(ids, values);
+                return SuggestionContext.suggest(ids, values);
             }
             case "speed", "jump", "health" -> {
                 return arch == null ? values.buildFuture()
                         : suggestRange(values, arch, Stat.valueOf(key.toUpperCase(Locale.ROOT)));
             }
             case "bond" -> {
-                return SharedSuggestionProvider.suggest(List.of("0", "20", "40", "60", "80", "100"), values);
+                return SuggestionContext.suggest(List.of("0", "20", "40", "60", "80", "100"), values);
             }
             case "baby" -> {
-                return SharedSuggestionProvider.suggest(List.of("true", "false"), values);
+                return SuggestionContext.suggest(List.of("true", "false"), values);
             }
             case "owner" -> {
-                return SharedSuggestionProvider.suggest(context.getSource().getOnlinePlayerNames(), values);
+                return SuggestionContext.suggest(context.getSource().onlinePlayerNames(), values);
             }
             default -> {
                 return values.buildFuture();
