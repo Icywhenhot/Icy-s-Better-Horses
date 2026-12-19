@@ -3,6 +3,11 @@
     "package": "icy.betterhorses.net.mixin",
     "compatibilityLevel": "JAVA_25",
     "mixins": [
+        "StagecoachSpeedMixin",
+        "StagecoachCollisionMixin",
+        "StagecoachHorseMixin",
+        "CoachBedMixin",
+        "CoachFurnaceResultMixin",
         "AbstractHorseMixin",
         "AnimalMixin",
         "EquineBreedingMixin",
@@ -50,9 +55,19 @@
         "ItemEntityAccessor",
         "WardenMixin",
         "SculkStepMixin",
-        "EntityMountHushMixin"
+        "EntityMountHushMixin",
+        "RiderControlMixin",
+        "ForSaleMixin",
+        "MobForSaleMixin",
+        "PatrolSpawnerMixin",
+        "StructureTemplatePoolAccessor",
+        "WranglerVillagerMixin",
+        "RaidMixin",
+        "ProjectileMixin"
     ],
     "client": [
+        "StagecoachWeatherMixin",
+        "StagecoachSplashMixin",
         "AbstractContainerScreenAccessor",
         "AbstractMountInventoryScreenAccessor",
         "AbstractContainerScreenMixin",
@@ -78,7 +93,10 @@
         "MountFacingMixin",
         "KeyMappingShareMixin",
         "EntityRenderDispatcherRiderMixin",
-        "HumanoidModelCartSeatMixin"
+        "HumanoidModelCartSeatMixin",
+        "EntityRenderDispatcherWranglerMixin",
+        "EntityRenderersMixin",
+        "HandbookTextMixin"
     ],
     "injectors": {
         "defaultRequire": 1

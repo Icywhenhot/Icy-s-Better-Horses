@@ -1,0 +1,6 @@
+{
+  "parent": "icys-better-horses:block/saddle_rack_mounted",
+  "textures": {
+    "rack": "icys-better-horses:block/saddle_rack_mounted_upgraded"
+  }
+}

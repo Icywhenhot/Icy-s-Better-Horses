@@ -8,6 +8,7 @@ import icy.betterhorses.net.client.render.rig.RigAssets;
 import icy.betterhorses.net.client.render.rig.RigModel;
 import icy.betterhorses.net.entity.CartType;
 import icy.betterhorses.net.entity.HorseCartEntity;
+import icy.betterhorses.net.entity.Stagecoach;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -99,6 +100,9 @@ public final class HorseCartRenderer extends EntityRenderer<HorseCartEntity, Hor
             if (!entity.hasPlough()) {
                 pose.hide(PLOW_BONE);
             }
+            if (type.isCoach()) {
+                coachBones(entity, pose);
+            }
             for (int i = 0; i < type.parts().size(); i++) {
                 if (entity.partHidden(i)) {
                     pose.hide(type.parts().get(i).bone());
@@ -155,9 +159,41 @@ public final class HorseCartRenderer extends EntityRenderer<HorseCartEntity, Hor
         super.submit(state, poseStack, collector, camera);
     }
 
+    private static void coachBones(HorseCartEntity cart, BonePose pose) {
+        pose.hide(cart.fitted(HorseCartEntity.FIT_BED) ? "bench_back" : "bed");
+        pose.tint("bed_blanket", ARGB.opaque(cart.bedColor().getTextureDiffuseColor()));
+        if (!Stagecoach.frontBench(cart)) {
+            pose.hide("bench_front");
+        }
+        if (!cart.hasChest()) {
+            pose.hide("drawer_right");
+            pose.hide("drawer_frame");
+        } else {
+            pose.hide("drawer_panel");
+        }
+        boolean lit = cart.fitted(HorseCartEntity.FIT_FURNACE_LIT);
+        if (!cart.fitted(HorseCartEntity.FIT_LEFT_CHEST)) {
+            pose.hide("chest");
+        }
+        if (!cart.fitted(HorseCartEntity.FIT_FURNACE) || lit) {
+            pose.hide("furnace");
+        }
+        if (!cart.fitted(HorseCartEntity.FIT_FURNACE) || !lit) {
+            pose.hide("furnace_lit");
+        }
+        if (!cart.fitted(HorseCartEntity.FIT_RIGHT_CHEST)) {
+            pose.hide("chest_right");
+        }
+        if (!cart.fitted(HorseCartEntity.FIT_CRAFTING)) {
+            pose.hide("crafting_table");
+        }
+    }
+
     private static @Nullable RenderType renderType(CartState state) {
         if (!state.isInvisible) {
-            return RenderTypes.entityCutout(state.type.texture());
+            return state.type.translucent()
+                    ? RenderTypes.entityTranslucent(state.type.texture())
+                    : RenderTypes.entityCutout(state.type.texture());
         }
         if (!state.hiddenFromPlayer) {
             return RenderTypes.entityTranslucentCull(state.type.texture());

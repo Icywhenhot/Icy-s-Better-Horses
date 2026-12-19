@@ -41,24 +41,19 @@ public final class BhHorseInteraction {
                 || !BhFeature.GELDING.on()) {
             return null;
         }
-        if (horse.level().isClientSide()) {
-            return InteractionResult.SUCCESS;
-        }
-
         UUID owner = data.bh_getOwner() != null ? data.bh_getOwner() : (horse.getOwnerReference() != null ? horse.getOwnerReference().getUUID() : null);
-        String why = null;
-        if (!player.getUUID().equals(owner)) {
-            why = "not_owner";
-        } else if (horse instanceof Mule || horse instanceof BhBreedMule || horse instanceof BhUndeadHorse) {
-            why = "cant";
-        } else if (data.bh_isGelded()) {
-            why = "already";
-        } else if (horse.isBaby()) {
-            why = "baby";
+        if (horse.level().isClientSide()) {
+            return null;
         }
-        if (why != null) {
-            player.sendOverlayMessage(Component.translatable(MSG + why, horse.getDisplayName()));
-            return InteractionResult.CONSUME;
+        String refusal = !player.getUUID().equals(owner) ? data.bh_getBreed().noun(MSG + "not_owner")
+                : horse instanceof Mule || horse instanceof BhBreedMule ? MSG + "mule"
+                : horse instanceof BhUndeadHorse ? MSG + "cant"
+                : horse.isBaby() ? MSG + "baby"
+                : data.bh_isGelded() ? MSG + "already"
+                : null;
+        if (refusal != null) {
+            player.sendOverlayMessage(Component.translatable(refusal, horse.getDisplayName()));
+            return null;
         }
 
         long now = horse.level().getGameTime();
@@ -68,7 +63,7 @@ public final class BhHorseInteraction {
             geldAsked.put(id, horse.getUUID());
             geldAskedAt.put(id, now);
             player.sendOverlayMessage(Component.translatable(MSG + "confirm", horse.getDisplayName()));
-            return InteractionResult.CONSUME;
+            return null;
         }
         geldAsked.remove(id);
         geldAskedAt.remove(id);

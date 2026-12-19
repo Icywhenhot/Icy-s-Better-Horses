@@ -66,7 +66,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
         posedParts = new ModelPart[]{rootPart, body, neck, head, snout, leftEar, rightEar,
                 mane, maneTip, tail, frontLeftLeg, frontRightLeg, backLeftLeg, backRightLeg};
         poseKey = new PoseKey(java.util.Arrays.stream(posedParts).map(ModelPart::storePose).toList(),
-                List.of(legLever[0], legLever[1], legLever[2], legLever[3], frameScale, grazeNeck, grazeHeadRel,
+                List.of(legLever[0], legLever[1], legLever[2], legLever[3], frameScale, grazeNeck, grazeHeadRel, grazeSink,
                         gaitScale(true), gaitScale(false), gaitShoulderHold(true), gaitShoulderHold(false),
                         gaitReachScale(true), gaitReachScale(false)));
     }
@@ -100,6 +100,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
 
     private float grazeNeck;
     private float grazeHeadRel;
+    private float grazeSink;
 
     private BhJumpRig jumpRig;
     private final float[] clipPose = new float[BhJumpClips.POSE_SIZE];
@@ -150,6 +151,18 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
             }
         });
         return low[0] == -Float.MAX_VALUE ? fallback : low[0];
+    }
+
+    private static float[] measureNeck(ModelPart neck) {
+        final float[] span = {0.0F, 0.0F};
+        neck.visit(new PoseStack(), (pose, path, index, cube) -> {
+            if (path.contains("head2") || path.contains("mane")) {
+                return;
+            }
+            span[0] = Math.max(span[0], -cube.minY);
+            span[1] = Math.max(span[1], cube.maxY);
+        });
+        return span;
     }
 
     private static float measureLegLever(ModelPart part, float fallback) {
@@ -206,15 +219,20 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
                 + grazeDrop + (-this.neckRest.z()) * Mth.sin(GRAZE_PITCH);
 
         final float a = this.headRest.y();
-        final float b = -this.headRest.z();
+        final float b = 0.0F - this.headRest.z();
         final float r = (float) Math.sqrt(a * a + b * b);
-        float neck = GRAZE_NECK_MAX;
+        final float[] span = measureNeck(this.neck);
+        final boolean midPivot = span[1] > GRAZE_MID_PIVOT * span[0];
+        final float max = midPivot ? GRAZE_NECK_MID_MAX : GRAZE_NECK_MAX;
+        float neck = max;
         if (r > 1.0E-4F) {
             float k = Mth.clamp((GRAZE_MUZZLE_Y - neckBaseY - snoutReach) / r, -1.0F, 1.0F);
             neck = (float) (Math.atan2(b, a) - Math.acos(k));
         }
-        this.grazeNeck = Mth.clamp(neck, GRAZE_NECK_MIN, GRAZE_NECK_MAX);
+        this.grazeNeck = Mth.clamp(neck, GRAZE_NECK_MIN, max);
         this.grazeHeadRel = Mth.PI / 2.0F - this.grazeNeck;
+        final float muzzle = neckBaseY + a * Mth.cos(this.grazeNeck) + b * Mth.sin(this.grazeNeck) + snoutReach;
+        this.grazeSink = midPivot ? Math.max(0.0F, GRAZE_MUZZLE_Y - muzzle) : 0.0F;
     }
 
     void matchFrame(BhHorseModel horse) {
@@ -222,6 +240,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
         this.frameScale = horse.frameScale;
         this.grazeNeck = horse.grazeNeck;
         this.grazeHeadRel = horse.grazeHeadRel;
+        this.grazeSink = horse.grazeSink;
         this.jumpRig = horse.jumpRig;
     }
 
@@ -259,6 +278,8 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
     private static final float GRAZE_MUZZLE_Y = GROUND_Y - 0.5F;
     private static final float GRAZE_NECK_MIN = 70.0F * Mth.DEG_TO_RAD;
     private static final float GRAZE_NECK_MAX = 145.0F * Mth.DEG_TO_RAD;
+    private static final float GRAZE_NECK_MID_MAX = 120.0F * Mth.DEG_TO_RAD;
+    private static final float GRAZE_MID_PIVOT = 0.4F;
 
     private static final float CANTER_DUTY = 0.55F;
     private static final float CANTER_ROT_FRONT = 0.52F;
@@ -489,6 +510,7 @@ public abstract class BhHorseModel extends EntityModel<BhHorseRenderState>
                 * (1.0F - Mth.cos(idleT / 2.0F + Mth.cos(idleT) / 2.0F)) * alive;
 
         neck.xRot = neckRest.xRot() + neckPitch;
+        neck.y = neckRest.y() + grazeSink * graze;
         neck.yRot = neckRest.yRot() + neckYaw;
         neck.zRot = neckRest.zRot()
               + Mth.cos(shakeT) / 8.0F * shake
