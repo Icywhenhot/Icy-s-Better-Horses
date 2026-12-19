@@ -30,9 +30,12 @@ Equip it on a horse and the horse's inventory screen gains **five gear slots**:
 | Slot | Accepts |
 |:---|:---|
 | Chest | Chest or Ender Chest |
-| Hooves | [Horse Hooves](horse-hooves) |
+| Horseshoe | [Horseshoe](horse-hooves) |
 | Medkit | [Horse Medkit](horse-medkit) |
-| Stabilizer | [Horse Stabilizer](horse-stabilizer) **or** [Horse Cart](horse-cart) |
+| Harness | [Glidewing Harness](horse-stabilizer) **or** [Horse Cart](horse-cart) |
+| Carpet | Any of the sixteen [carpets](#carpets), on the mod's breeds only |
+
+You can swap saddles by clicking: put a saddle on the cursor and click the saddle slot, and the two trade places. That works between a vanilla saddle and an upgraded one too, unless a cart is hitched.
 
 ---
 
@@ -64,6 +67,22 @@ That means a horse that can reach your base storage from the far side of the wor
 
 ---
 
+## Carpets
+
+Any vanilla **carpet** goes in the carpet slot and is drawn on the horse in place of the saddle, over the top of any armour. Every colour has its own design, and each breed, including the donkeys and mules, has its own fitted version, so a carpet on a Shire and the same carpet on an Arabian don't look alike.
+
+Carpets are cosmetic. They do nothing else.
+
+---
+
+## Banners
+
+Every horse that can wear armour gets a **banner** slot on its screen, with or without an upgraded saddle. Any banner fits, including ones you've patterned, and it hangs from the horse's armour, so put armour on first:
+
+> Put armor on your horse first. The banner hangs from it.
+
+---
+
 ## The stats overlay
 
 Hold the Upgraded Saddle and look at **any** horse, including wild, untamed ones, to show a **Horse Stats** panel above your hotbar:
@@ -90,5 +109,6 @@ Only the owner can shear a saddle off an owned horse.
 ## Related pages
 
 - [Recipes](../recipes): every craft in one place
-- [Horse Cart](horse-cart): shares the stabilizer slot
+- [Horse Cart](horse-cart): shares the harness slot
+- [Saddle Rack](western-gear#saddle-rack): somewhere to hang it when it's off the horse
 - [Horse Info screen](../horse-info-screen): the full stat readout

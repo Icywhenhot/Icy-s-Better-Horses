@@ -17,13 +17,15 @@ The classic racing horse. Tall, lean, built for speed, and an easy first pick fo
 
 ## Class: Race
 
-Fastest legs, fewest hearts, highest jump, softest charge.
+Fastest legs, fewest hearts, big jumps, softest charge. **Long Stride**: +5% speed with a rider at bond 40, +10% at bond 100.
 
-See [Breeds](index) for what every class shares.
+Chest: **3 rows**. Body size: **medium**, which decides how big its [mule](mules) foals come out.
+
+See [Breeds](index#what-each-class-shares) for what every class shares.
 
 ## Breed ability: Top End
 
-At a gallop over level ground the Thoroughbred opens up: **+35% speed for 3 seconds**, then 5 seconds before it can go again. There is no wind-up any more. Flat ground and a gallop is the whole condition.
+At a gallop over level ground with a rider on board, the Thoroughbred opens up: **+35% speed for 3 seconds**, then 5 seconds before it can go again. There is no wind-up. Flat ground and a gallop is the whole condition.
 
 | Bond | Effect |
 |:---|:---|
@@ -35,13 +37,19 @@ Broken ground kills it. This is a horse for open country and nowhere else.
 
 ## Coats
 
-3 coats, each its own texture — these breeds don't use vanilla's coat and marking system.
+7 coats, each its own texture. Foals have their own versions of every coat.
 
 | Coat |
 |:---|
 | Brown |
 | Dark Brown |
 | Red |
+| Blood Bay |
+| Jet Black |
+| Chestnut Chrome |
+| Steel Grey |
+
+Name it **Gets Up, Palmiche, Silver Bullet, Slow Dancer and Valkyrie** with a name tag and it wears a one-off coat instead. See [Named coats](../named-coats).
 
 {: .note }
 > The handbook shows these as a live model you can page through. If a coat is added to the mod, it appears there without the page being edited.

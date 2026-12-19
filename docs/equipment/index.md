@@ -21,14 +21,18 @@ Almost everything starts with the [Upgraded Saddle](upgraded-saddle). It's the o
 
 ```
 Upgraded Saddle ──┬── Chest / Ender Chest   (storage)
-                  ├── Horse Hooves          (snow walking, fall damage)
+                  ├── Horseshoe             (snow walking, fall damage, enchantable)
                   ├── Horse Medkit          (emergency heal)
-                  └── Stabilizer slot ──┬── Horse Stabilizer  ← Canister ×2
-                                        └── Horse Cart        ← Wheel ×2
+                  ├── Carpet                (cosmetic, any colour)
+                  └── Harness slot ──┬── Glidewing Harness  ← Canister ×2
+                                     └── Horse Cart         ← Wheel ×2
+                                           (Buggy, Wagon or Stagecoach)
 ```
 
 {: .warning }
-> The **Stabilizer and the Horse Cart share one slot**. A horse either wears a stabilizer or tows a cart, never both. Pick based on the trip: stabilizer for mountains and ravines, cart for hauling.
+> The **Glidewing Harness and the Horse Cart share one slot**. A horse either wears a harness or tows a cart, never both. Pick based on the trip: harness for mountains and ravines, cart for hauling.
+
+Two slots don't need the saddle at all: vanilla **horse armour**, and a **banner** that hangs from it. Horse armour also takes armour enchantments from books at an anvil. See [Upgraded Saddle](upgraded-saddle#banners).
 
 ---
 
@@ -38,13 +42,18 @@ Upgraded Saddle ──┬── Chest / Ender Chest   (storage)
 |:---|:---|:---|:---|
 | [Upgraded Saddle](upgraded-saddle) | Worn | Unlocks all five gear slots | Immediately. Everything needs it. |
 | [Chest / Ender Chest](upgraded-saddle#chest-storage) | Chest | 27 slots, up to 54 on the right breed, or your shared ender inventory | Any trip where you're carrying loot |
-| [Horse Hooves](horse-hooves) | Hooves | Powder snow walking, reduced fall damage, takes Frost Walker | Mountains, snow, crossing water |
+| [Horseshoe](horse-hooves) | Horseshoe | Powder snow walking, halved fall damage, takes seven enchantments | Mountains, snow, crossing water, combat |
 | [Horse Medkit](horse-medkit) | Medkit | One-shot auto-heal below half health | Nether trips, combat, anything risky |
-| [Horse Stabilizer](horse-stabilizer) | Stabilizer | Slows long falls and can cancel the damage entirely | Cliffs, ravines, mountain routes |
-| [Horse Cart](horse-cart) | Stabilizer | Tows a 4-seat cart, optional double chest and plough | Bulk hauling, co-op travel, ploughing fields |
+| [Glidewing Harness](horse-stabilizer) | Harness | Slows long falls and can cancel the damage entirely | Cliffs, ravines, mountain routes |
+| [Horse Cart](horse-cart) | Harness | Tows a Buggy, a Wagon or a two-horse Stagecoach | Bulk hauling, co-op travel, ploughing fields |
+| [Stagecoach](stagecoach) | Cart body | Closed coach with a bed, drawers, furnace and crafting table | Long trips, sleeping on the road |
+| [Carpet](upgraded-saddle#carpets) | Carpet | A per-breed blanket drawn in place of the saddle | Whenever you want your horse to look good |
 | [Canister](canister) | Component | Component for the stabilizer | Only as a stabilizer ingredient |
 | [Wheel](wheel) | Component | Component for the cart | Only as a cart ingredient |
-| [Stable Handbook](stable-handbook) | Held | The in-game guide | Early, and keep a spare |
+| [Stable Handbook](stable-handbook) | Held | The in-game guide and your stamp collection | Early, and keep a spare |
+| [Western gear](western-gear) | Worn by you | Hat, poncho, chaps and boots. The full set makes your horse 10% faster | Once you find a Wrangler |
+| [Saddle Rack](western-gear#saddle-rack) | Block | Displays a saddle, and is the Wrangler's workstation | Decorating a stable, hiring a Wrangler |
+| [Bill of Sale](western-gear#bill-of-sale) | Bought | Claims a horse bought from a Wrangler | Buying a ready-made horse |
 
 ---
 
@@ -52,8 +61,8 @@ Upgraded Saddle ──┬── Chest / Ender Chest   (storage)
 
 Two shortcuts save a trip through the inventory screen:
 
-- **Right-click the horse** holding a [Stabilizer](horse-stabilizer) or a [Cart](horse-cart) and it goes straight on, as long as the horse wears an Upgraded Saddle and that slot is empty.
-- **Right-click a cart** with a Chest in hand to mount the chest in its bed, or with a hoe to fit a plough.
+- **Right-click the horse** holding a [Glidewing Harness](horse-stabilizer) or a [Cart](horse-cart) and it goes straight on, as long as the horse wears an Upgraded Saddle and that slot is empty.
+- **Right-click a cart** with a Chest in hand to mount the chest in its bed, or with a hoe or shovel to fit a plough.
 
 ## Taking gear off
 
@@ -69,12 +78,12 @@ Chests must be emptied before removal, because a loaded chest refuses to come of
 
 ## Config toggles
 
-Three gear pieces can be switched off entirely by a server admin: stabilizers, medkits, and hooves.
+Three gear pieces can be switched off entirely by a server admin: harnesses, medkits, and horseshoes.
 
-Disabled items don't vanish from the game. They drop into **dummy mode** and stay craftable as decorative models. Nothing fires in the world, but you can still build a display stable. See [Configuration](../configuration).
+Disabled items don't vanish from the game and stay craftable. Gear already on a horse stays put and still shows, it just stops working, and new pieces can't be fitted. See [Configuration](../configuration#turning-gear-off).
 
 ---
 
 ## Every recipe
 
-All nine crafts are collected on the [Recipes](../recipes) page with full grid layouts.
+Every craft, including the Saddle Rack and the dye recipes, is collected on the [Recipes](../recipes) page.

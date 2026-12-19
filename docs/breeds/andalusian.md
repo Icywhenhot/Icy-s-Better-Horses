@@ -17,34 +17,45 @@ An agile, strong Iberian breed with a thick mane, common across open meadows.
 
 ## Class: War
 
-Never spooks, never rears when struck, medkits last twice as long, hits hardest.
+Never spooks, never rears when struck, and a fitted medkit lasts 2x as long (2.5x at bond 40, 3x at bond 100). Hits hard.
 
-See [Breeds](index) for what every class shares.
+Chest: **3 rows**. Body size: **medium**, which decides how big its [mule](mules) foals come out.
 
-## Breed ability: Courage
+See [Breeds](index#what-each-class-shares) for what every class shares.
+
+## Breed ability: Guarded and Second Chance
 
 | Bond | Effect |
 |:---|:---|
-| 0 | rider takes reduced damage while mounted |
-| 40 | stronger reduction |
-| 100 | **Second Chance**: a killing blow is taken by the horse instead, which survives on one heart. Long cooldown. |
+| 0 | **Guarded**: the rider has Resistance I while mounted |
+| 40 | Resistance II |
+| 100 | **Second Chance**: a hit that would kill the rider is taken by the horse instead |
+
+Second Chance drops the horse to half a heart instead of killing you, then needs **2 minutes** before it can happen again. It doesn't stop damage that ignores invulnerability, like `/kill` or the void.
 
 ## Coats
 
-3 coats, each its own texture — these breeds don't use vanilla's coat and marking system.
+8 coats, each its own texture. Foals have their own versions of every coat.
 
 | Coat |
 |:---|
 | Bay |
 | Gray |
 | White |
+| Azabache |
+| Dark Bay |
+| Flaxen Chestnut |
+| Rose Grey |
+| Pearl |
+
+Name it **Gets Up, Silver Bullet, Slow Dancer and Valkyrie** with a name tag and it wears a one-off coat instead. See [Named coats](../named-coats).
 
 {: .note }
 > The handbook shows these as a live model you can page through. If a coat is added to the mod, it appears there without the page being edited.
 
 ## Where to find them
 
-Open meadows and light woodland:
+Meadows, flowers and open woodland:
 
 - Meadow
 - Cherry Grove

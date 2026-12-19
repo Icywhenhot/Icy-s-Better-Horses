@@ -17,13 +17,15 @@ Stocky and broad-chested, very fast over short distances. A reliable all-purpose
 
 ## Class: Race
 
-Fastest legs, fewest hearts, highest jump, softest charge.
+Fastest legs, fewest hearts, big jumps, softest charge. **Long Stride**: +5% speed with a rider at bond 40, +10% at bond 100.
 
-See [Breeds](index) for what every class shares.
+Chest: **3 rows**. Body size: **medium**, which decides how big its [mule](mules) foals come out.
+
+See [Breeds](index#what-each-class-shares) for what every class shares.
 
 ## Breed ability: Standstill Burst
 
-Come to a full stop for a second, then ask, and the Quarter is gone.
+Stand still for a second, then move off with a rider on board, and the Quarter is gone.
 
 | Bond | Effect |
 |:---|:---|
@@ -35,20 +37,27 @@ It gives you nothing on a long straight. On a course full of corners, gates and 
 
 ## Coats
 
-3 coats, each its own texture — these breeds don't use vanilla's coat and marking system.
+8 coats, each its own texture. Foals have their own versions of every coat.
 
 | Coat |
 |:---|
 | Brown |
 | Brown with Socks |
 | Light Brown |
+| Sorrel |
+| Dapple Grey |
+| Red Dun |
+| Liver Chestnut |
+| Grullo |
+
+Name it **Gets Up, Silver Bullet, Slow Dancer and Valkyrie** with a name tag and it wears a one-off coat instead. See [Named coats](../named-coats).
 
 {: .note }
 > The handbook shows these as a live model you can page through. If a coat is added to the mod, it appears there without the page being edited.
 
 ## Where to find them
 
-Wide grasslands:
+Open grass and savanna:
 
 - Plains
 - Sunflower Plains

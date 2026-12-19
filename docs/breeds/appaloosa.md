@@ -7,7 +7,7 @@ nav_order: 15
 # Appaloosa
 {: .no_toc }
 
-Known for its leopard-spot pattern, the only breed whose coat always carries dots. Tough and athletic.
+Known for its spotted coat. Tough and athletic, and the one to bring when there's livestock to move.
 {: .fs-5 .fw-300 }
 
 1. TOC
@@ -19,29 +19,33 @@ Known for its leopard-spot pattern, the only breed whose coat always carries dot
 
 Gains speed on roads: +10% at bond 0, +20% at 40, +50% at 100.
 
-See [Breeds](index) for what every class shares.
+Chest: **3 rows**. Body size: **medium**, which decides how big its [mule](mules) foals come out.
+
+See [Breeds](index#what-each-class-shares) for what every class shares.
 
 ## Breed ability: Stock Horse
 
 | Bond | Effect |
 |:---|:---|
-| 0 | night vision while ridden in the dark |
-| 40 | **herding**: livestock within **20 blocks** follow the horse with no food in hand |
-| 100 | **auto-feed**: with a chest equipped, it feeds animals within **12 blocks** from its own storage |
+| 0 | **Night Eyes**: night vision for the rider after dark |
+| 40 | **Herding**: livestock within **20 blocks** follow the horse with no food in hand |
+| 100 | **Feeding**: with a chest equipped, it feeds animals within **12 blocks** from its own storage |
+
+Livestock means cows, mooshrooms, sheep, pigs, goats, rabbits and chickens (the `icys-better-horses:livestock` tag).
 
 ### Herding
 
-Only works **while you are riding**. Animals path toward the horse at double their normal walking speed, re-targeting twice a second, so they keep up at a trot or a canter. They stop closing once they are within 5 blocks, and foals are left alone.
+Only works **while you are riding**. Animals path toward the horse at double their normal walking speed, re-targeting twice a second, so they keep up at a trot or a canter. They stop closing once they are within 5 blocks, and babies are left alone.
 
-It runs on its own once the horse reaches bond 40. If you want a horse to stop dragging a herd around, open the **command wheel** on it and pick **Herding** to pause it; that setting is per horse and sticks.
+If you want a horse to stop dragging a herd around, open the **command wheel** on it and pick **Herding** to pause it. That setting is per horse and sticks.
 
-### Auto-feed
+### Feeding
 
-Only grown animals that are **ready to breed** get fed. Foals are skipped, and so is any animal still on its post-breeding cooldown, so a pair that has just had a calf will not keep eating out of your saddlebags until the cooldown is up.
+Every 5 seconds it checks for grown animals that are **ready to breed** and feeds each one a food it accepts from the chest. Babies are skipped, and so is any animal still on its breeding cooldown, so a pair that just bred won't keep eating out of your saddlebags.
 
 ## Coats
 
-4 coats, each its own texture — these breeds don't use vanilla's coat and marking system.
+5 coats, each its own texture. Foals have their own versions of every coat.
 
 | Coat |
 |:---|
@@ -49,18 +53,21 @@ Only grown animals that are **ready to breed** get fed. Foals are skipped, and s
 | Brown |
 | Gray |
 | White |
+| Palomino |
+
+Name it **Gets Up, Silver Bullet, Slow Dancer and Valkyrie** with a name tag and it wears a one-off coat instead. See [Named coats](../named-coats).
 
 {: .note }
 > The handbook shows these as a live model you can page through. If a coat is added to the mod, it appears there without the page being edited.
 
 ## Where to find them
 
-Grassland and badlands edge:
+Grassland and dry uplands:
 
 - Plains
+- Sunflower Plains
 - Wooded Badlands
 - Savanna Plateau
-- Sunflower Plains
 
 {: .tip }
 > Hold an [Upgraded Saddle](../equipment/upgraded-saddle) and look at a wild horse to check its breed, gender, speed, and jump before you commit to taming it.

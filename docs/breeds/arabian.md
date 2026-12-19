@@ -17,36 +17,45 @@ Compact and hardy, bred for tough country. A strong choice for desert crossings 
 
 ## Class: Race
 
-Fastest legs, fewest hearts, highest jump, softest charge.
+Fastest legs, fewest hearts, big jumps, softest charge. **Long Stride**: +5% speed with a rider at bond 40, +10% at bond 100.
 
-See [Breeds](index) for what every class shares.
+Chest: **3 rows**. Body size: **small**, which decides how big its [mule](mules) foals come out.
+
+See [Breeds](index#what-each-class-shares) for what every class shares.
 
 ## Breed ability: Endurance
 
-Keep moving and the Arabian keeps building, a little every second. Stop and it bleeds back down at 2% a second.
+Keep moving with a rider on and the Arabian keeps building, a little every tick. Stop and it bleeds back down at 2% a second.
 
 | Bond | Effect |
 |:---|:---|
-| 0 | up to +10%, reached at 20s |
-| 40 | up to +20%, reached at 20s |
-| 100 | up to +20%, reached at 12s, with a 2s grace before it decays |
+| 0 | up to +10%, reached after 20s of moving |
+| 40 | up to +20%, reached after 20s |
+| 100 | up to +20%, reached after 12s, and a 2s stop doesn't start the decay |
 
 No burst, ever. It just quietly beats everything on a long enough road.
 
 ## Coats
 
+8 coats, each its own texture. Foals have their own versions of every coat.
+
 | Coat |
 |:---|
-| Gray |
-| Gray + White |
-| White |
-| Chestnut |
 | Brown |
 | Black |
+| Chestnut |
+| Silver Grey |
+| Rabicano |
+| Sabino Chestnut |
+| Wild Bay |
+| Bloody Shoulder |
+
+{: .note }
+> The handbook shows these as a live model you can page through. If a coat is added to the mod, it appears there without the page being edited.
 
 ## Where to find them
 
-Hot and arid biomes:
+Hot, dry country:
 
 - Desert
 - Badlands

@@ -6,6 +6,9 @@ nav_order: 3
 # Ownership & bonding
 {: .no_toc }
 
+Taming makes a horse yours. Bond is how it comes to trust you.
+{: .fs-5 .fw-300 }
+
 1. TOC
 {:toc}
 
@@ -13,9 +16,26 @@ nav_order: 3
 
 ## Claiming a horse
 
-Tame a horse the vanilla way and it becomes **owned** by you the moment taming completes. There's no separate claiming step. Ownership is what switches on the rest of the mod for that horse.
+Tame a horse the vanilla way and it becomes **owned** by you the moment taming completes. There's no separate claiming step. You'll see *"You've bonded with this horse!"* (or donkey, or mule), and ownership switches on the rest of the mod for that animal.
 
-An owned horse is registered to your account permanently. It shows up on your [horse roster](managing-your-horses) whether it's standing next to you, waiting at home, or in another dimension.
+There are three other ways to end up owning one:
+
+- **Breeding.** A foal is claimed automatically by a parent's owner standing within 16 blocks. See [Foals](#foals).
+- **Buying.** A [Wrangler](wrangler) sells a Bill of Sale for each horse in the yard. Use the bill on its horse and the horse is yours.
+- **Commands.** An operator can hand a horse to a player with [`/horse set`](commands).
+
+An owned horse stays registered to your account. It shows up on your [horse roster](managing-your-horses) whether it's next to you, waiting at home, or in another dimension.
+
+### How many horses you can own
+
+By default there's no limit. A server can cap it with `max_bonded_horses` in the [config](configuration#tuning). At the cap:
+
+- Taming another horse fails. The horse throws you and you see *"You can't bond with any more horses. Disown one to make room."*
+- A Bill of Sale won't work, and you keep the bill.
+- Foals you breed are born untamed.
+- You can't summon a fallen horse back from the roster.
+
+Disown one from the [roster](managing-your-horses#disown) to make room.
 
 ## Owner-only riding
 
@@ -33,7 +53,7 @@ The same protection covers the horse's inventory and its saddle:
 | Ride as a **second** rider | Allowed, but only while an allowed rider is already in the saddle |
 
 {: .note }
-> Running a shared stable? Set `horse_exclusivity` to `no` in the config and any player can ride any owned horse. See [Configuration](configuration).
+> Running a shared stable? Set `horse_exclusivity` to off in the config and any player can ride any owned horse. See [Configuration](configuration).
 
 ### Letting a friend ride
 
@@ -43,85 +63,143 @@ You don't have to choose between "nobody" and "everybody". Trust a specific play
 /horse trust Alex
 ```
 
-Trust is granted per player, so it covers horses you tame later too, and `/horse untrust` takes it back — bucking them off if they happen to be riding at the time. It's a riding permission only: a trusted friend still can't open your horse's gear, shear its saddle, or disown it. See [Commands](commands) for the full breakdown.
+Trust is granted per player, so it covers horses you tame later too. `/horse untrust` takes it back and bucks them off if they're riding at the time, and `/horse trusted` lists who you trust. A trusted friend is treated as you are: they can ride, open the gear screen, use the saddlebags and a cart's chest, shear the saddle and give commands. The one thing they can't do is disown the horse. See [Commands](commands#what-trust-actually-allows).
 
 ---
 
 ## The bond system
 
-Every owned horse tracks a **bond** value from **0 to 100**. Bond is saved with the horse and persists across sessions.
+Every owned horse tracks a **bond** value from **0 to 100**. Bond is saved with the horse and survives restarts, whistling and revival (revival costs some, see [Bringing a horse back](managing-your-horses#bringing-a-horse-back)).
 
 ### Gaining bond
 
-| Source | Amount | Notes |
+Most sources only count for the owner: a trusted friend riding your horse adds nothing. The name tag and the brush are the exceptions, and work whoever uses them.
+
+| Source | Bond | Limit |
 |:---|:---|:---|
-| Proximity to the owner | **+1 per minute** | Owner must be within **10 blocks**, in the same dimension |
-| Name Tag | **+10** | Once per horse; a second name tag gives nothing |
-| Golden Apple | **+2** | Repeatable, and also triggers breeding |
+| Standing near your horse | **+1** per minute | Within **10 blocks**, same dimension |
+| Riding it | **+1** per 1,000 blocks | Distance counts while you're on it, in any seat. Swimming and teleports don't count. |
+| Big jumps | **+1** per 10 big jumps | Up to **2** bond a day. You must be steering, charge the jump nearly full, and rise at least 2 blocks. |
+| Mounted kills | **+1** per hostile mob you kill while riding it | Up to **3** a day |
+| Saving it | **+2** when you kill a mob that hurt your horse in the last 5 seconds | Up to **2** a day |
+| Name Tag | **+10** | Once per horse. The first time you name it counts. |
+| Golden Apple | **+2** | Once every **5 minutes**. It still feeds and breeds the horse in between. |
+| Favourite treat | **+1** | Once every **5 minutes**. See [Favourite treat](#favourite-treat). |
+| Brush | **+1** | Right-click with a vanilla Brush, once every **5 minutes** per horse |
 
-Passive gain ticks once a minute on the server for every owned horse whose owner is nearby, so a horse parked next to your base while you build gains bond the whole time. Going from 0 to 100 on proximity alone takes about **100 minutes**; a name tag and a handful of golden apples cut that down.
+"A day" is one Minecraft day, and every horse keeps its own count.
 
-{: .warning }
-> Bond resets to **0** if the horse loses its owner. Disowning a horse from the roster discards it for good.
+Standing near the horse is the steady trickle: about **100 minutes** from 0 to 100 on its own. Riding, a name tag and the odd golden apple or brushing cut that down a lot.
+
+Some breeds bond at a different rate. A [Morgan](breeds/morgan) bonds 1.5 times as fast from every source, and twice as fast from bond 40. The wild breeds (Giganteus, Przewalski's horse and Tarpan) bond at **half** speed.
+
+{: .tip }
+> Both passive numbers, the amount and the interval, are in the [config](configuration#tuning). Everything else in this table, from the 1,000 blocks to the daily caps, is in `bond.json` and can be changed with a [datapack](datapack-tuning).
+
+### Losing bond
+
+| Cause | Bond |
+|:---|:---|
+| Hitting your own horse while you're not riding it | **-2** per hit |
+| Summoning it back after it dies | **-20** by default (`revive_bond_loss`) |
+| Disowning it | Drops to **0** |
+
+### Favourite treat
+
+Every horse secretly loves one food. It's picked at random from wheat, sugar, apples, golden carrots and the snack list below. Feed your horse a food it likes and, if it's the favourite, it eats it, you gain bond, and the **Treat** row on the [Horse Info screen](horse-info-screen) stops showing **???**. After that you know what to carry.
+
+Zombie horses always prefer rotten flesh.
+
+### Snacks
+
+Horses eat more than vanilla lets them. **Carrots, potatoes, beetroot, melon slices, sweet berries, glow berries** and **sugar cane** all heal a hurt horse, grow a foal, and make a wild horse easier to tame. On their own they don't give bond, unless one happens to be the favourite treat. The list is the `icys-better-horses:horse_snacks` item tag, so a datapack can add more.
+
+Hold any food a horse likes within 8 blocks of it and it turns to watch you and tilts its head, begging.
 
 ### What bond gives you
 
-Bond is banded into five tiers. Every full 20 points adds **+15%** to both movement speed and jump strength, applied as a multiplier on the horse's base stats:
+Every full 20 points adds **+15%** to both movement speed and jump strength, applied to the horse's base stats:
 
-| Bond | Tier | Speed & jump bonus |
-|:---:|:---:|:---:|
-| 0–19 | 0 | None |
-| 20–39 | 1 | +15% |
-| 40–59 | 2 | +30% |
-| 60–79 | 3 | +45% |
-| 80–99 | 4 | +60% |
-| 100 | 5 | **+75%** |
+| Bond | Speed & jump bonus |
+|:---:|:---:|
+| 0-19 | None |
+| 20-39 | +15% |
+| 40-59 | +30% |
+| 60-79 | +45% |
+| 80-99 | +60% |
+| 100 | **+75%** |
 
-Because the bonus is a percentage of the horse's own base stats, a fast horse gains more raw speed from bonding than a slow one. A well-bred [Thoroughbred](breeds/thoroughbred) at 100 bond is dramatically quicker than a bonded draft horse.
+Because the bonus is a percentage of the horse's own stats, a fast horse gains more raw speed from bonding than a slow one. A well-bred [Thoroughbred](breeds/thoroughbred) at 100 bond is far quicker than a bonded draft horse.
 
-The mod's ceilings, shown as full bars on the [Horse Info screen](horse-info-screen):
+### Ability tiers
 
-| Stat | Maximum |
-|:---|:---|
-| Speed | 26.2 blocks/second |
-| Jump | 9.7 blocks |
-| Health | 50 HP |
+Separately from the stat bonus, bond has three **ability tiers**:
 
-Each ceiling is the best any class can reach, so no single horse hits all three. Speed and jump belong to a fully bonded [Race](breeds/index) horse; the 50 HP belongs to a [Draft](breeds/index) horse, which will never get near the speed bar.
+| Bond | Tier | What changes |
+|:---:|:---:|:---|
+| 0-39 | Starting | The breed's starting abilities work |
+| 40-99 | Earned trust | Stronger class and breed abilities. A loose horse will defend you. It spooks less. |
+| 100 | Full bond | The breed's final abilities, and spooking at its lowest |
+
+Each breed's page lists what unlocks at 40 and 100. Wild breeds also have a habit of bucking their rider off: now and then below bond 40, rarely from 40, and never at 100.
 
 {: .tip }
-> Hitting 100 bond earns the **Ride or Die** advancement, and riding at 25 blocks/second earns **Built Different**. See [Advancements](advancements).
+> Hitting 100 bond earns the **Ride or Die** advancement. See [Advancements](advancements).
+
+### The stat ceilings
+
+The [Horse Info screen](horse-info-screen) draws each stat as a bar that fills toward the best any horse in the mod can reach:
+
+| Stat | Full bar |
+|:---|:---|
+| Speed | 29.75 blocks/second |
+| Jump | 16.45 blocks |
+| Health | 60 HP |
+
+No single horse hits all three. The speed bar belongs to a fully bonded skeleton horse, the jump bar to a fully bonded Race horse or mule, and the health bar to a Giganteus. A datapack that changes the stat ranges moves the ceilings with it.
+
+---
+
+## Foals
+
+When two horses breed, the foal is claimed by the first parent's owner who is standing within **16 blocks** of it and has room under the [ownership limit](#how-many-horses-you-can-own). Nobody close enough means an untamed foal.
+
+A claimed foal starts with the **average of both parents' bond**, rounded down and capped at **50**. Parents at 100 and 40 give a foal at 50.
+
+### Gelding
+
+With `gelding` on in the config, the owner can neuter an adult horse: **sneak and use Shears on it twice** within 3 seconds. The first use asks you to confirm. Afterwards a stallion shows as a **Gelding** and a mare as a **Spayed Mare**, and it can never breed again. It can't be undone.
+
+It doesn't touch bond or stats. It's for selling or giving away a horse without handing over the bloodline. Mules and undead horses can't be gelded, and neither can foals. See [Genetics & breeding](genetics).
+
+---
+
+## When your horse dies
+
+If you're online, you get the horse's death message in chat, the same line vanilla prints for a player, such as *"Comet was slain by Zombie"*. It needs the `showDeathMessages` game rule on, and the server can turn it off with `horse_death_message` in the [config](configuration).
+
+The horse isn't gone. It stays on your roster as **Fallen** and can be [summoned back](managing-your-horses#bringing-a-horse-back).
 
 ---
 
 ## Whistling for your horse
 
-Press <kbd>P</kbd> (the Horse Whistle key) and your **active** horse responds. What happens depends on distance:
-
-| Distance | Behaviour |
-|:---|:---|
-| Within 32 blocks | The horse switches to **Follow** and walks to you |
-| Beyond 32 blocks | The horse **teleports** to you |
-
-While you're already mounted, <kbd>P</kbd> opens the [Horse Info screen](horse-info-screen) instead of whistling.
+Press <kbd>P</kbd> (the Horse Whistle key) on foot and one horse responds: your **active** horse if you've picked one, otherwise the horse you rode last, otherwise your nearest. Full details are on [Managing your horses](managing-your-horses#the-whistle).
 
 {: .warning }
-> **A horse at bond 0 will not answer.** Whistling is a bonded behaviour, not a taming perk, so a horse you tamed a minute ago ignores you and tells you why:
+> **A horse at bond 0 will not answer.** A horse you tamed a minute ago ignores you and tells you why:
 >
 > > Build some bond with this horse before it will answer your whistle.
 >
-> One point of bond is enough. Stand near it for a minute, or hand it a name tag, and the whistle starts working.
-
-The whistle also works in reverse during a fight. If any horse you own is fighting or bolting, <kbd>P</kbd> calls all of them off instead of summoning anything. See [Combat](combat#the-whistle).
-
-Which horse answers is set from the [roster](managing-your-horses) using **Set Active**. If you own a dozen horses, the active one is the one that comes when you whistle.
+> One point of bond is enough. Stand near it for a minute or hand it a name tag.
 
 ---
 
 ## Related pages
 
 - [Commands](commands): trusting other players with your horses
-- [Command wheel](command-wheel): follow, stay, wander, and home commands
-- [Managing your horses](managing-your-horses): the roster screen
-- [Horse Info screen](horse-info-screen): reading a horse's stats
+- [Command wheel](command-wheel): follow, stay, wander and home commands
+- [Managing your horses](managing-your-horses): the roster and the whistle
+- [Horse Info screen](horse-info-screen): reading a horse's stats and treat
 - [Genetics & breeding](genetics): passing traits to foals
+- [Datapack tuning](datapack-tuning): changing the bond numbers

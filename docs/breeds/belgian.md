@@ -7,7 +7,7 @@ nav_order: 9
 # Belgian
 {: .no_toc }
 
-Belgium's powerful draft breed, best known for a creamy chestnut coat with a flaxen mane. Pound for pound the strongest here.
+Belgium's powerful draft breed, best known for a sorrel coat with a flaxen mane. Pound for pound the strongest here.
 {: .fs-5 .fw-300 }
 
 1. TOC
@@ -17,36 +17,50 @@ Belgium's powerful draft breed, best known for a creamy chestnut coat with a fla
 
 ## Class: Draft
 
-Slowest and toughest. Four rows of storage, a chest *and* two riders, no cart penalty, half spook chance.
+Slowest and toughest. Four rows of storage by default, a chest *and* a second rider, no cart penalty, pulls the large cart, resists knockback (60%, 75% at bond 40, 90% at bond 100), half the usual spook chance.
 
-See [Breeds](index) for what every class shares.
+Chest: **6 rows at every bond**. Body size: **large**, which decides how big its [mule](mules) foals come out.
+
+See [Breeds](index#what-each-class-shares) for what every class shares.
 
 ## Breed ability: The Storage Draft
 
 | Bond | Effect |
 |:---|:---|
-| 0 | **six rows** of storage, the largest chest in the mod |
-| 40 | seats **three riders**, provided no chest is equipped |
-| 100 | **Brick Break**: gallops a **3x3 hole** through weak blocks |
+| 0 | **six rows** of storage, the largest chest of any horse |
+| 40 | seats **three riders**, as long as no chest is equipped |
+| 100 | **Brick Break**: gallops a 3x3 hole through weak blocks. Off by default |
 
-At a gallop it punches a **three-wide, three-tall** hole, big enough to ride straight through. It costs the horse health, needs 30 seconds to recover, and only ever breaks blocks on the `horse_breakable` tag: cobblestone, bricks, mud bricks, packed mud, dirt, coarse dirt, gravel, sand, terracotta, glass, snow blocks, hay bales, pumpkins and melons. Stone, deepslate, wood and ore are safe.
+### Brick Break
 
-It is **off by default**. Set `belgian_brick` to `yes` under `abilities.breed` in the config, or tick **Brick Break** under Breed abilities in the Mod Menu screen. See [Configuration](../configuration#ability-toggles).
+At a gallop with a rider on board, running into a wall of breakable blocks **three tall** punches a **three-wide, three-tall** hole you can ride through. The horse takes 2 hearts of damage, and it needs **30 seconds** before it can do it again. Walking into a wall does nothing; you need real speed when you reach it.
 
-You also need bond 100 and enough speed. Walking into a wall does nothing; you have to be at a gallop when you reach it.
+Only blocks in the `icys-better-horses:horse_breakable` tag break: cobblestone, mossy cobblestone, cobblestone walls, bricks, mud bricks, packed mud, dirt, coarse dirt, gravel, sand, red sand, terracotta, glass, glass panes, snow blocks, hay bales, pumpkins, melons, and **wood**: planks, logs, wooden fences, fence gates, slabs, stairs, doors, trapdoors, pressure plates and buttons. Stone, deepslate and ore are safe. It won't break blocks in spawn protection or claims you can't edit.
+
+It is **off by default**. Turn on `belgian_brick` under `abilities.breed` in the config, or tick **Brick Break** under Breed abilities in the Mod Menu screen. See [Configuration](../configuration).
 
 ## Coats
 
+9 coats, each its own texture. Foals have their own versions of every coat.
+
 | Coat |
 |:---|
-| Chestnut |
-| Chestnut + White |
-| Creamy |
-| Creamy + White |
+| Black |
+| Flaxen Sorrel |
+| Dark Sorrel |
+| Mahogany Bay |
+| Mealy Sorrel |
+| Bay Roan |
+| Sabino |
+| Dapple Sorrel |
+| Smoky Black |
+
+{: .note }
+> The handbook shows these as a live model you can page through. If a coat is added to the mod, it appears there without the page being edited.
 
 ## Where to find them
 
-Cool northern forests:
+Conifer and mixed forest:
 
 - Taiga
 - Old Growth Spruce Taiga
