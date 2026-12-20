@@ -1,60 +1,47 @@
 # Icy's Better Horses
 
-A Fabric mod for Minecraft 1.21.1 that turns horses from an early-game novelty into long-term companions: ownership and bonding, fifteen real breeds, dedicated tack, carts, and a stack of riding improvements.
+A Fabric mod for Minecraft 1.21.1 that turns horses from an early-game novelty into long-term companions: ownership and bonding, fifteen real breeds, dedicated tack, carts, and a stack of riding fixes.
 
-**📖 [Read the wiki](https://icywhenhot.github.io/Icy-s-Better-Horses/)** for full documentation of the mod's systems, items, breeds, and configuration.
+**📖 [Read the wiki](https://icywhenhot.github.io/Icy-s-Better-Horses/)** for full documentation of every system, item, breed, and config option.
 
 ---
 
 ## Features
 
-- **Ownership & bonding**: taming claims a horse as yours, with bond progression that improves its performance.
-- **Fifteen breeds**: breed-specific coats, biome spawning, gender, mixed-breed foals, and inherited stats.
-- **Command wheel**: order a horse to follow, stay, wander, return home, or use supported abilities.
-- **Horse roster**: manage owned horses, whistle for them, send them home, set an active horse, or disown them.
-- **Upgraded Saddle**: unlocks dedicated gear slots for storage, hooves, medkits, and stabilizers.
-- **Horse carts**: tow configurable carts with passenger, cargo, and plough support.
-- **Riding improvements**: gait controls, free look, leaf passthrough, water handling, step-height changes, multi-riding, and more.
-- **Stable Handbook**: an in-game Modonomicon guide covering the mod's systems.
+- **Ownership & bonding**: taming claims a horse as yours. Bond grows 0–100 and adds up to **+75%** speed and jump.
+- **Fifteen breeds**: real breeds with their own coat palettes and biome ranges, plus gender, mixed-breed foals, and stat inheritance.
+- **Command wheel**: a radial menu to make a horse follow, stay, wander, or return to a saved home.
+- **Horse roster**: a screen listing every horse you own, so you can whistle it, send it home, or disown it from anywhere.
+- **Upgraded Saddle**: unlocks four gear slots for a chest, hooves, medkit, and stabilizer.
+- **Horse carts**: a four-seat cart your horse tows, with an optional double chest of cargo.
+- **Riding improvements**: auto-ride, free look, leaf passthrough, water floating, higher step height, and two riders per horse.
+- **Stable Handbook**: an in-game guide covering all of it.
+
+Full detail on each: **[the wiki](https://icywhenhot.github.io/Icy-s-Better-Horses/)**.
 
 ## Requirements
 
 | | |
 |:---|:---|
 | Minecraft | 1.21.1 |
-| Loader | Fabric Loader 0.16.14+ |
+| Loader | Fabric 0.19.3+ |
 | Java | 21 or newer |
-| Required | Fabric API 0.116.15+1.21.1, GeckoLib 4.7.5.1+, Modonomicon 1.120.4+ |
-| Optional | Mod Menu 11.0.3+, Cloth Config 15.0.140+ |
+| Required | Fabric API, Icy's Lib 1.2.0+ |
+| Optional | Mod Menu + Cloth Config, for the in-game settings screen |
 
 ## Configuration
 
-Server and client options are stored in `config/icys-better-horses.json`. The configuration covers feature toggles, horse abilities, balance/spawn tuning, and HUD placement. Mod Menu and Cloth Config provide the optional in-game settings screen.
+Five toggles in `config/icys-better-horses.json` let a server disable stabilizers, medkits, hooves, owner-only riding, or multi-riding. See [Configuration](https://icywhenhot.github.io/Icy-s-Better-Horses/configuration).
 
 ## Building
 
-Install JDK 21, then run:
-
 ```bash
-./gradlew clean build
+./gradlew build
 ```
 
-On Windows PowerShell:
+The jar lands in `build/libs/`. For IDE setup see the [Fabric documentation](https://docs.fabricmc.net/).
 
-```powershell
-.\gradlew.bat clean build
-```
-
-The built mod and sources JAR are written to `build/libs/`. The project uses Fabric Loom 1.10.5 and official Mojang mappings.
-
-For development runs:
-
-```bash
-./gradlew runClient
-./gradlew runServer
-```
-
-This branch targets **Minecraft 1.21.1 Fabric** and carries the 2.0.6 feature set in its 1.21.1-compatible implementation.
+The repository keeps a branch per Minecraft version; this one is **`1.21.1-fab`**.
 
 ## License
 
