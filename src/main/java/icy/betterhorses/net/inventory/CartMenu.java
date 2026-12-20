@@ -21,6 +21,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -251,8 +252,7 @@ public class CartMenu extends AbstractContainerMenu {
         }
 
         private boolean open() {
-            return cart != null && cart.hasChest()
-                    && this.getContainerSlot() % CartType.CHEST_COLUMNS < type().chestColumns();
+            return cart != null && cart.cargoColumnOpen(this.getContainerSlot() % CartType.CHEST_COLUMNS);
         }
 
         @Override
@@ -288,14 +288,31 @@ public class CartMenu extends AbstractContainerMenu {
             if (!this.offered()) {
                 return false;
             }
-            return this.kind == CartType.Attachment.CHEST
-                    ? GearSlot.isStorageChest(stack) && !cart.hasChest()
-                    : (stack.is(ItemTags.HOES) || stack.is(ItemTags.SHOVELS)) && !cart.hasPlough();
+            if (this.hasItem()) {
+                return false;
+            }
+            return switch (this.kind) {
+                case CHEST -> GearSlot.isStorageChest(stack) && !cart.hasChest()
+                        && (!type().isCoach() || cart.fitted(HorseCartEntity.FIT_BED));
+                case PLOUGH -> (stack.is(ItemTags.HOES) || stack.is(ItemTags.SHOVELS)) && !cart.hasPlough();
+                case BED -> stack.is(ItemTags.BEDS);
+                case LEFT -> GearSlot.isStorageChest(stack) || stack.is(Items.FURNACE);
+                case RIGHT -> GearSlot.isStorageChest(stack) || stack.is(Items.CRAFTING_TABLE);
+            };
         }
 
         @Override
         public boolean mayPickup(Player player) {
-            return this.kind != CartType.Attachment.CHEST || chestEmpty();
+            if (cart == null) {
+                return false;
+            }
+            return switch (this.kind) {
+                case CHEST -> chestEmpty();
+                case BED -> !cart.hasChest();
+                case LEFT -> !cart.fitted(HorseCartEntity.FIT_LEFT_CHEST) || cart.coachChestEmpty(true);
+                case RIGHT -> !cart.fitted(HorseCartEntity.FIT_RIGHT_CHEST) || cart.coachChestEmpty(false);
+                default -> true;
+            };
         }
 
         @Override
@@ -309,10 +326,32 @@ public class CartMenu extends AbstractContainerMenu {
         }
 
         @Override
-        public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+        public @Nullable Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+            if (this.ghost() != null) {
+                return null;
+            }
+            boolean flip = (System.currentTimeMillis() / 1000L) % 2L == 0L;
             return Pair.of(InventoryMenu.BLOCK_ATLAS,
-                    this.kind == CartType.Attachment.CHEST ? EMPTY_CHEST
-                            : (System.currentTimeMillis() / 1000L) % 2L == 0L ? EMPTY_HOE : EMPTY_SHOVEL);
+                    this.kind == CartType.Attachment.PLOUGH ? (flip ? EMPTY_HOE : EMPTY_SHOVEL) : EMPTY_CHEST);
+        }
+
+        public boolean locked() {
+            return this.kind == CartType.Attachment.CHEST && type().isCoach() && !this.hasItem()
+                    && cart != null && !cart.fitted(HorseCartEntity.FIT_BED);
+        }
+
+        public @Nullable ItemStack ghost() {
+            if (!type().isCoach() || this.hasItem()) {
+                return null;
+            }
+            boolean flip = (System.currentTimeMillis() / 1000L) % 2L == 0L;
+            return switch (this.kind) {
+                case BED -> new ItemStack(Items.RED_BED);
+                case CHEST -> new ItemStack(Items.CHEST);
+                case LEFT -> new ItemStack(flip ? Items.CHEST : Items.FURNACE);
+                case RIGHT -> new ItemStack(flip ? Items.CHEST : Items.CRAFTING_TABLE);
+                default -> null;
+            };
         }
     }
 }

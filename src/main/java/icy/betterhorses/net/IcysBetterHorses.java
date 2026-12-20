@@ -88,6 +88,7 @@ public class IcysBetterHorses implements ModInitializer {
         BhBreedData.initializeBuiltIns();
         ModBlocks.init();
         ModEntities.init();
+        Wrangler.register();
         ModItems.init();
         ModItems.registerEggDispensing();
         ModSounds.init();
@@ -102,6 +103,7 @@ public class IcysBetterHorses implements ModInitializer {
         registerPackets();
         registerServerHandlers();
         registerJoinSync();
+        icy.betterhorses.net.feature.HorseCombat.register();
         registerEntityTracking();
         registerTickEvents();
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register(IcysBetterHorses::onLivingDeath);
@@ -442,6 +444,9 @@ public class IcysBetterHorses implements ModInitializer {
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
             if (entity instanceof AbstractHorse horse) {
                 HorseTracker.unregister(horse);
+            }
+            if (entity instanceof HorseCartEntity cart) {
+                cart.onUnload(world);
             }
         });
     }

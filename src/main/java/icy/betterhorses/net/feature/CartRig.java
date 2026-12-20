@@ -58,7 +58,7 @@ public final class CartRig implements HorseFeature {
         }
 
         boolean wantsCart = data.bh_hasCartGear();
-        boolean hasCart = cart != null && cart.isAlive() && !cart.isRemoved();
+        boolean hasCart = cart != null && cart.level() == level && cart.isAlive() && !cart.isRemoved();
 
         if (!wantsCart) {
             data.bh_dropCartChest();

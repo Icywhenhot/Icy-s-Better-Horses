@@ -27,12 +27,17 @@ public final class BhHorseSpawnRules {
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 BhHorseSpawnRules::checkHorseSpawnRules);
-        for (EntityType<? extends AbstractHorse> wild : List.of(ModEntities.GIGANTEUS_HORSE,
-                ModEntities.PRZEWALSKI_HORSE, ModEntities.TARPAN_HORSE)) {
-            SpawnPlacementsAccessor.bh_getDataByType().remove(wild);
-            SpawnPlacementsAccessor.bh_callRegister(wild, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    (type, level, reason, pos, random) -> checkHorseGroundRules(level, reason, pos));
-        }
+        wild(ModEntities.GIGANTEUS_HORSE, HorseBreed.GIGANTEUS);
+        wild(ModEntities.PRZEWALSKI_HORSE, HorseBreed.PRZEWALSKI);
+        wild(ModEntities.TARPAN_HORSE, HorseBreed.TARPAN);
+    }
+
+    private static void wild(EntityType<? extends AbstractHorse> type, HorseBreed breed) {
+        SpawnPlacementsAccessor.bh_getDataByType().remove(type);
+        SpawnPlacementsAccessor.bh_callRegister(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (t, level, reason, pos, random) -> (breed.spawns()
+                        || reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION)
+                        && checkHorseGroundRules(level, reason, pos));
     }
 
     public static boolean appliesTo(EntityType<?> type) {

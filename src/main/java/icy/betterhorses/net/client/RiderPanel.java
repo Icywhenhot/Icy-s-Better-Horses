@@ -186,7 +186,7 @@ public final class RiderPanel {
             gfx.pose().translate(this.getX() + ICON_W / 2.0F, this.getY() + ICON_H / 2.0F, 0.0F);
             gfx.pose().scale(scale, scale, 1.0F);
             gfx.pose().translate(-ICON_W / 2.0F, -ICON_H / 2.0F, 0.0F);
-            if (this.showing) {
+            if (this.showing != BhConfig.switcherShowsDestination()) {
                 PlayerFaceRenderer.draw(gfx, Minecraft.getInstance().player.getSkin(),
                         0, (ICON_H - FACE_SIZE) / 2, FACE_SIZE);
             } else {

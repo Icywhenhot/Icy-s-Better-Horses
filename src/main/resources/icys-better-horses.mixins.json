@@ -58,7 +58,22 @@
     "ItemEntityAccessor",
     "ProjectileImpactMixin",
     "AbstractArrowAccessor",
-    "ShovelItemAccessor"
+    "ShovelItemAccessor",
+    "StagecoachSpeedMixin",
+    "StagecoachCollisionMixin",
+    "StagecoachHorseMixin",
+    "CoachBedMixin",
+    "CoachFurnaceResultMixin",
+    "RiderControlMixin",
+    "ForSaleMixin",
+    "MobForSaleMixin",
+    "PatrolSpawnerMixin",
+    "StructureTemplatePoolAccessor",
+    "WranglerVillagerMixin",
+    "RaidMixin",
+    "ProjectileMixin",
+    "MobAccessor",
+    "RunAroundLikeCrazyGoalMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessor",
@@ -78,7 +93,13 @@
     "MountFacingMixin",
     "SiegeTowRenderMixin",
     "KeyboardInputMixin",
-    "KeyMappingShareMixin"
+    "KeyMappingShareMixin",
+    "StagecoachWeatherMixin",
+    "StagecoachSplashMixin",
+    "EntityRenderDispatcherWranglerMixin",
+    "EntityRenderersMixin",
+    "HandbookTextMixin",
+    "GuiGraphicsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
