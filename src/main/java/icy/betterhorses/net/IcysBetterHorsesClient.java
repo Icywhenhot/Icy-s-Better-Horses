@@ -5,10 +5,13 @@ import icy.betterhorses.net.client.ClientHorseRoster;
 import icy.betterhorses.net.client.ClientTrustCache;
 import icy.betterhorses.net.client.HorseGearController;
 import icy.betterhorses.net.client.HorseInfoScreen;
+import icy.betterhorses.net.client.StagecoachCarry;
 import icy.betterhorses.net.client.HorseRosterScreen;
 import icy.betterhorses.net.client.HorseStabilizerSoundController;
 import icy.betterhorses.net.client.RadialMenuScreen;
+import icy.betterhorses.net.client.render.BanditRenderer;
 import icy.betterhorses.net.client.render.BhModelLayers;
+import icy.betterhorses.net.client.render.CowboyGearRenderer;
 import icy.betterhorses.net.client.render.BhJumpClips;
 import icy.betterhorses.net.client.render.BhBreedCarpets;
 import icy.betterhorses.net.client.render.BhNamedCoats;
@@ -131,11 +134,13 @@ public class IcysBetterHorsesClient {
         modEventBus.addListener(this::registerKeyMappings);
         modEventBus.addListener(this::registerRenderers);
         modEventBus.addListener(BhModelLayers::register);
+        modEventBus.addListener(CowboyGearRenderer::register);
         modEventBus.addListener(this::registerMenuScreens);
         modEventBus.addListener(this::registerClientHandlers);
         modEventBus.addListener(this::registerReloadListeners);
         modEventBus.addListener(BhHudLayers::register);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> StagecoachCarry.tick(Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, HorseDriveInput::onInputUpdate);
         NeoForge.EVENT_BUS.addListener(this::onLogin);
         NeoForge.EVENT_BUS.addListener(this::onDisconnect);
@@ -253,6 +258,7 @@ public class IcysBetterHorsesClient {
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.HORSE_CART, HorseCartRenderer::new);
+        event.registerEntityRenderer(ModEntities.BANDIT, BanditRenderer::new);
         event.registerEntityRenderer(ModEntities.LARGE_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
                 BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));

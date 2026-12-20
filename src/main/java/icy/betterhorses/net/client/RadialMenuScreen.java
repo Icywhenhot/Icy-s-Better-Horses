@@ -1,5 +1,6 @@
 package icy.betterhorses.net.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.registry.BhRegistries;
 import icy.betterhorses.net.network.RadialCommandPayload;
@@ -310,7 +311,7 @@ public class RadialMenuScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             int index = pick(event.x(), event.y(), width / 2, height / 2);
             if (index >= 0 && index < this.segmentCount) {
                 sendCommand(this.commands.get(index));

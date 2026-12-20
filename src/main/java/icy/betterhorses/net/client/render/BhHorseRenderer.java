@@ -3,6 +3,7 @@ package icy.betterhorses.net.client.render;
 import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.BhBreedHorse;
+import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.inventory.GearSlot;
 import icy.betterhorses.net.registry.BhContent;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -10,6 +11,8 @@ import net.minecraft.client.renderer.entity.AbstractHorseRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 
 import java.util.function.Function;
 
@@ -37,7 +40,7 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends AbstractHorseRender
 
         this.addLayer(BhTackLayer.<BhHorseRenderState, BhHorseModel>forItem(this,
                 models.apply(saddle), models.apply(saddleBaby),
-                state -> state.carpet == null ? state.saddle : null,
+                state -> state.carpet == null && !state.harnessed ? state.saddle : null,
                 textures::saddle));
 
         this.addLayer(new BhTackLayer<>(this, models.apply(carpet), models.apply(carpetBaby),
@@ -63,6 +66,12 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends AbstractHorseRender
         BhHorseshoes shoes = BhHorseshoes.of(body);
         BhHorseModel model = tackModels.apply(shoes.layer());
         this.addLayer(new BhTackLayer<>(this, model, model, state -> state.horseshoes ? shoes.texture() : null));
+        BhHarness harness = BhHarness.of(body);
+        if (harness == null) {
+            return;
+        }
+        BhHorseModel harnessModel = tackModels.apply(harness.layer());
+        this.addLayer(new BhTackLayer<>(this, harnessModel, harnessModel, state -> state.harnessed ? harness.texture() : null));
     }
 
     @Override
@@ -77,6 +86,8 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends AbstractHorseRender
         state.onGround = entity.onGround();
         state.horseshoes = !entity.isBaby() && BhConfig.hoovesEnabled()
                 && IHorseData.of(entity).bh_hasGear(GearSlot.HOOVES);
+        state.harnessed = !entity.isBaby()
+                && (IHorseData.of(entity).bh_hasCartGear() || HorseCartEntity.isPartner(entity));
         state.isPassenger = entity.isPassenger();
         state.coatTexture = BhNamedCoats.coat(entity);
         state.hurt = entity.hurtTime > 0 ? entity.hurtTime / 10.0F : 0.0F;
@@ -93,8 +104,25 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends AbstractHorseRender
 
         state.entityId = BhEquineGait.renderId(entity.getId());
 
+        followLead(entity, state, partialTick);
         gaitPose(entity, state);
         BhEquineGait.advanceFor(entity, state);
+    }
+
+    private static void followLead(AbstractHorse partner, BhHorseRenderState state, float partialTick) {
+        HorseCartEntity cart = HorseCartEntity.clientCoachOfPartner(partner);
+        AbstractHorse lead = cart == null ? null : cart.boundHorse();
+        if (lead == null) {
+            return;
+        }
+        float leadYaw = Mth.rotLerp(partialTick, lead.yBodyRotO, lead.yBodyRot);
+        Vec3 spot = lead.getPosition(partialTick).add(cart.partnerOffset(leadYaw));
+        state.x = spot.x;
+        state.y = spot.y;
+        state.z = spot.z;
+        state.bodyRot = leadYaw;
+        state.walkAnimationPos = lead.walkAnimation.position(partialTick);
+        state.walkAnimationSpeed = lead.walkAnimation.speed(partialTick);
     }
 
     protected void gaitPose(T entity, BhHorseRenderState state) {
