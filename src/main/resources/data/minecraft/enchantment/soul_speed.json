@@ -38,7 +38,7 @@
                 "condition": "minecraft:entity_properties",
                 "entity": "this",
                 "predicate": {
-                  "minecraft:vehicle": {}
+                  "vehicle": {}
                 }
               }
             },
@@ -56,7 +56,7 @@
                       "condition": "minecraft:entity_properties",
                       "entity": "this",
                       "predicate": {
-                        "minecraft:flags": {
+                        "flags": {
                           "is_flying": false
                         }
                       }
@@ -68,7 +68,7 @@
                           "condition": "minecraft:entity_properties",
                           "entity": "this",
                           "predicate": {
-                            "minecraft:movement_affected_by": {
+                            "movement_affected_by": {
                               "block": {
                                 "blocks": "#minecraft:soul_speed_blocks"
                               }
@@ -79,7 +79,7 @@
                           "condition": "minecraft:entity_properties",
                           "entity": "this",
                           "predicate": {
-                            "minecraft:flags": {
+                            "flags": {
                               "is_on_ground": false
                             }
                           }
@@ -99,10 +99,10 @@
                       "condition": "minecraft:entity_properties",
                       "entity": "this",
                       "predicate": {
-                        "minecraft:flags": {
+                        "flags": {
                           "is_flying": false
                         },
-                        "minecraft:movement_affected_by": {
+                        "movement_affected_by": {
                           "block": {
                             "blocks": "#minecraft:soul_speed_blocks"
                           }
@@ -135,10 +135,10 @@
               "condition": "minecraft:entity_properties",
               "entity": "this",
               "predicate": {
-                "minecraft:flags": {
+                "flags": {
                   "is_on_ground": true
                 },
-                "minecraft:movement_affected_by": {
+                "movement_affected_by": {
                   "block": {
                     "blocks": "#minecraft:soul_speed_blocks"
                   }
@@ -175,21 +175,21 @@
           "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "minecraft:flags": {
+            "flags": {
               "is_flying": false,
               "is_on_ground": true
             },
-            "minecraft:movement": {
+            "movement": {
               "horizontal_speed": {
                 "min": 9.999999747378752e-06
               }
             },
-            "minecraft:movement_affected_by": {
+            "movement_affected_by": {
               "block": {
                 "blocks": "#minecraft:soul_speed_blocks"
               }
             },
-            "minecraft:periodic_tick": 5
+            "periodic_tick": 5
           }
         }
       },
@@ -215,21 +215,21 @@
               "condition": "minecraft:entity_properties",
               "entity": "this",
               "predicate": {
-                "minecraft:flags": {
+                "flags": {
                   "is_flying": false,
                   "is_on_ground": true
                 },
-                "minecraft:movement": {
+                "movement": {
                   "horizontal_speed": {
                     "min": 9.999999747378752e-06
                   }
                 },
-                "minecraft:movement_affected_by": {
+                "movement_affected_by": {
                   "block": {
                     "blocks": "#minecraft:soul_speed_blocks"
                   }
                 },
-                "minecraft:periodic_tick": 5
+                "periodic_tick": 5
               }
             }
           ]
