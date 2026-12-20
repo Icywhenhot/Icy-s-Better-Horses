@@ -27,6 +27,17 @@ public final class BhHorseSpawnRules {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 BhHorseSpawnRules::checkHorseSpawnRules);
         IcysBetterHorses.LOGGER.info("[SPAWN_RULE_PATCH] Replaced HORSE spawn predicate (hadPrevious={})", previous != null);
+        wild(ModEntities.GIGANTEUS_HORSE, HorseBreed.GIGANTEUS);
+        wild(ModEntities.PRZEWALSKI_HORSE, HorseBreed.PRZEWALSKI);
+        wild(ModEntities.TARPAN_HORSE, HorseBreed.TARPAN);
+    }
+
+    private static void wild(EntityType<? extends AbstractHorse> type, HorseBreed breed) {
+        SpawnPlacementsAccessor.bh_getDataByType().remove(type);
+        SpawnPlacementsAccessor.bh_callRegister(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (t, level, reason, pos, random) -> (breed.spawns()
+                        || reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION)
+                        && checkHorseGroundRules(level, reason, pos));
     }
 
     public static boolean appliesTo(EntityType<?> type) {

@@ -3,8 +3,8 @@ package icy.betterhorses.net;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,6 +27,9 @@ public final class BhCriteria {
     public static final String TOP_SPEED = "top_speed";
     public static final String FOAL = "foal";
     public static final String MIXED_FOAL = "mixed_foal";
+    public static final String KILL_OWN_HORSE = "kill_own_horse";
+    public static final String BILL_OF_SALE = "bill_of_sale";
+    public static final String COACH_SLEEP = "coach_sleep";
     public static final String BREED_PREFIX = "breed/";
 
     public static final Milestone MILESTONE = new Milestone();
