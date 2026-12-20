@@ -8,7 +8,9 @@ import icy.betterhorses.net.client.HorseInfoScreen;
 import icy.betterhorses.net.client.HorseRosterScreen;
 import icy.betterhorses.net.client.HorseStabilizerSoundController;
 import icy.betterhorses.net.client.RadialMenuScreen;
+import icy.betterhorses.net.client.render.BanditRenderer;
 import icy.betterhorses.net.client.render.BhModelLayers;
+import icy.betterhorses.net.client.render.CowboyGearRenderer;
 import icy.betterhorses.net.client.render.BhJumpClips;
 import icy.betterhorses.net.client.render.BhBreedCarpets;
 import icy.betterhorses.net.client.render.BhNamedCoats;
@@ -54,6 +56,7 @@ import icy.betterhorses.net.network.TrustSyncPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import icy.betterhorses.net.client.StagecoachCarry;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -61,6 +64,8 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import icy.betterhorses.net.client.RiderPanel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.minecraft.ChatFormatting;
 import icy.betterhorses.net.client.BhHandbookPreview;
 import icy.betterhorses.net.client.BhHandbookNotes;
@@ -187,9 +192,12 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
         RiderPanel.register();
 
         EntityRendererRegistry.register(ModEntities.HORSE_CART, HorseCartRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BANDIT, BanditRenderer::new);
         MenuScreens.register(ModMenus.CART, CartScreen::new);
 
+        BlockRenderLayerMap.putBlock(ModBlocks.SADDLE_RACK, ChunkSectionLayer.CUTOUT);
         BhModelLayers.register();
+        CowboyGearRenderer.register();
         BhTackTextures.register();
         BhNamedCoats.register();
         BhBreedCarpets.register();
@@ -330,6 +338,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
+        ClientTickEvents.END_CLIENT_TICK.register(StagecoachCarry::tick);
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
             if (!id.getNamespace().equals(IcysBetterHorses.MOD_ID) || lines.isEmpty()) {
@@ -414,8 +423,12 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
         HorseStabilizerSoundController.tick(client);
         if (client.player == null || client.level == null) return;
 
+        boolean callClicked = false;
+        while (CALL_KEY.consumeClick()) {
+            callClicked = true;
+        }
         boolean callKeyDown = CALL_KEY.isDown();
-        if (callKeyDown && !callKeyWasDown) {
+        if ((callClicked || callKeyDown) && !callKeyWasDown) {
             if (bh_anyHorseRoused(client)) {
                 ClientPlayNetworking.send(new HorseRecallPayload());
             } else if (BhHorseKind.managed(client.player.getVehicle())
@@ -426,7 +439,6 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
             }
         }
         callKeyWasDown = callKeyDown;
-        while (CALL_KEY.consumeClick()) {}
 
         while (RADIAL_KEY.consumeClick()) {
             bh_tryOpenRadial(client);
