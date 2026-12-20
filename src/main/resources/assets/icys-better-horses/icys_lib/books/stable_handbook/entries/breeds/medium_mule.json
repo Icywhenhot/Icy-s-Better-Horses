@@ -1,0 +1,18 @@
+{
+  "row": "mule",
+  "sort": 10,
+  "stamps": "mules",
+  "icon": {
+    "texture": "portraits/medium_mule"
+  },
+  "portrait_item": "minecraft:mule_spawn_egg",
+  "build": 3,
+  "biomes": [
+    {
+      "item": "minecraft:horse_spawn_egg"
+    },
+    {
+      "item": "minecraft:donkey_spawn_egg"
+    }
+  ]
+}

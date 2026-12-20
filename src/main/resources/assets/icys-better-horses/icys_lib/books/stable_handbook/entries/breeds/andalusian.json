@@ -1,0 +1,28 @@
+{
+  "class": "war",
+  "sort": 1,
+  "stamps": "horses",
+  "icon": {
+    "texture": "portraits/andalusian"
+  },
+  "portrait_item": "icys-better-horses:andalusian_horse_spawn_egg",
+  "build": 3,
+  "biomes": [
+    {
+      "item": "minecraft:cornflower",
+      "name": "handbook.icys-better-horses.biome.meadow"
+    },
+    {
+      "item": "minecraft:cherry_sapling",
+      "name": "handbook.icys-better-horses.biome.cherry_grove"
+    },
+    {
+      "item": "minecraft:oak_sapling",
+      "name": "handbook.icys-better-horses.biome.forest"
+    },
+    {
+      "item": "minecraft:wheat",
+      "name": "handbook.icys-better-horses.biome.plains"
+    }
+  ]
+}

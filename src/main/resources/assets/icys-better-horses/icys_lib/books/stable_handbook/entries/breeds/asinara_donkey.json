@@ -1,0 +1,20 @@
+{
+  "row": "upper",
+  "sort": 1,
+  "stamps": "donkeys",
+  "icon": {
+    "texture": "portraits/asinara_donkey"
+  },
+  "portrait_item": "icys-better-horses:asinara_donkey_spawn_egg",
+  "build": 2,
+  "biomes": [
+    {
+      "item": "minecraft:cobblestone",
+      "name": "handbook.icys-better-horses.biome.stony_shore"
+    },
+    {
+      "item": "minecraft:acacia_sapling",
+      "name": "handbook.icys-better-horses.biome.windswept_savanna"
+    }
+  ]
+}
