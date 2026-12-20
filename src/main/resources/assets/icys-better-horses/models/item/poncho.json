@@ -1,0 +1,104 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "icys-better-horses:item/poncho_white"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.0
+      },
+      "model": "icys-better-horses:item/poncho_white"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.0625
+      },
+      "model": "icys-better-horses:item/poncho_orange"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.125
+      },
+      "model": "icys-better-horses:item/poncho_magenta"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.1875
+      },
+      "model": "icys-better-horses:item/poncho_light_blue"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.25
+      },
+      "model": "icys-better-horses:item/poncho_yellow"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.3125
+      },
+      "model": "icys-better-horses:item/poncho_lime"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.375
+      },
+      "model": "icys-better-horses:item/poncho_pink"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.4375
+      },
+      "model": "icys-better-horses:item/poncho_gray"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.5
+      },
+      "model": "icys-better-horses:item/poncho_light_gray"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.5625
+      },
+      "model": "icys-better-horses:item/poncho_cyan"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.625
+      },
+      "model": "icys-better-horses:item/poncho_purple"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.6875
+      },
+      "model": "icys-better-horses:item/poncho_blue"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.75
+      },
+      "model": "icys-better-horses:item/poncho_brown"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.8125
+      },
+      "model": "icys-better-horses:item/poncho_green"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.875
+      },
+      "model": "icys-better-horses:item/poncho_red"
+    },
+    {
+      "predicate": {
+        "icys-better-horses:poncho_color": 0.9375
+      },
+      "model": "icys-better-horses:item/poncho_black"
+    }
+  ]
+}
