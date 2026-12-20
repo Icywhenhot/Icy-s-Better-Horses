@@ -1,0 +1,125 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "icys-better-horses:poncho_color",
+    "cases": [
+      {
+        "when": "red",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_red"
+        }
+      },
+      {
+        "when": "yellow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_yellow"
+        }
+      },
+      {
+        "when": "green",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_green"
+        }
+      },
+      {
+        "when": "purple",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_purple"
+        }
+      },
+      {
+        "when": "white",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_white"
+        }
+      },
+      {
+        "when": "light_blue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_light_blue"
+        }
+      },
+      {
+        "when": "brown",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_brown"
+        }
+      },
+      {
+        "when": "orange",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_orange"
+        }
+      },
+      {
+        "when": "cyan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_cyan"
+        }
+      },
+      {
+        "when": "blue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_blue"
+        }
+      },
+      {
+        "when": "gray",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_gray"
+        }
+      },
+      {
+        "when": "light_gray",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_light_gray"
+        }
+      },
+      {
+        "when": "black",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_black"
+        }
+      },
+      {
+        "when": "lime",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_lime"
+        }
+      },
+      {
+        "when": "magenta",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_magenta"
+        }
+      },
+      {
+        "when": "pink",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/poncho_pink"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "icys-better-horses:item/poncho_red"
+    }
+  }
+}
