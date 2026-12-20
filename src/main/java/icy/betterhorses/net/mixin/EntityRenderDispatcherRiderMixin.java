@@ -11,7 +11,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import icy.betterhorses.net.ICoachSleeper;
+import icy.betterhorses.net.entity.BhBreedHorse;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,12 +33,40 @@ public abstract class EntityRenderDispatcherRiderMixin {
     @Unique private static final ArrayDeque<Boolean> BH_PUSHED = new ArrayDeque<>();
 
     @Inject(method = "render(Lnet/minecraft/world/entity/Entity;DDDFFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(DDD)V", ordinal = 0))
+    private void bh_partnerKeepsPlace(Entity entity, double x, double y, double z, float yaw, float partialTick,
+                                      PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, CallbackInfo ci) {
+        HorseCartEntity coach = entity instanceof BhBreedHorse horse ? HorseCartEntity.clientCoachOfPartner(horse) : null;
+        AbstractHorse lead = coach == null ? null : coach.boundHorse();
+        if (lead == null) {
+            return;
+        }
+        Vec3 shift = lead.getPosition(partialTick)
+                .add(coach.partnerOffset(Mth.rotLerp(partialTick, lead.yBodyRotO, lead.yBodyRot)))
+                .subtract(entity.getPosition(partialTick));
+        poseStack.translate(shift.x, shift.y, shift.z);
+    }
+
+    @Inject(method = "render(Lnet/minecraft/world/entity/Entity;DDDFFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;render(Lnet/minecraft/world/entity/Entity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
     private void bh_offsetRiderToSaddle(Entity rendered, double x, double y, double z, float yaw, float partialTicks,
                                         PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
                                         CallbackInfo ci) {
         if (!(rendered instanceof LivingEntity entity)) {
             BH_PUSHED.push(Boolean.FALSE);
+            return;
+        }
+        HorseCartEntity coach = entity.hasPose(Pose.SLEEPING) ? ((ICoachSleeper) entity).bh_sleepingCoach() : null;
+        if (coach != null) {
+            Vec3 spot = coach.renderBed(partialTicks, new Vec3(0.0D, entity.getScale() * 2.0D / 16.0D, 0.0D));
+            Vec3 at = entity.getPosition(partialTicks);
+            float coachYaw = coach.gluedRenderYaw(partialTicks);
+            poseStack.pushPose();
+            BH_PUSHED.push(Boolean.TRUE);
+            poseStack.translate(spot.x - at.x, spot.y - at.y, spot.z - at.z);
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - coachYaw));
+            poseStack.mulPose(Axis.XP.rotationDegrees(coach.renderTilt(partialTicks)));
+            poseStack.mulPose(Axis.YP.rotationDegrees(coachYaw - 180.0F));
             return;
         }
         HorseCartEntity cart = entity.getVehicle() instanceof HorseCartEntity carrying ? carrying

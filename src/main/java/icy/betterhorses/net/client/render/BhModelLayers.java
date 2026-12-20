@@ -9,6 +9,8 @@ import java.util.function.Function;
 
 public final class BhModelLayers {
 
+    public static final ModelLayerLocation BANDIT = layer("bandit", "main");
+    public static final ModelLayerLocation WRANGLER = layer("wrangler", "main");
     public static final ModelLayerLocation LARGE_UNDEAD_HORSE = layer("large_undead_horse", "main");
     public static final ModelLayerLocation MEDIUM_UNDEAD_HORSE = layer("medium_undead_horse", "main");
     public static final ModelLayerLocation SMALL_UNDEAD_HORSE = layer("small_undead_horse", "main");
@@ -241,6 +243,9 @@ public final class BhModelLayers {
 
     public static void register(EntityRenderersEvent.RegisterLayerDefinitions event) {
         BhHorseshoes.register(event);
+        BhHarness.register(event);
+        event.registerLayerDefinition(BANDIT, BanditGeometry::createBodyLayer);
+        event.registerLayerDefinition(WRANGLER, WranglerGeometry::createBodyLayer);
         event.registerLayerDefinition(LARGE_UNDEAD_HORSE, LargeUndeadHorseGeometry::createBodyLayer);
         event.registerLayerDefinition(MEDIUM_UNDEAD_HORSE, MediumUndeadHorseGeometry::createBodyLayer);
         event.registerLayerDefinition(SMALL_UNDEAD_HORSE, SmallUndeadHorseGeometry::createBodyLayer);
