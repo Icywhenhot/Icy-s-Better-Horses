@@ -1,6 +1,6 @@
 # Icy's Better Horses
 
-A Fabric mod for Minecraft 26.2 that turns horses from an early-game novelty into long-term companions: ownership and bonding, fifteen real breeds, dedicated tack, carts, and a stack of riding fixes.
+A Fabric mod for Minecraft 1.21.11 that turns horses from an early-game novelty into long-term companions: ownership and bonding, fifteen real breeds, dedicated tack, carts, and a stack of riding fixes.
 
 **📖 [Read the wiki](https://icywhenhot.github.io/Icy-s-Better-Horses/)** for full documentation of every system, item, breed, and config option.
 
@@ -15,7 +15,7 @@ A Fabric mod for Minecraft 26.2 that turns horses from an early-game novelty int
 - **Upgraded Saddle**: unlocks four gear slots for a chest, hooves, medkit, and stabilizer.
 - **Horse carts**: a four-seat cart your horse tows, with an optional double chest of cargo.
 - **Riding improvements**: auto-ride, free look, leaf passthrough, water floating, higher step height, and two riders per horse.
-- **Stable Handbook**: an in-game Modonomicon guide covering all of it.
+- **Stable Handbook**: an in-game guide covering all of it.
 
 Full detail on each: **[the wiki](https://icywhenhot.github.io/Icy-s-Better-Horses/)**.
 
@@ -23,10 +23,10 @@ Full detail on each: **[the wiki](https://icywhenhot.github.io/Icy-s-Better-Hors
 
 | | |
 |:---|:---|
-| Minecraft | 26.2 |
+| Minecraft | 1.21.11 |
 | Loader | Fabric 0.19.3+ |
-| Java | 25 or newer |
-| Required | Fabric API, GeckoLib 5.5.0+, Modonomicon |
+| Java | 21 or newer |
+| Required | Fabric API, Icy's Lib 1.2.0+ |
 | Optional | Mod Menu + Cloth Config, for the in-game settings screen |
 
 ## Configuration
@@ -39,9 +39,9 @@ Five toggles in `config/icys-better-horses.json` let a server disable stabilizer
 ./gradlew build
 ```
 
-The jar lands in `build/libs/`. For IDE setup see the [Fabric documentation](https://docs.fabricmc.net/). Art and model notes are in [`docs/horse-stabilizer-model-guide.md`](docs/horse-stabilizer-model-guide.md) and [`docs/horse-ui-art-guide.md`](docs/horse-ui-art-guide.md).
+The jar lands in `build/libs/`. For IDE setup see the [Fabric documentation](https://docs.fabricmc.net/).
 
-The repository keeps a branch per Minecraft version; active development is on **`26.2-fab`**.
+The repository keeps a branch per Minecraft version; this one is **`1.21.11-fab`**.
 
 ## License
 
