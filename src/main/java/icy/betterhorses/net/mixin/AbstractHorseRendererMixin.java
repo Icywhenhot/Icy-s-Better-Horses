@@ -1,8 +1,16 @@
 package icy.betterhorses.net.mixin;
 
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.ModItems;
 import icy.betterhorses.net.HorseStabilizerState;
 import icy.betterhorses.net.client.render.BhMountedHorseVisibility;
+import icy.betterhorses.net.client.render.BhBannerLayer;
+import icy.betterhorses.net.client.render.BhBreedCarpets;
+import icy.betterhorses.net.entity.BhBreedHorse;
+import icy.betterhorses.net.client.render.BhHorseRenderState;
+import icy.betterhorses.net.client.HorsePreviewCache;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemDisplayContext;
 import icy.betterhorses.net.client.render.HorseChestLayer;
 import icy.betterhorses.net.client.render.HorseStabilizerAnimatable;
 import icy.betterhorses.net.client.render.HorseStabilizerLayer;
@@ -47,12 +55,28 @@ public abstract class AbstractHorseRendererMixin<
     private void bh_addStabilizerLayer(EntityRendererProvider.Context context, M adultModel, M babyModel, CallbackInfo ci) {
         this.addLayer(new HorseStabilizerLayer<>(this));
         this.addLayer(new HorseChestLayer<>(this));
+        this.addLayer(new BhBannerLayer<>(this));
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void bh_captureStabilizerState(T entity, S state, float partialTick, CallbackInfo ci) {
         IBhEquineStabilizerState extState = (IBhEquineStabilizerState) state;
         Minecraft minecraft = Minecraft.getInstance();
+        extState.bh_setBegTilt(entity instanceof IHorseData horseData ? horseData.bh_getBegTilt(partialTick) : 0.0F);
+        if (state instanceof BhHorseRenderState breedState) {
+            breedState.begTilt = extState.bh_getBegTilt();
+            breedState.previewTint = HorsePreviewCache.tint(entity);
+            breedState.carpet = entity instanceof IHorseData horseData && state.saddle.is(ModItems.UPGRADED_SADDLE)
+                    ? horseData.bh_getCarpet()
+                    : null;
+            breedState.carpetTexture = breedState.carpet != null && entity instanceof BhBreedHorse breedHorse
+                    ? BhBreedCarpets.carpet(breedHorse, breedState.carpet)
+                    : null;
+        }
+        minecraft.getItemModelResolver().updateForLiving(extState.bh_getBanner(),
+                entity instanceof IHorseData horseData && !entity.getBodyArmorItem().isEmpty()
+                        ? horseData.bh_getBanner() : ItemStack.EMPTY,
+                ItemDisplayContext.HEAD, entity);
         boolean riddenByPlayerInFirstPerson = minecraft.options.getCameraType() == CameraType.FIRST_PERSON
                 && minecraft.player != null
                 && entity.hasPassenger(minecraft.player);
@@ -83,17 +107,25 @@ public abstract class AbstractHorseRendererMixin<
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void bh_extractCartReins(T entity, S state, float partialTick, CallbackInfo ci) {
-        if (!(entity instanceof IHorseData data) || !data.bh_hasCartGear()) {
+        if (!(entity instanceof IHorseData)) {
             return;
         }
-        if (entity.getControllingPassenger() == null) {
+        HorseCartEntity partnerOf = HorseCartEntity.clientCoachOfPartner(entity);
+        AbstractHorse lead = partnerOf != null ? partnerOf.boundHorse() : entity;
+        if (lead == null || !IHorseData.of(lead).bh_hasCartGear() || lead.getControllingPassenger() == null) {
             return;
         }
 
-        float bodyYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+        float bodyYaw = Mth.rotLerp(partialTick, lead.yBodyRotO, lead.yBodyRot);
         float radians = -bodyYaw * ((float) Math.PI / 180.0F);
-        Vec3 horsePos = entity.getPosition(partialTick);
-        Vec3 driverPos = horsePos.add(HorseCartEntity.benchSeatOffset(entity, 0, bodyYaw));
+        Vec3 leadPos = lead.getPosition(partialTick);
+        Vec3 horsePos = partnerOf != null ? leadPos.add(partnerOf.partnerOffset(bodyYaw)) : leadPos;
+        HorseCartEntity cart = IHorseData.of(lead).bh_getCartEntity();
+        Vec3 driverPos = leadPos.add(cart != null && !cart.isRemoved()
+                ? HorseCartEntity.benchSeatOffset(lead, 0, cart.gluedRenderYaw(partialTick),
+                        cart.renderTilt(partialTick), cart.renderLift(partialTick))
+                : HorseCartEntity.benchSeatOffset(lead, 0, bodyYaw, 0.0F, 0.0F));
+        Vec3 handShift = partnerOf != null ? new Vec3(-BH_REIN_SIDE, 0.0D, 0.0D).yRot(radians) : Vec3.ZERO;
         Level level = entity.level();
 
         List<EntityRenderState.LeashState> reins = state.leashStates == null
@@ -107,7 +139,7 @@ public abstract class AbstractHorseRendererMixin<
             EntityRenderState.LeashState rein = new EntityRenderState.LeashState();
             rein.offset = headOffset;
             rein.start = horsePos.add(headOffset);
-            rein.end = driverPos.add(handOffset);
+            rein.end = driverPos.add(handOffset).add(handShift);
             rein.slack = true;
 
             BlockPos startBlock = BlockPos.containing(rein.start);
