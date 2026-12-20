@@ -62,7 +62,7 @@ public abstract class MapItemMixin {
         for (Structure s : level.structureManager().getAllStructuresAt(at).keySet()) {
             Identifier id = reg.getKey(s);
             StructureStart start = level.structureManager().getStructureAt(at, s);
-            if (id == null || !start.isValid()) {
+            if (id == null || start == null) {
                 continue;
             }
             BlockPos mid = start.getBoundingBox().getCenter();

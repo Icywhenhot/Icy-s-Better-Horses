@@ -42,7 +42,7 @@ public final class Herd {
         }
 
         public double catchUp(double behind) {
-            return Mth.clamp(speed * (1.0D + behind * 0.1D), behind < -3.0D ? 0.05D : min, behind > 6.0D ? rush : max);
+            return Math.clamp(speed * (1.0D + behind * 0.1D), behind < -3.0D ? 0.05D : min, behind > 6.0D ? rush : max);
         }
     }
 

@@ -86,11 +86,11 @@ public class CartMenu extends AbstractContainerMenu {
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 0, 0));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 0, 0, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, 0, 0));
+            this.addSlot(new Slot(playerInventory, col, 0, 0, Slot.Section.HOTBAR));
         }
         this.layout();
     }
@@ -237,7 +237,7 @@ public class CartMenu extends AbstractContainerMenu {
     private final class CargoSlot extends Slot {
 
         CargoSlot(Container container, int index) {
-            super(container, index, 0, 0);
+            super(container, index, 0, 0, Section.CONTAINER);
         }
 
         private boolean open() {
@@ -260,7 +260,7 @@ public class CartMenu extends AbstractContainerMenu {
         private final CartType.Attachment kind;
 
         RigSlot(Container container, CartType.Attachment kind) {
-            super(container, kind.ordinal(), 0, 0);
+            super(container, kind.ordinal(), 0, 0, Section.EQUIPMENT);
             this.kind = kind;
         }
 

@@ -17,8 +17,9 @@ import icy.betterhorses.net.registry.GenderType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
@@ -26,9 +27,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.UUID;
@@ -172,8 +176,10 @@ public class HorseRosterScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(gfx, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor gfx) {
+        int mouseX = gfx.mouseX();
+        int mouseY = gfx.mouseY();
+        super.extractRenderState(gfx);
         layout();
 
         float vis;
@@ -369,7 +375,7 @@ public class HorseRosterScreen extends Screen {
             pose.scale(sc, sc);
             pose.translate(-ccx, -y);
         }
-        gfx.blit(RenderPipelines.GUI_TEXTURED, BhScreenDraw.CROSS_BUTTON_TEXTURE,
+        gfx.blit(GuiPipeline.TEXTURED, BhScreenDraw.CROSS_BUTTON_TEXTURE,
                 x, y, 0.0F, 0.0F, BTN_DISOWN_WIDTH, BTN_DISOWN_HEIGHT, BTN_DISOWN_WIDTH, BTN_DISOWN_HEIGHT, tint);
         pose.popMatrix();
     }
@@ -521,8 +527,23 @@ public class HorseRosterScreen extends Screen {
         int clampedMouseY = Math.max(verticalCenter - PREVIEW_PITCH_CLAMP,
                 Math.min(verticalCenter + PREVIEW_PITCH_CLAMP, mouseY));
 
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
-                gfx, x0, y0, x1, y1, scale, PREVIEW_FORWARD_OFFSET, mouseX, clampedMouseY, preview);
+        float turn = (float) Math.atan(((x0 + x1) / 2.0F - mouseX) / 40.0F) * 20.0F;
+        float tip = (float) Math.atan(((y0 + y1) / 2.0F - clampedMouseY) / 40.0F) * 20.0F;
+        EntityRenderState state = this.minecraft.getEntityRenderDispatcher().getRenderer(preview).createRenderState(preview, 1.0F);
+        state.shadowPieces.clear();
+        state.outlineColor = 0;
+        if (state instanceof LivingEntityRenderState living) {
+            living.bodyRot = 180.0F + turn;
+            living.yRot = turn;
+            living.xRot = -tip;
+            living.boundingBoxWidth /= living.scale;
+            living.boundingBoxHeight /= living.scale;
+            living.scale = 1.0F;
+        }
+        Quaternionf pitch = new Quaternionf().rotateX(tip * Mth.DEG_TO_RAD);
+        Quaternionf flip = new Quaternionf().rotateZ(Mth.PI).mul(pitch);
+        gfx.entity(state, scale, new Vector3f(0.0F, state.boundingBoxHeight / 2.0F + PREVIEW_FORWARD_OFFSET, 0.0F),
+                flip, pitch, x0, y0, x1, y1);
     }
 
     private void renderSetActiveButton(GuiGraphicsExtractor gfx, HorseRosterEntry selected,

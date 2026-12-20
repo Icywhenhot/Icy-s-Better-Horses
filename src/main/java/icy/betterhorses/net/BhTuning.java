@@ -1,6 +1,5 @@
 package icy.betterhorses.net;
 
-import net.minecraft.util.Mth;
 
 public record BhTuning(
         int bondAmount,
@@ -26,16 +25,16 @@ public record BhTuning(
     }
 
     public BhTuning clamped() {
-        int min = Mth.clamp(groupMin, 1, 32);
+        int min = Math.clamp(groupMin, 1, 32);
         return new BhTuning(
-                Mth.clamp(bondAmount, 0, 100),
-                Mth.clamp(bondMinutes, 1, 1440),
-                Mth.clamp(spawnWeight, 0, 1000),
+                Math.clamp(bondAmount, 0, 100),
+                Math.clamp(bondMinutes, 1, 1440),
+                Math.clamp(spawnWeight, 0, 1000),
                 min,
-                Mth.clamp(groupMax, min, 32),
-                Mth.clamp(spawnFloor, 0.0D, 1.0D),
-                Mth.clamp(reviveLevels, 0, 1000),
-                Mth.clamp(reviveBondLoss, 0, 100),
+                Math.clamp(groupMax, min, 32),
+                Math.clamp(spawnFloor, 0.0D, 1.0D),
+                Math.clamp(reviveLevels, 0, 1000),
+                Math.clamp(reviveBondLoss, 0, 100),
                 whistleRange <= 0 ? WHISTLE_ANYWHERE : Math.max(whistleRange, WHISTLE_MIN),
                 Math.max(maxBondedHorses, NO_BOND_LIMIT),
                 dismount == null ? Dismount.WANDER : dismount);

@@ -136,14 +136,14 @@ public class RadialMenuScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor gfx) {
         if (minecraft == null || minecraft.level == null || minecraft.level.getEntity(horseId) == null) {
             onClose();
             return;
         }
         int cx = width / 2;
         int cy = height / 2;
-        hoveredIndex = pick(mouseX, mouseY, cx, cy);
+        hoveredIndex = pick(gfx.mouseX(), gfx.mouseY(), cx, cy);
 
         float t = BhAnim.clamp01((System.currentTimeMillis() - bhOpenMs) / 200f);
         gfx.fill(0, 0, width, height, BhAnim.fade(BASE_BACKGROUND_COLOR, t));

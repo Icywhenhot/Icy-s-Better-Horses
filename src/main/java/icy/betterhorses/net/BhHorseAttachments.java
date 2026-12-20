@@ -133,7 +133,7 @@ public final class BhHorseAttachments {
     }
 
     private static void writeBanner(RegistryFriendlyByteBuf buffer, ItemStack stack) {
-        RegistryFriendlyByteBuf packed = new RegistryFriendlyByteBuf(Unpooled.buffer(), buffer.registryAccess(), buffer.getConnectionType());
+        RegistryFriendlyByteBuf packed = new RegistryFriendlyByteBuf(Unpooled.buffer(), buffer.registries(), buffer.ids(), buffer.getConnectionType());
         try {
             ItemStack.OPTIONAL_STREAM_CODEC.encode(packed, renderCopy(stack));
             byte[] bytes = new byte[packed.readableBytes()];
@@ -149,7 +149,7 @@ public final class BhHorseAttachments {
     private static ItemStack readBanner(RegistryFriendlyByteBuf buffer) {
         byte[] bytes = buffer.readByteArray();
         if (bytes.length == 0) return ItemStack.EMPTY;
-        RegistryFriendlyByteBuf packed = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(bytes), buffer.registryAccess(), buffer.getConnectionType());
+        RegistryFriendlyByteBuf packed = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(bytes), buffer.registries(), buffer.ids(), buffer.getConnectionType());
         try {
             return ItemStack.OPTIONAL_STREAM_CODEC.decode(packed);
         } catch (RuntimeException e) {

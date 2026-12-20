@@ -7,7 +7,6 @@ import icy.betterhorses.net.IcysBetterHorses;
 import icy.betterhorses.net.ModItems;
 import icy.betterhorses.net.registry.BreedType;
 import icy.betterhorses.net.registry.GenderType;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -15,7 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 
 import java.util.Locale;
 
@@ -31,7 +30,7 @@ public final class BhHudLayers {
     private BhHudLayers() {
     }
 
-    public static void register(RegisterGuiLayersEvent event) {
+    public static void register(RegisterHudLayersEvent event) {
         event.registerAboveAll(id("horse_stats"), BhHudLayers::horseStats);
         event.registerAboveAll(id("ability_badges"), BhHudLayers::abilityBadges);
     }
@@ -40,7 +39,7 @@ public final class BhHudLayers {
         return Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, path);
     }
 
-    private static void horseStats(GuiGraphicsExtractor gfx, DeltaTracker deltaTracker) {
+    private static void horseStats(GuiGraphicsExtractor gfx) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null || minecraft.gui.screen() != null) {
             return;
@@ -93,7 +92,7 @@ public final class BhHudLayers {
         }
     }
 
-    private static void abilityBadges(GuiGraphicsExtractor gfx, DeltaTracker deltaTracker) {
+    private static void abilityBadges(GuiGraphicsExtractor gfx) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null || minecraft.gui.screen() != null) {
             return;

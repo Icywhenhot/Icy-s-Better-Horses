@@ -215,7 +215,7 @@ public final class HorseCombat implements HorseFeature {
         double ready = cooldown > 0
                 ? 1.0D - (double) cooldown / COOLDOWN
                 : (double) straight / minWind;
-        data.bh_setCharge((int) Math.round(Mth.clamp(ready, 0.0D, 1.0D) * 100.0D));
+        data.bh_setCharge((int) Math.round(Math.clamp(ready, 0.0D, 1.0D) * 100.0D));
     }
 
     public static void riderCharge(UUID player, boolean on) {
@@ -243,7 +243,7 @@ public final class HorseCombat implements HorseFeature {
 
     private static double charge(double speed) {
         double t = (speed - MIN_CHARGE_SPEED) / (FULL_CHARGE_SPEED - MIN_CHARGE_SPEED);
-        return 0.6D + 0.4D * Mth.clamp(t, 0.0D, 1.0D);
+        return 0.6D + 0.4D * Math.clamp(t, 0.0D, 1.0D);
     }
 
     private double wind() {

@@ -29,6 +29,7 @@ import icy.betterhorses.net.network.TuningPayload;
 import icy.betterhorses.net.tuning.Tuning;
 import icy.betterhorses.net.network.ConfigSyncPayload;
 import icy.betterhorses.net.network.TrustSyncPayload;
+import icy.betterhorses.net.item.UndeadEggDispense;
 import net.neoforged.neoforge.network.PacketDistributor;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.registry.BhRegistries;
@@ -64,6 +65,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import icy.betterhorses.net.item.UndeadEggDispense;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -105,6 +107,7 @@ public class IcysBetterHorses {
         modEventBus.addListener(Wrangler::register);
         modEventBus.addListener(ModEntities::registerAttributes);
         modEventBus.addListener(ModItems::register);
+        modEventBus.addListener(UndeadEggDispense::register);
         modEventBus.addListener(ModSounds::register);
         modEventBus.addListener(ModMenus::register);
         modEventBus.addListener(ModTicketTypes::register);
@@ -136,7 +139,6 @@ public class IcysBetterHorses {
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(BhContent::logSummary);
-        event.enqueueWork(ModItems::registerEggDispensing);
     }
 
     private void modifyDefaultComponents(ModifyDefaultComponentsEvent event) {

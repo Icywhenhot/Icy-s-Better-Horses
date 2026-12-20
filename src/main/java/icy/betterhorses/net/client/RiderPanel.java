@@ -12,7 +12,6 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
@@ -24,7 +23,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
@@ -34,6 +33,7 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 
 public final class RiderPanel {
 
@@ -76,8 +76,11 @@ public final class RiderPanel {
     }
 
     static void rememberCursor() {
-        MouseHandler mouse = Minecraft.getInstance().mouseHandler;
-        cursor = new double[]{mouse.xpos(), mouse.ypos()};
+        Minecraft mc = Minecraft.getInstance();
+        Window window = mc.getWindow();
+        cursor = new double[]{
+                mc.mouseHandler.getScaledXPos(window) * window.getScreenWidth() / window.getGuiScaledWidth(),
+                mc.mouseHandler.getScaledYPos(window) * window.getScreenHeight() / window.getGuiScaledHeight()};
     }
 
     private static void restoreCursor() {
@@ -98,7 +101,7 @@ public final class RiderPanel {
         } else {
             return false;
         }
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         return true;
     }
 
@@ -150,7 +153,7 @@ public final class RiderPanel {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor gfx) {
             if (this.hitched()) {
                 gfx.item(this.icon, this.getX(), this.getY());
             }
@@ -181,7 +184,7 @@ public final class RiderPanel {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor gfx) {
             this.setPosition(((AbstractContainerScreenAccessor) this.screen).bh_leftPos() + ICON_X,
                     ((AbstractContainerScreenAccessor) this.screen).bh_topPos() + ICON_Y);
             float t = this.popAt < 0L ? 1.0F : (System.currentTimeMillis() - this.popAt) / (float) POP_MS;
@@ -195,7 +198,7 @@ public final class RiderPanel {
                 PlayerFaceExtractor.extractRenderState(gfx, Minecraft.getInstance().player.getSkin(),
                         0, (ICON_H - FACE_SIZE) / 2, FACE_SIZE);
             } else {
-                gfx.blit(RenderPipelines.GUI_TEXTURED, HORSE_ICON, 0, 0, 0.0F, 0.0F, ICON_W, ICON_H, ICON_W, ICON_H);
+                gfx.blit(GuiPipeline.TEXTURED, HORSE_ICON, 0, 0, 0.0F, 0.0F, ICON_W, ICON_H, ICON_W, ICON_H);
             }
             gfx.pose().popMatrix();
         }

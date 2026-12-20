@@ -8,7 +8,6 @@ import icy.betterhorses.net.registry.BhRegistries;
 import icy.betterhorses.net.tuning.Ranges;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;

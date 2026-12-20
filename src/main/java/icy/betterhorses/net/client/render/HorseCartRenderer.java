@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -74,7 +75,7 @@ public final class HorseCartRenderer extends EntityRenderer<HorseCartEntity, Hor
         float yaw = entity.getVisualRotationYInDegrees();
         if (entity.getVehicle() instanceof LivingEntity vehicle) {
             yaw = -Mth.rotLerp(partialTick, vehicle.yBodyRotO, vehicle.yBodyRot);
-            float clamped = Mth.clamp(Mth.wrapDegrees(yaw), -85, 85);
+            float clamped = Math.clamp(Mth.wrapDegrees(yaw), -85, 85);
             if (Math.abs(clamped) > 50) {
                 yaw += clamped * 0.2f;
             }
@@ -161,7 +162,7 @@ public final class HorseCartRenderer extends EntityRenderer<HorseCartEntity, Hor
 
     private static void coachBones(HorseCartEntity cart, BonePose pose) {
         pose.hide(cart.fitted(HorseCartEntity.FIT_BED) ? "bench_back" : "bed");
-        pose.tint("bed_blanket", ARGB.opaque(cart.bedColor().getTextureDiffuseColor()));
+        pose.tint("bed_blanket", CommonColors.TEXTURE_TINT_COLORS.pick(cart.bedColor()));
         if (!Stagecoach.frontBench(cart)) {
             pose.hide("bench_front");
         }

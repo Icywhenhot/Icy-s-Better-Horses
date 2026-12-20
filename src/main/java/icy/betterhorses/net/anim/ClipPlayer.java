@@ -70,7 +70,7 @@ public final class ClipPlayer {
         double beforeTime = this.time;
         double delta = partialTick == 1 ? 0 : (steady(age, this.lastAge) - this.lastAge) / 20f * this.speed;
 
-        this.time = this.timeline == null ? IDLE : this.time < 0 ? this.time : Mth.clamp(this.time + delta, 0, this.timeline.total());
+        this.time = this.timeline == null ? IDLE : this.time < 0 ? this.time : Math.clamp(this.time + delta, 0, this.timeline.total());
         if (partialTick != 1 || frozen) {
             this.lastAge = age;
         }
@@ -213,8 +213,8 @@ public final class ClipPlayer {
         if (keys.length == 0 || index == NO_KEYS) {
             return REST[channel];
         }
-        Clip.Key start = keys[Mth.clamp(index, 0, keys.length - 1)];
-        Clip.Key end = keys[Mth.clamp(index + 1, 0, keys.length - 1)];
+        Clip.Key start = keys[Math.clamp(index, 0, keys.length - 1)];
+        Clip.Key end = keys[Math.clamp(index + 1, 0, keys.length - 1)];
         double delta = end.length() == 0 ? 0 : (point.time() - start.time()) / end.length();
         return (float) lerp(delta, start.to(), end.to());
     }
@@ -225,7 +225,7 @@ public final class ClipPlayer {
         if (keys.length == 0 || index == NO_KEYS) {
             return REST[channel];
         }
-        Clip.Key target = keys[Mth.clamp(index, 0, keys.length - 1)];
+        Clip.Key target = keys[Math.clamp(index, 0, keys.length - 1)];
         int old = previous.clip().track(point.clip().tracks()[track].bone());
         double start = old < 0 ? REST[channel] : wrap(value(previous, null, old, channel, axis, -1, ticks), channel);
         double delta = ticks == 0 ? 1 : Math.min(1, transition / ((float) ticks / 20d));
@@ -334,7 +334,7 @@ public final class ClipPlayer {
     private record Point(Clip clip, Sequence.Loop loop, double time, int[][][] indices) {
 
         static Point of(Clip clip, Sequence.Loop loop, double time) {
-            time = Mth.clamp(time, 0, clip.length());
+            time = Math.clamp(time, 0, clip.length());
             int[][][] indices = new int[clip.tracks().length][3][3];
             for (int i = 0; i < indices.length; i++) {
                 seek(clip.tracks()[i], indices[i], time, false);
@@ -346,7 +346,7 @@ public final class ClipPlayer {
             if (Math.abs(time - this.time) < Mth.EPSILON) {
                 return this;
             }
-            time = Mth.clamp(time, 0, this.clip.length());
+            time = Math.clamp(time, 0, this.clip.length());
             Point next = new Point(this.clip, this.loop, time, this.indices);
             boolean backwards = time < this.time;
             for (int i = 0; i < this.indices.length; i++) {

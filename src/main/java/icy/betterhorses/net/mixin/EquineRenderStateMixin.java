@@ -4,7 +4,6 @@ import icy.betterhorses.net.HorseStabilizerState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import icy.betterhorses.net.client.render.IBhEquineStabilizerState;
 import net.minecraft.client.renderer.entity.state.EquineRenderState;
-import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -63,7 +62,7 @@ public abstract class EquineRenderStateMixin implements IBhEquineStabilizerState
     @Override
     public void bh_setMountedViewData(boolean riddenByPlayerInFirstPerson, float opacity) {
         this.bh_riddenByPlayerInFirstPerson = riddenByPlayerInFirstPerson;
-        this.bh_opacity = Mth.clamp(opacity, 0.0F, 1.0F);
+        this.bh_opacity = Math.clamp(opacity, 0.0F, 1.0F);
     }
 
     @Override

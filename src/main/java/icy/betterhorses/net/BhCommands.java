@@ -2,13 +2,15 @@ package icy.betterhorses.net;
 
 import icy.betterhorses.net.tuning.BondRules;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -41,9 +43,9 @@ public final class BhCommands {
 
     private static void build(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("bond")
-                .then(Commands.argument("level", IntegerArgumentType.integer(0, BondRules.CEILING))
+                .then(Commands.argument("level", IntegerArgument.integer(0, BondRules.CEILING))
                         .executes(context -> setBond(context,
-                                IntegerArgumentType.getInteger(context, "level")))));
+                                IntegerArgument.getInteger(context, "level")))));
 
         dispatcher.register(Commands.literal("horse")
                 .then(Commands.literal("trust")
@@ -51,18 +53,16 @@ public final class BhCommands {
                                 .executes(context -> trust(context, targets(context)))))
                 .then(Commands.literal("untrust")
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                                .suggests((context, builder) -> {
-                                    ServerPlayer owner = context.getSource().getPlayer();
-                                    return owner == null
-                                            ? builder.buildFuture()
-                                            : SharedSuggestionProvider.suggest(
-                                                    HorseTracker.getTrusted(owner.getUUID()).values(), builder);
-                                })
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) ->
+                                        context.getSource().entity() instanceof ServerPlayer owner
+                                                ? SuggestionContext.suggest(
+                                                        HorseTracker.getTrusted(owner.getUUID()).values(), builder)
+                                                : builder.buildFuture()))
                                 .executes(context -> untrust(context, targets(context)))))
                 .then(Commands.literal("trusted")
                         .executes(BhCommands::listTrusted))
                 .then(Commands.literal("debug")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(BhCommands::dumpHorses)));
 
         BhHorseCommands.build(dispatcher);

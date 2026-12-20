@@ -1,6 +1,6 @@
 # Icy's Better Horses
 
-A NeoForge mod for Minecraft 26.3 that turns horses from an early-game novelty into long-term companions: ownership and bonding, fifteen real breeds, dedicated tack, carts, and a stack of riding fixes.
+A NeoForge mod for Minecraft 26.4 that turns horses from an early-game novelty into long-term companions: ownership and bonding, fifteen real breeds, dedicated tack, carts, and a stack of riding fixes.
 
 **📖 [Read the wiki](https://icywhenhot.github.io/Icy-s-Better-Horses/)** for full documentation of every system, item, breed, and config option.
 
@@ -23,8 +23,8 @@ Full detail on each: **[the wiki](https://icywhenhot.github.io/Icy-s-Better-Hors
 
 | | |
 |:---|:---|
-| Minecraft | 26.3 |
-| Loader | NeoForge 26.3.0.119+ |
+| Minecraft | 26.4 |
+| Loader | NeoForge 26.4.0.34-beta+ |
 | Java | 25 or newer |
 | Required | Icy's Lib 1.2.0+ |
 | Optional | Cloth Config, for the in-game settings screen |
@@ -41,7 +41,7 @@ Five toggles in `config/icys-better-horses.json` let a server disable stabilizer
 
 The jar lands in `build/libs/`. For IDE setup see the [NeoForge documentation](https://docs.neoforged.net/).
 
-The repository keeps a branch per Minecraft version; this one is **`26.3-neo`**.
+The repository keeps a branch per Minecraft version; this one is **`26.4-neo`**.
 
 ## License
 

@@ -94,7 +94,7 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends AbstractHorseRender
 
         state.bodyYaw = entity.getYRot();
         state.healthFraction = entity.getMaxHealth() > 0.0F
-                ? Mth.clamp(entity.getHealth() / entity.getMaxHealth(), 0.0F, 1.0F)
+                ? Math.clamp(entity.getHealth() / entity.getMaxHealth(), 0.0F, 1.0F)
                 : 1.0F;
 
         state.phaseOffset = (entity.getId() * 0.6180339887F % 1.0F) * Mth.TWO_PI;
