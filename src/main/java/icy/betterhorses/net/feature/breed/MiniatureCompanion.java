@@ -17,7 +17,6 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -29,6 +28,10 @@ import java.util.function.Predicate;
 
 public final class MiniatureCompanion implements BreedAbility {
 
+    private static final TagKey<Item> EGGS = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "basket_eggs"));
+    private static final TagKey<Item> CROPS = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "basket_crops"));
     private static final TagKey<Item> PRODUCE = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "farm_produce"));
 
@@ -53,8 +56,8 @@ public final class MiniatureCompanion implements BreedAbility {
         if (!eggs && !basket) {
             return null;
         }
-        return stack -> eggs && stack.is(Tags.Items.EGGS)
-                || basket && (stack.is(ItemTags.WOOL) || stack.is(Tags.Items.CROPS) || stack.is(PRODUCE));
+        return stack -> eggs && stack.is(EGGS)
+                || basket && (stack.is(ItemTags.WOOL) || stack.is(CROPS) || stack.is(PRODUCE));
     }
 
     public static final class FetchGoal extends Goal {

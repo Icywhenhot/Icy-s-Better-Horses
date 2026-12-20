@@ -61,6 +61,8 @@ public final class BhBiomeSpawns {
         @Override
         public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
             if (phase != Phase.ADD) return;
+            BhTuning tuning = BhConfig.tuning();
+            if (tuning.spawnWeight() <= 0) return;
             for (WildSpawn wild : WILD) {
                 if (biome.is(wild.biomes())) {
                     builder.getMobSpawnSettings().addSpawn(MobCategory.CREATURE,
@@ -74,8 +76,6 @@ public final class BhBiomeSpawns {
             }
             if (!(biome.is(SPAWNS) || moddedSpawn(biome))) return;
 
-            BhTuning tuning = BhConfig.tuning();
-            if (tuning.spawnWeight() <= 0) return;
 
             MobSpawnSettings mobSettings = biome.value().getMobSettings();
             boolean alreadyHasHorse = mobSettings.getMobs(MobCategory.CREATURE).unwrap().stream()

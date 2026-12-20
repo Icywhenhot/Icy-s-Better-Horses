@@ -4,8 +4,9 @@ import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhSurge;
 import icy.betterhorses.net.feature.breed.ArchetypePerks;
 import icy.betterhorses.net.feature.breed.HardyNorthern;
-import icy.betterhorses.net.feature.breed.PegaCompanion;
 import icy.betterhorses.net.feature.breed.ThickHide;
+import icy.betterhorses.net.entity.HorseCartEntity;
+import icy.betterhorses.net.feature.breed.PegaCompanion;
 import icy.betterhorses.net.IHorseData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -13,8 +14,9 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -48,6 +50,14 @@ public abstract class LivingEntityMixin extends Entity {
 
     @Shadow
     protected abstract float getDamageAfterMagicAbsorb(DamageSource source, float amount);
+
+    @Inject(method = "canAttack(Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
+    private void bh_noNewTargetsInCart(LivingEntity target, CallbackInfoReturnable<Boolean> cir) {
+        if ((Object) this instanceof Mob && (this.getVehicle() instanceof HorseCartEntity
+                || this.getVehicle() instanceof AbstractHorse horse && IHorseData.of(horse).bh_hasCartGear())) {
+            cir.setReturnValue(false);
+        }
+    }
 
     @Inject(method = "getFlyingSpeed", at = @At("RETURN"), cancellable = true)
     private void bh_carryMomentumInAir(CallbackInfoReturnable<Float> cir) {

@@ -13,9 +13,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.common.Tags;
+import icy.betterhorses.net.IcysBetterHorses;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
 public final class MammothWorker implements BreedAbility {
 
@@ -23,6 +25,9 @@ public final class MammothWorker implements BreedAbility {
     private static final Tune BRACE_TAKEN = Tune.of("mammoth_worker", "brace_damage_taken", 0.8D).within(0.0D, 10.0D);
     private static final Tune HASTE_RADIUS = Tune.of("mammoth_worker", "haste_radius", 12.0D).within(0.0D, 128.0D);
     private static final Tune HASTE_LEVEL = Tune.of("mammoth_worker", "haste_level", 1.0D).within(1.0D, 10.0D);
+
+    private static final TagKey<Item> RUBBLE = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "mammoth_rubble"));
 
     private boolean anchored;
 
@@ -39,7 +44,7 @@ public final class MammothWorker implements BreedAbility {
             }
         }
         if (horse.tickCount % 10 == 0 && BhAbility.MAMMOTH_RUBBLE.on(data)) {
-            DonkeyForaging.pickup(horse, data, MammothWorker::rubble);
+            DonkeyForaging.pickup(horse, data, stack -> stack.is(RUBBLE));
         }
         if (BhAbility.MAMMOTH_WORK.tier(data) >= 1 && horse.tickCount % 20 == 0) {
             double r = HASTE_RADIUS.get();
@@ -51,13 +56,6 @@ public final class MammothWorker implements BreedAbility {
                 BhBreedAbilities.applyQuietEffect(player, MobEffects.DIG_SPEED, 40, HASTE_LEVEL.ticks() - 1);
             }
         }
-    }
-
-    private static boolean rubble(ItemStack stack) {
-        return stack.is(Tags.Items.STONES) || stack.is(Tags.Items.COBBLESTONES)
-                || stack.is(Tags.Items.ORES) || stack.is(Tags.Items.RAW_MATERIALS)
-                || stack.is(Tags.Items.GEMS) || stack.is(Tags.Items.DUSTS_REDSTONE)
-                || stack.is(Items.COAL) || stack.is(Items.FLINT);
     }
 
     public static boolean braced(LivingEntity target) {

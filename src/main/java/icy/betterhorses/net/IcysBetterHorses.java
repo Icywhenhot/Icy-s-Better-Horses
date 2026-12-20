@@ -105,6 +105,8 @@ public class IcysBetterHorses {
         BhConfig.load();
         BhStamps.init();
         modEventBus.addListener(ModBlocks::register);
+        modEventBus.addListener(Wrangler::register);
+        Wrangler.listen();
         modEventBus.addListener(ModEntities::register);
         modEventBus.addListener(ModEntities::registerAttributes);
         modEventBus.addListener(ModItems::register);
@@ -125,6 +127,7 @@ public class IcysBetterHorses {
         NeoForge.EVENT_BUS.addListener(FarmCompanion::onBabySpawn);
         NeoForge.EVENT_BUS.addListener(FarmCompanion::onAnimalTick);
         NeoForge.EVENT_BUS.addListener(FieldHand::onTrample);
+        NeoForge.EVENT_BUS.addListener(icy.betterhorses.net.feature.HorseCombat::ignite);
         NeoForge.EVENT_BUS.addListener(this::donkeyDamage);
         NeoForge.EVENT_BUS.addListener(this::donkeyKnockback);
         NeoForge.EVENT_BUS.addListener(DrownedRider::breathe);
@@ -228,8 +231,12 @@ public class IcysBetterHorses {
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
         for (EntityType<? extends AbstractHorse> wild : List.of(ModEntities.GIGANTEUS_HORSE,
                 ModEntities.PRZEWALSKI_HORSE, ModEntities.TARPAN_HORSE)) {
+            HorseBreed breed = wild == ModEntities.GIGANTEUS_HORSE ? HorseBreed.GIGANTEUS
+                    : wild == ModEntities.TARPAN_HORSE ? HorseBreed.TARPAN : HorseBreed.PRZEWALSKI;
             event.register(wild, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    (type, level, reason, pos, random) -> BhHorseSpawnRules.checkHorseGroundRules(level, reason, pos),
+                    (type, level, reason, pos, random) -> (breed.spawns()
+                            || reason != net.minecraft.world.entity.MobSpawnType.NATURAL && reason != net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION)
+                            && BhHorseSpawnRules.checkHorseGroundRules(level, reason, pos),
                     RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
     }
@@ -468,6 +475,9 @@ public class IcysBetterHorses {
     }
 
     private void onEntityLeave(EntityLeaveLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof HorseCartEntity cart) {
+            cart.onUnload(level);
+        }
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof AbstractHorse horse) {
             HorseTracker.unregister(horse);
         }

@@ -153,7 +153,7 @@ public final class BhVanillaHorseSwap {
         HorseBreed picked = HorseBreed.pickForBiome(level.getBiome(horse.blockPosition()), horse.getRandom());
         HorseBreed fallback = picked != null
                 ? picked
-                : HorseBreed.fromId(horse.getRandom().nextInt(HorseBreed.HORSE_BREED_COUNT));
+                : HorseBreed.anySpawning(horse.getRandom());
         return BhBreeds.keyOf(fallback);
     }
 }

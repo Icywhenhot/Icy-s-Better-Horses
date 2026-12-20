@@ -56,7 +56,22 @@
 		"EntitySlowBlockMixin",
 		"PowderSnowBlockMixin",
 		"SpawnPlacementsAccessor",
-		"SlotAccessor"
+		"SlotAccessor",
+		"StagecoachSpeedMixin",
+		"StagecoachCollisionMixin",
+		"StagecoachHorseMixin",
+		"CoachBedMixin",
+		"CoachFurnaceResultMixin",
+		"RiderControlMixin",
+		"ForSaleMixin",
+		"MobForSaleMixin",
+		"PatrolSpawnerMixin",
+		"StructureTemplatePoolAccessor",
+		"WranglerVillagerMixin",
+		"RaidMixin",
+		"ProjectileMixin",
+		"MobAccessor",
+		"RunAroundLikeCrazyGoalMixin"
 	],
 	"client": [
 		"AbstractContainerScreenAccessor",
@@ -75,7 +90,14 @@
 		"HumanoidModelCartSeatMixin",
 		"MountFacingMixin",
 		"SiegeTowRenderMixin",
-		"SpyglassModListMixin"
+		"SpyglassModListMixin",
+		"StagecoachWeatherMixin",
+		"StagecoachSplashMixin",
+		"EntityRenderDispatcherWranglerMixin",
+		"EntityRenderersMixin",
+		"HandbookTextMixin",
+		"GuiGraphicsMixin",
+		"HumanoidArmorLayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
