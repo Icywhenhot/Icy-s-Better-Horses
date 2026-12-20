@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,saddle=none,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing_empty"
+    },
+    "facing=east,saddle=none,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing_empty",
+      "y": 90
+    },
+    "facing=south,saddle=none,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing_empty",
+      "y": 180
+    },
+    "facing=west,saddle=none,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing_empty",
+      "y": 270
+    },
+    "facing=north,saddle=regular,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing"
+    },
+    "facing=east,saddle=regular,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing",
+      "y": 90
+    },
+    "facing=south,saddle=regular,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing",
+      "y": 180
+    },
+    "facing=west,saddle=regular,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing",
+      "y": 270
+    },
+    "facing=north,saddle=upgraded,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing_upgraded"
+    },
+    "facing=east,saddle=upgraded,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing_upgraded",
+      "y": 90
+    },
+    "facing=south,saddle=upgraded,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing_upgraded",
+      "y": 180
+    },
+    "facing=west,saddle=upgraded,wall=false": {
+      "model": "icys-better-horses:block/saddle_rack_standing_upgraded",
+      "y": 270
+    },
+    "facing=north,saddle=none,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted_empty"
+    },
+    "facing=east,saddle=none,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted_empty",
+      "y": 90
+    },
+    "facing=south,saddle=none,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted_empty",
+      "y": 180
+    },
+    "facing=west,saddle=none,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted_empty",
+      "y": 270
+    },
+    "facing=north,saddle=regular,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted"
+    },
+    "facing=east,saddle=regular,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted",
+      "y": 90
+    },
+    "facing=south,saddle=regular,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted",
+      "y": 180
+    },
+    "facing=west,saddle=regular,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted",
+      "y": 270
+    },
+    "facing=north,saddle=upgraded,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted_upgraded"
+    },
+    "facing=east,saddle=upgraded,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted_upgraded",
+      "y": 90
+    },
+    "facing=south,saddle=upgraded,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted_upgraded",
+      "y": 180
+    },
+    "facing=west,saddle=upgraded,wall=true": {
+      "model": "icys-better-horses:block/saddle_rack_mounted_upgraded",
+      "y": 270
+    }
+  }
+}
