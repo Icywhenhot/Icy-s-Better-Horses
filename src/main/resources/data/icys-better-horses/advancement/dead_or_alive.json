@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "bandit": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "icys-better-horses:bandit"
+        }
+      }
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.icys-better-horses.dead_or_alive.description"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:crossbow"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.icys-better-horses.dead_or_alive.title"
+    }
+  },
+  "parent": "icys-better-horses:hold_your_horses",
+  "requirements": [
+    [
+      "bandit"
+    ]
+  ]
+}
