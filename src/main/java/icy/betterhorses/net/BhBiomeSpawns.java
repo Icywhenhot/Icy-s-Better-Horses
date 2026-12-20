@@ -71,6 +71,9 @@ public final class BhBiomeSpawns {
         @Override
         public void modify(RegistryAccess registries, Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
             if (phase != Phase.ADD) return;
+            BhTuning tuning = BhConfig.tuning();
+            if (tuning.spawnWeight() <= 0) return;
+
             for (WildSpawn wild : wild()) {
                 if (biome.is(wild.biomes())) {
                     builder.getMobSpawnSettings().addSpawn(wild.type(), wild.weight(), wild.min(), wild.max());
@@ -80,10 +83,6 @@ public final class BhBiomeSpawns {
                 builder.getMobSpawnSettings().addSpawn(EntityTypes.DONKEY, 1, 1, 3);
             }
             if (!(biome.is(SPAWNS) || moddedSpawn(biome))) return;
-
-            BhTuning tuning = BhConfig.tuning();
-            if (tuning.spawnWeight() <= 0) return;
-
             if (has(biome, EntityTypes.HORSE)) return;
             float floor = (float) tuning.spawnFloor();
 

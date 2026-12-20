@@ -1,12 +1,15 @@
 package icy.betterhorses.net;
 
+import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.registry.BhContent;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.attachment.AttachmentSyncHandler;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
@@ -16,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -56,6 +60,9 @@ public final class BhHorseAttachments {
     public static final AttachmentType<Integer> BEG = integer(0);
     public static final AttachmentType<ItemStack> BANNER = synced(() -> ItemStack.EMPTY,
             BhHorseAttachments::writeBanner, BhHorseAttachments::readBanner);
+
+    public static final AttachmentType<Boolean> BANDIT_HORSE = bool(false);
+    public static final AttachmentType<Integer> COACH_BED = tracked(() -> -1, RegistryFriendlyByteBuf::writeVarInt, BhHorseAttachments::readCoachBed);
 
     private BhHorseAttachments() {}
 
@@ -104,6 +111,8 @@ public final class BhHorseAttachments {
         register(event, "charge", CHARGE);
         register(event, "beg", BEG);
         register(event, "banner", BANNER);
+        register(event, "bandit_horse", BANDIT_HORSE);
+        register(event, "coach_bed", COACH_BED);
     }
 
     private static void register(RegisterEvent event, String path, AttachmentType<?> type) {
@@ -111,6 +120,16 @@ public final class BhHorseAttachments {
                 NeoForgeRegistries.Keys.ATTACHMENT_TYPES,
                 Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, path),
                 () -> type);
+    }
+
+    private static int readCoachBed(IAttachmentHolder holder, RegistryFriendlyByteBuf buffer) {
+        int id = buffer.readVarInt();
+        if (holder instanceof LivingEntity sleeper && sleeper.isSleeping()
+                && sleeper.level().getEntity(id) instanceof HorseCartEntity coach && coach.isAlive()) {
+            Vec3 top = coach.bedTop();
+            sleeper.setPos(top.x, top.y, top.z);
+        }
+        return id;
     }
 
     private static void writeBanner(RegistryFriendlyByteBuf buffer, ItemStack stack) {
@@ -171,6 +190,13 @@ public final class BhHorseAttachments {
             Supplier<T> initial,
             BiConsumer<RegistryFriendlyByteBuf, T> writer,
             Function<RegistryFriendlyByteBuf, T> reader) {
+        return tracked(initial, writer, (holder, buffer) -> reader.apply(buffer));
+    }
+
+    private static <T> AttachmentType<T> tracked(
+            Supplier<T> initial,
+            BiConsumer<RegistryFriendlyByteBuf, T> writer,
+            BiFunction<IAttachmentHolder, RegistryFriendlyByteBuf, T> reader) {
         return AttachmentType.builder(initial).sync(new AttachmentSyncHandler<>() {
             @Override
             public void write(RegistryFriendlyByteBuf buffer, T value, boolean initialSync) {
@@ -179,7 +205,7 @@ public final class BhHorseAttachments {
 
             @Override
             public T read(IAttachmentHolder holder, RegistryFriendlyByteBuf buffer, @Nullable T previousValue) {
-                return reader.apply(buffer);
+                return reader.apply(holder, buffer);
             }
         }).build();
     }

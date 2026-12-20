@@ -89,6 +89,12 @@ public final class HorsePlacement {
         double reach = (cart != null ? cart.type().axleBehind() : 2.0D) + 1.0D;
         for (int turn = 0; turn < 4; turn++) {
             float yaw = facing + turn * 90.0F;
+            if (cart != null && cart.type().isCoach()) {
+                if (cart.canTowAt(at, yaw)) {
+                    return yaw;
+                }
+                continue;
+            }
             Vec3 back = Vec3.directionFromRotation(0.0F, yaw).scale(-1.0D);
             boolean fits = true;
             for (double d = 1.0D; d <= reach && fits; d += 1.0D) {

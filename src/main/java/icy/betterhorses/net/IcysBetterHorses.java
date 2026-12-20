@@ -102,6 +102,7 @@ public class IcysBetterHorses {
         modEventBus.addListener(BhRegistries::onNewRegistry);
         modEventBus.addListener(ModBlocks::register);
         modEventBus.addListener(ModEntities::register);
+        modEventBus.addListener(Wrangler::register);
         modEventBus.addListener(ModEntities::registerAttributes);
         modEventBus.addListener(ModItems::register);
         modEventBus.addListener(ModSounds::register);
@@ -116,6 +117,8 @@ public class IcysBetterHorses {
         modEventBus.addListener(this::modifyDefaultComponents);
         modEventBus.addListener(this::onCommonSetup);
         BhEventHooks.register();
+        Wrangler.listen();
+        HorseCombat.register();
         NeoForge.EVENT_BUS.addListener(Tuning::register);
         NeoForge.EVENT_BUS.addListener(BhBreedLoader::register);
         NeoForge.EVENT_BUS.addListener(BhCommands::register);

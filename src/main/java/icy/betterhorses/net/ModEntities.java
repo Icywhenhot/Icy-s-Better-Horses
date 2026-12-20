@@ -1,6 +1,7 @@
 package icy.betterhorses.net;
 
 import icy.betterhorses.net.entity.AmericanPaintHorse;
+import icy.betterhorses.net.entity.Bandit;
 import icy.betterhorses.net.entity.AndalusianHorse;
 import icy.betterhorses.net.entity.AppaloosaHorse;
 import icy.betterhorses.net.entity.FriesianHorse;
@@ -223,6 +224,16 @@ public final class ModEntities {
 
     public static final List<EntityType<BhBreedMule>> MULES = List.of(SMALL_MULE, MEDIUM_MULE, LARGE_MULE);
 
+    public static final EntityType<Bandit> BANDIT = register("bandit",
+            EntityType.Builder.<Bandit>of(Bandit::new, MobCategory.MONSTER)
+                    .canSpawnFarFromPlayer()
+                    .sized(0.6F, 1.95F)
+                    .passengerAttachments(2.0F)
+                    .ridingOffset(-0.6F)
+                    .clientTrackingRange(8)
+                    .notInPeaceful()
+                    .build(key("bandit")));
+
     public static final List<EntityType<BhUndeadHorse>> SKELETONS =
             List.of(LARGE_SKELETON_HORSE, MEDIUM_SKELETON_HORSE, SMALL_SKELETON_HORSE);
     public static final List<EntityType<BhUndeadHorse>> ZOMBIES =
@@ -327,6 +338,7 @@ public final class ModEntities {
         for (EntityType<BhUndeadHorse> horse : HUSKS) event.put(horse, BhUndeadHorse.createAttributes(false).build());
         for (EntityType<BhUndeadHorse> horse : DROWNEDS) event.put(horse, BhUndeadHorse.createAttributes(false).build());
         for (EntityType<BhBreedMule> mule : MULES) event.put(mule, BhBreedMule.createAttributes().build());
+        event.put(BANDIT, Bandit.createAttributes().build());
     }
 
     private static <T extends Entity> EntityType<T> register(

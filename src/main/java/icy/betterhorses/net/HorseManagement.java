@@ -193,7 +193,7 @@ public final class HorseManagement {
         ServerLevel level = (ServerLevel) player.level();
         CompoundTag copy = body.copy();
         copy.remove("BH_Death");
-        Entity loaded = EntityType.loadEntityRecursive(copy, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, false), EntityProcessor.NOP);
+        Entity loaded = EntityType.loadEntityRecursive(copy, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), EntityProcessor.NOP);
         if (!(loaded instanceof AbstractHorse horse)) {
             IcysBetterHorses.LOGGER.warn("[revive] death record of horse {} did not load as a horse", horseId);
             return Outcome.fail(MSG_FAILED);
@@ -302,7 +302,6 @@ public final class HorseManagement {
         if (respawned == null) {
             return Outcome.fail(respawnFailureKey(player, horseId));
         }
-        takeBackFromNpcs(respawned);
         takeBackFromNpcs(respawned);
         HorsePlacement.arrive(respawned, player);
         IHorseData.of(respawned).bh_setCommand(BhContent.COMMAND_FOLLOW.key());
@@ -446,7 +445,6 @@ public final class HorseManagement {
         if (horse.distanceToSqr(player) > CALL_TELEPORT_DIST_SQ
                 && !HorsePlacement.arrive(horse, player)) return Outcome.fail(MSG_UNSAFE);
         takeBackFromNpcs(horse);
-        takeBackFromNpcs(horse);
         data.bh_setCommand(BhContent.COMMAND_FOLLOW.key());
         return Outcome.OK;
     }
@@ -529,7 +527,7 @@ public final class HorseManagement {
         if (level == null) level = server.overworld();
 
         Entity entity = EntityType.loadEntityRecursive(
-                snapshot, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, false), EntityProcessor.NOP);
+                snapshot, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), EntityProcessor.NOP);
         if (!(entity instanceof AbstractHorse horse)) return null;
 
         horse.setId(scratchIds.decrementAndGet());
@@ -582,8 +580,9 @@ public final class HorseManagement {
 
         CompoundTag body = snapshot.copy();
         body.remove("Passengers");
+        body.remove("BH_CartId");
         Entity loaded = EntityType.loadEntityRecursive(
-                body, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, false), EntityProcessor.NOP);
+                body, level, new EntitySpawnRequest(EntitySpawnReason.LOAD, true), EntityProcessor.NOP);
         if (!(loaded instanceof AbstractHorse horse)) {
             IcysBetterHorses.LOGGER.warn("[whistle] snapshot of horse {} did not deserialize to a horse", horseId);
             return null;
