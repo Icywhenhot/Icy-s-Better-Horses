@@ -9,6 +9,11 @@ import java.util.function.Function;
 
 public final class BhModelLayers {
 
+    public static final ModelLayerLocation BANDIT = layer("bandit", "main");
+    public static final ModelLayerLocation WRANGLER = layer("wrangler", "main");
+    public static final ModelLayerLocation PONCHO = layer("poncho", "main");
+    public static final ModelLayerLocation CHAPS = layer("chaps", "main");
+    public static final ModelLayerLocation COWBOY_BOOTS = layer("cowboy_boots", "main");
     public static final ModelLayerLocation LARGE_UNDEAD_HORSE = layer("large_undead_horse", "main");
     public static final ModelLayerLocation MEDIUM_UNDEAD_HORSE = layer("medium_undead_horse", "main");
     public static final ModelLayerLocation SMALL_UNDEAD_HORSE = layer("small_undead_horse", "main");
@@ -241,6 +246,12 @@ public final class BhModelLayers {
 
     public static void register(EntityRenderersEvent.RegisterLayerDefinitions event) {
         BhHorseshoes.register(event);
+        BhHarness.register(event);
+        event.registerLayerDefinition(BANDIT, BanditGeometry::createBodyLayer);
+        event.registerLayerDefinition(WRANGLER, WranglerGeometry::createBodyLayer);
+        event.registerLayerDefinition(PONCHO, CowboyGearGeometry::createPoncho);
+        event.registerLayerDefinition(CHAPS, CowboyGearGeometry::createChaps);
+        event.registerLayerDefinition(COWBOY_BOOTS, CowboyGearGeometry::createCowboyBoots);
         event.registerLayerDefinition(LARGE_UNDEAD_HORSE, LargeUndeadHorseGeometry::createBodyLayer);
         event.registerLayerDefinition(MEDIUM_UNDEAD_HORSE, MediumUndeadHorseGeometry::createBodyLayer);
         event.registerLayerDefinition(SMALL_UNDEAD_HORSE, SmallUndeadHorseGeometry::createBodyLayer);

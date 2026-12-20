@@ -25,7 +25,7 @@ public final class MiniatureDonkeyArmorGeometry {
         PartDefinition p_body = root.addOrReplaceChild(
                 "body",
                 CubeListBuilder.create()
-                        .texOffs(9, 7).addBox(-2.5000F, -3.8500F, -8.0F, 5.0F, 6.0F, 11.0F, new CubeDeformation(0.1000F)),
+                        .texOffs(9, 7).addBox(-2.5000F, -3.9500F, -8.0F, 5.0F, 6.0F, 11.0F, new CubeDeformation(0.1000F)),
                 PartPose.offset(0.0F, 14.0F, 0.0F));
 
         PartDefinition p_neck2 = p_body.addOrReplaceChild(

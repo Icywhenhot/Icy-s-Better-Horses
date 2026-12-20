@@ -23,6 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -36,6 +37,9 @@ import java.util.Locale;
 import java.util.function.BooleanSupplier;
 
 public class CartScreen extends AbstractContainerScreen<CartMenu> {
+
+    private static final int GHOST_WASH = 0xA88B8B8B;
+    private static final int LOCKED_WASH = 0xE0505050;
 
     private static final Identifier HORSE_ICON =
             Identifier.fromNamespaceAndPath("icys-better-horses", "textures/gui/switcher/horse.png");
@@ -194,7 +198,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     }
 
     private boolean hasChest() {
-        return this.cart() != null && this.cart().hasChest();
+        return this.cart() != null && this.cart().hasCargo();
     }
 
     private void selectTab(int tab) {
@@ -365,7 +369,8 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
                 }
             }
         }
-        this.preview.dressPreview(mine && cart.hasChest(), mine && cart.hasPlough(), hidden);
+        this.preview.dressPreview(mine && cart.hasChest(), mine && cart.hasPlough(), hidden, mine ? cart.fitMask() : 0,
+                mine ? cart.bedColor() : DyeColor.WHITE);
         return this.preview;
     }
 
@@ -381,8 +386,8 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
             state.shadowPieces.clear();
             state.outlineColor = 0;
             Vec3 shift = new Vec3(0.0D, 0.0D, type.bedCenterBehind()).yRot(-PREVIEW_YAW * DEG).scale(-1.0D);
-            Vector3f offset = new Vector3f((float) shift.x, (type.isLarge() ? 3.1F : 1.7F) / 2.0F, (float) shift.z);
-            gfx.entity(state, type.isLarge() ? 16.0F : 23.0F, offset, flip, pitch, x0, y0, x1, y1);
+            Vector3f offset = new Vector3f((float) shift.x, (type.isCoach() ? 4.2F : type.isLarge() ? 3.1F : 1.7F) / 2.0F, (float) shift.z);
+            gfx.entity(state, type.isCoach() ? 9.0F : type.isLarge() ? 16.0F : 23.0F, offset, flip, pitch, x0, y0, x1, y1);
         } catch (Exception exception) {
             this.errored = true;
             IcysBetterHorses.LOGGER.warn("[cart] could not draw the cart preview", exception);
@@ -392,7 +397,24 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     @Override
     public void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         super.extractContents(gfx, mouseX, mouseY, partialTick);
+        List<Slot> ghosts = new ArrayList<>();
+        if (this.menu.tab() == CartMenu.TAB_CART) {
+            for (int i = CartMenu.RIG_START; i < CartMenu.RIG_START + CartType.Attachment.values().length; i++) {
+                if (this.menu.slots.get(i) instanceof CartMenu.RigSlot rig && rig.isActive()) {
+                    ItemStack ghost = rig.ghost();
+                    if (ghost != null) {
+                        gfx.item(ghost, this.leftPos + rig.x, this.topPos + rig.y);
+                        ghosts.add(rig);
+                    }
+                }
+            }
+        }
         gfx.nextStratum();
+        for (Slot slot : ghosts) {
+            int sx = this.leftPos + slot.x;
+            int sy = this.topPos + slot.y;
+            gfx.fill(sx, sy, sx + 16, sy + 16, ((CartMenu.RigSlot) slot).locked() ? LOCKED_WASH : GHOST_WASH);
+        }
         if (this.menu.tab() == CartMenu.TAB_CART && this.browsing()) {
             for (int i = CartMenu.RIG_START; i < CartMenu.RIG_START + CartType.Attachment.values().length; i++) {
                 Slot slot = this.menu.slots.get(i);
@@ -421,8 +443,8 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
         gfx.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, INK, false);
 
         CartType badgeType = this.menu.tab() == CartMenu.TAB_CART ? this.viewed() : this.menu.type();
-        Component badge = Component.translatable(badgeType.isLarge()
-                ? "gui.icys-better-horses.cart.large" : "gui.icys-better-horses.cart.small");
+        Component badge = Component.translatable(badgeType.isCoach() ? "gui.icys-better-horses.cart.pair"
+                : badgeType.isLarge() ? "gui.icys-better-horses.cart.large" : "gui.icys-better-horses.cart.small");
         boolean locked = this.menu.tab() == CartMenu.TAB_CART && this.lockedView();
         int bw = this.font.width(badge) + 6 + (locked ? 9 : 0);
         int bx = this.imageWidth - 7 - bw;
@@ -488,9 +510,17 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
             gfx.setTooltipForNextFrame(this.font, label, mouseX, mouseY);
             return;
         }
+        if (this.hoveredSlot instanceof CartMenu.RigSlot rig && !rig.hasItem() && rig.locked()) {
+            gfx.setTooltipForNextFrame(this.font, Component.translatable("gui.icys-better-horses.cart.slot.drawers_need_bed"),
+                    mouseX, mouseY);
+            return;
+        }
         if (this.menu.getCarried().isEmpty() && this.hoveredSlot instanceof CartMenu.RigSlot rig && !rig.hasItem()) {
-            gfx.setTooltipForNextFrame(this.font, Component.translatable(
-                    "gui.icys-better-horses.cart.slot." + rig.kind().name().toLowerCase(Locale.ROOT)),
+            String key = rig.kind().name().toLowerCase(Locale.ROOT);
+            if (this.menu.type().isCoach() && rig.kind() == CartType.Attachment.CHEST) {
+                key = "drawers";
+            }
+            gfx.setTooltipForNextFrame(this.font, Component.translatable("gui.icys-better-horses.cart.slot." + key),
                     mouseX, mouseY);
         }
     }
