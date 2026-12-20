@@ -1,12 +1,18 @@
 package icy.betterhorses.net.mixin;
 
+import icy.betterhorses.net.client.JadeTooltipBox;
+import icy.betterhorses.net.BhHorseKind;
+import icy.betterhorses.net.BhJumpHeight;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.ModItems;
+import icy.betterhorses.net.registry.BreedType;
+import icy.betterhorses.net.registry.GenderType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import org.spongepowered.asm.mixin.Final;
@@ -40,19 +46,24 @@ public abstract class GuiMixin {
         if (!this.bh_isHoldingUpgradedSaddle()) {
             return;
         }
-        if (!(this.minecraft.crosshairPickEntity instanceof AbstractHorse horse)) {
+        if (!BhHorseKind.managed(this.minecraft.crosshairPickEntity)
+                || !(this.minecraft.crosshairPickEntity instanceof AbstractHorse horse)) {
             return;
         }
 
         String speedValue = String.format(Locale.ROOT, "%.1f",
                 horse.getAttributeValue(Attributes.MOVEMENT_SPEED) * 43.2D);
         String jumpValue = String.format(Locale.ROOT, "%.1f",
-                Math.max(0.0D, horse.getAttributeValue(Attributes.JUMP_STRENGTH) * 6.0D - 1.0D));
+                BhJumpHeight.blocks(horse.getAttributeValue(Attributes.JUMP_STRENGTH)));
 
         IHorseData data = IHorseData.of(horse);
+        ResourceKey<BreedType> breedKey = data.bh_getBreedKey();
+        Component breedName = breedKey != null
+                ? BreedType.displayName(breedKey, data.bh_isMixedBreed())
+                : data.bh_getBreed().displayName(data.bh_isMixedBreed());
         Component title = Component.translatable("hud.icys-better-horses.horse_stats");
-        Component genderLine = Component.translatable("hud.icys-better-horses.gender", data.bh_getGender().displayName());
-        Component breedLine = Component.translatable("hud.icys-better-horses.breed", data.bh_getBreed().displayName(data.bh_isMixedBreed()));
+        Component genderLine = Component.translatable("hud.icys-better-horses.gender", GenderType.displayName(data.bh_getGender(), data.bh_isGelded()));
+        Component breedLine = Component.translatable("hud.icys-better-horses.breed", breedName);
         Component speedLine = Component.translatable("hud.icys-better-horses.speed", speedValue);
         Component jumpLine = Component.translatable("hud.icys-better-horses.jump", jumpValue);
 
@@ -67,7 +78,7 @@ public abstract class GuiMixin {
         int scaledWidth = this.minecraft.getWindow().getGuiScaledWidth();
         int scaledHeight = this.minecraft.getWindow().getGuiScaledHeight();
         int left = (scaledWidth - boxWidth) / 2;
-        int top = BH_STATS_HUD_TOP;
+        int top = JadeTooltipBox.clearTop(left, BH_STATS_HUD_TOP, boxWidth, boxHeight);
 
         gfx.fill(left, top, left + boxWidth, top + boxHeight, BH_STATS_HUD_BACKGROUND);
         gfx.fill(left, top, left + boxWidth, top + 2, BH_STATS_HUD_ACCENT);
@@ -86,7 +97,8 @@ public abstract class GuiMixin {
                 || this.minecraft.screen != null) {
             return;
         }
-        if (!(this.minecraft.player.getVehicle() instanceof AbstractHorse horse)) {
+        if (!BhHorseKind.managed(this.minecraft.player.getVehicle())
+                || !(this.minecraft.player.getVehicle() instanceof AbstractHorse horse)) {
             return;
         }
         int scaledWidth = this.minecraft.getWindow().getGuiScaledWidth();
