@@ -302,7 +302,6 @@ public final class HorseManagement {
             return Outcome.fail(respawnFailureKey(player, horseId));
         }
         takeBackFromNpcs(respawned);
-        takeBackFromNpcs(respawned);
         HorsePlacement.arrive(respawned, player);
         IHorseData.of(respawned).bh_setCommand(BhContent.COMMAND_FOLLOW.key());
         return Outcome.OK;
@@ -445,7 +444,6 @@ public final class HorseManagement {
         if (horse.distanceToSqr(player) > CALL_TELEPORT_DIST_SQ
                 && !HorsePlacement.arrive(horse, player)) return Outcome.fail(MSG_UNSAFE);
         takeBackFromNpcs(horse);
-        takeBackFromNpcs(horse);
         data.bh_setCommand(BhContent.COMMAND_FOLLOW.key());
         return Outcome.OK;
     }
@@ -581,6 +579,7 @@ public final class HorseManagement {
 
         CompoundTag body = snapshot.copy();
         body.remove("Passengers");
+        body.remove("BH_CartId");
         Entity loaded = EntityType.loadEntityRecursive(
                 body, level, EntitySpawnReason.LOAD, EntityProcessor.NOP);
         if (!(loaded instanceof AbstractHorse horse)) {

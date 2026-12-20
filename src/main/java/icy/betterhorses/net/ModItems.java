@@ -4,7 +4,9 @@ import icy.betterhorses.net.item.UpgradedSaddleItem;
 import icy.lib.GuideBookItem;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
@@ -12,6 +14,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.equipment.Equippable;
@@ -25,6 +29,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.LinkedHashMap;
 import icy.betterhorses.net.item.UndeadEggItem;
+import net.minecraft.sounds.SoundEvents;
 import java.util.List;
 import java.util.Map;
 
@@ -189,6 +194,31 @@ public final class ModItems {
             HUSK_HORSE_SPAWN_EGG,
             DROWNED_HORSE_SPAWN_EGG);
 
+    public static final DataComponentType<DyeColor> PONCHO_COLOR = DataComponentType.<DyeColor>builder()
+            .persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC).build();
+
+    public static final Item COWBOY_HAT = register("cowboy_hat",
+            new Item(itemProperties("cowboy_hat").stacksTo(1).equippable(EquipmentSlot.HEAD)));
+
+    public static final Item SOMBRERO = register("sombrero",
+            new Item(itemProperties("sombrero").stacksTo(1).equippable(EquipmentSlot.HEAD)));
+
+    public static final Item PONCHO = register("poncho", new Item(clothing("poncho", EquipmentSlot.CHEST)));
+
+    public static final Item CHAPS = register("chaps", new Item(clothing("chaps", EquipmentSlot.LEGS)));
+
+    public static final Item COWBOY_BOOTS = register("cowboy_boots", new Item(clothing("cowboy_boots", EquipmentSlot.FEET)));
+
+    public static final Item SADDLE_RACK = register("saddle_rack",
+            new BlockItem(ModBlocks.SADDLE_RACK, itemProperties("saddle_rack").useBlockDescriptionPrefix()));
+
+    public static final Item BILL_OF_SALE = register("bill_of_sale",
+            new Item(itemProperties("bill_of_sale").stacksTo(1)));
+
+    public static final Item BANDIT_SPAWN_EGG = register("bandit_spawn_egg",
+            new SpawnEggItem(itemProperties("bandit_spawn_egg")
+                    .spawnEgg(ModEntities.BANDIT)));
+
     public static final List<Item> BREED_SPAWN_EGGS = List.of(
             ICELANDIC_HORSE_SPAWN_EGG,
             FRIESIAN_HORSE_SPAWN_EGG,
@@ -232,10 +262,19 @@ public final class ModItems {
                         entries.accept(STABLE_HANDBOOK);
                         BREED_SPAWN_EGGS.forEach(entries::accept);
                         UNDEAD_VARIANT_EGGS.forEach(entries::accept);
+                        entries.accept(SADDLE_RACK);
+                        entries.accept(COWBOY_HAT);
+                        entries.accept(SOMBRERO);
+                        entries.accept(PONCHO);
+                        entries.accept(CHAPS);
+                        entries.accept(COWBOY_BOOTS);
+                        entries.accept(BANDIT_SPAWN_EGG);
                     })
                     .build();
 
     public static void register(RegisterEvent event) {
+        event.register(Registries.DATA_COMPONENT_TYPE,
+                Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "poncho_color"), () -> PONCHO_COLOR);
         event.register(Registries.ITEM, helper -> ITEMS.forEach((path, item) ->
                 helper.register(Identifier.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, path), item)));
         event.register(
@@ -264,6 +303,7 @@ public final class ModItems {
         };
         BREED_SPAWN_EGGS.forEach(egg -> DispenserBlock.registerBehavior(egg, spawn));
         UNDEAD_VARIANT_EGGS.forEach(egg -> DispenserBlock.registerBehavior(egg, spawn));
+        DispenserBlock.registerBehavior(BANDIT_SPAWN_EGG, spawn);
     }
 
     public static void init() {
@@ -272,6 +312,11 @@ public final class ModItems {
     private static Item register(String path, Item item) {
         ITEMS.put(path, item);
         return item;
+    }
+
+    private static Item.Properties clothing(String path, EquipmentSlot slot) {
+        return itemProperties(path).stacksTo(1)
+                .component(DataComponents.EQUIPPABLE, Equippable.builder(slot).setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).build());
     }
 
     private static Item.Properties itemProperties(String path) {

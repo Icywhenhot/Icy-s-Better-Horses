@@ -48,7 +48,20 @@
 		"TrottingWagonsHitchMixin",
 		"VehicleStepMixin",
 		"MobCalmMixin",
-		"PathNavigationIdleGaitMixin"
+		"PathNavigationIdleGaitMixin",
+		"StagecoachSpeedMixin",
+		"StagecoachCollisionMixin",
+		"StagecoachHorseMixin",
+		"CoachBedMixin",
+		"CoachFurnaceResultMixin",
+		"RiderControlMixin",
+		"ForSaleMixin",
+		"MobForSaleMixin",
+		"PatrolSpawnerMixin",
+		"StructureTemplatePoolAccessor",
+		"WranglerVillagerMixin",
+		"RaidMixin",
+		"ProjectileMixin"
 	],
 	"client": [
 		"AbstractContainerScreenAccessor",
@@ -74,7 +87,14 @@
 		"HudMixin",
 		"HumanoidModelCartSeatMixin",
 		"MountFacingMixin",
-		"EntityRenderDispatcherRiderMixin"
+		"EntityRenderDispatcherRiderMixin",
+		"StagecoachWeatherMixin",
+		"StagecoachSplashMixin",
+		"EntityRenderDispatcherWranglerMixin",
+		"EntityRenderersMixin",
+		"HandbookTextMixin",
+		"HumanoidArmorLayerMixin",
+		"HumanoidMobRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

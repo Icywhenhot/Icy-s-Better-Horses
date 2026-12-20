@@ -107,21 +107,25 @@ public abstract class AbstractHorseRendererMixin<
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void bh_extractCartReins(T entity, S state, float partialTick, CallbackInfo ci) {
-        if (!(entity instanceof IHorseData data) || !data.bh_hasCartGear()) {
+        if (!(entity instanceof IHorseData)) {
             return;
         }
-        if (entity.getControllingPassenger() == null) {
+        HorseCartEntity partnerOf = HorseCartEntity.clientCoachOfPartner(entity);
+        AbstractHorse lead = partnerOf != null ? partnerOf.boundHorse() : entity;
+        if (lead == null || !IHorseData.of(lead).bh_hasCartGear() || lead.getControllingPassenger() == null) {
             return;
         }
 
-        float bodyYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+        float bodyYaw = Mth.rotLerp(partialTick, lead.yBodyRotO, lead.yBodyRot);
         float radians = -bodyYaw * ((float) Math.PI / 180.0F);
-        Vec3 horsePos = entity.getPosition(partialTick);
-        HorseCartEntity cart = data.bh_getCartEntity();
-        Vec3 driverPos = horsePos.add(cart != null && !cart.isRemoved()
-                ? HorseCartEntity.benchSeatOffset(entity, 0, cart.gluedRenderYaw(partialTick),
+        Vec3 leadPos = lead.getPosition(partialTick);
+        Vec3 horsePos = partnerOf != null ? leadPos.add(partnerOf.partnerOffset(bodyYaw)) : leadPos;
+        HorseCartEntity cart = IHorseData.of(lead).bh_getCartEntity();
+        Vec3 driverPos = leadPos.add(cart != null && !cart.isRemoved()
+                ? HorseCartEntity.benchSeatOffset(lead, 0, cart.gluedRenderYaw(partialTick),
                         cart.renderTilt(partialTick), cart.renderLift(partialTick))
-                : HorseCartEntity.benchSeatOffset(entity, 0, bodyYaw, 0.0F, 0.0F));
+                : HorseCartEntity.benchSeatOffset(lead, 0, bodyYaw, 0.0F, 0.0F));
+        Vec3 handShift = partnerOf != null ? new Vec3(-BH_REIN_SIDE, 0.0D, 0.0D).yRot(radians) : Vec3.ZERO;
         Level level = entity.level();
 
         List<EntityRenderState.LeashState> reins = state.leashStates == null
@@ -135,7 +139,7 @@ public abstract class AbstractHorseRendererMixin<
             EntityRenderState.LeashState rein = new EntityRenderState.LeashState();
             rein.offset = headOffset;
             rein.start = horsePos.add(headOffset);
-            rein.end = driverPos.add(handOffset);
+            rein.end = driverPos.add(handOffset).add(handShift);
             rein.slack = true;
 
             BlockPos startBlock = BlockPos.containing(rein.start);

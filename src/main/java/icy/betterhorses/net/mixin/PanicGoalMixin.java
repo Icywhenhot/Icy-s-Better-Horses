@@ -20,9 +20,12 @@ public abstract class PanicGoalMixin {
 
     @Inject(method = "canUse", at = @At("HEAD"), cancellable = true)
     private void bh_holdTheLine(CallbackInfoReturnable<Boolean> cir) {
-        if (this.mob instanceof AbstractHorse horse && BhHorseKind.managed(horse)
-                && (IHorseData.of(horse).bh_getCombatTarget() != null || horse instanceof BhBreedDonkey)) {
-            cir.setReturnValue(false);
+        if (this.mob instanceof AbstractHorse horse && BhHorseKind.managed(horse)) {
+            IHorseData data = IHorseData.of(horse);
+            if (data.bh_getCombatTarget() != null || horse instanceof BhBreedDonkey
+                    || data.bh_getHerd() != null && data.bh_getHerd().bolting() && !horse.isOnFire()) {
+                cir.setReturnValue(false);
+            }
         }
     }
 }
