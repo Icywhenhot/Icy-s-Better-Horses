@@ -1,0 +1,31 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "icys-better-horses:item/cowboy_hat_icon",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -12571359
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "icys-better-horses:item/cowboy_hat",
+      "tints": [
+        {
+          "type": "minecraft:dye",
+          "default": -12571359
+        }
+      ]
+    }
+  }
+}
