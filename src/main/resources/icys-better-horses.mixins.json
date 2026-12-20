@@ -52,7 +52,20 @@
         "ItemEntityAccessor",
         "WardenMixin",
         "SculkStepMixin",
-        "EntityMountHushMixin"
+        "EntityMountHushMixin",
+        "StagecoachSpeedMixin",
+        "StagecoachCollisionMixin",
+        "StagecoachHorseMixin",
+        "CoachBedMixin",
+        "CoachFurnaceResultMixin",
+        "RiderControlMixin",
+        "ForSaleMixin",
+        "MobForSaleMixin",
+        "PatrolSpawnerMixin",
+        "StructureTemplatePoolAccessor",
+        "WranglerVillagerMixin",
+        "RaidMixin",
+        "ProjectileMixin"
     ],
     "client": [
         "AbstractContainerScreenAccessor",
@@ -81,7 +94,12 @@
         "MountFacingMixin",
         "KeyMappingShareMixin",
         "EntityRenderDispatcherRiderMixin",
-        "HumanoidModelCartSeatMixin"
+        "HumanoidModelCartSeatMixin",
+        "StagecoachWeatherMixin",
+        "StagecoachSplashMixin",
+        "EntityRenderDispatcherWranglerMixin",
+        "EntityRenderersMixin",
+        "HandbookTextMixin"
     ],
     "injectors": {
         "defaultRequire": 1

@@ -7,6 +7,7 @@ import icy.betterhorses.net.feature.breed.ArchetypePerks;
 import icy.betterhorses.net.feature.breed.HardyNorthern;
 import icy.betterhorses.net.feature.breed.ThickHide;
 import icy.betterhorses.net.entity.BhUndeadHorse;
+import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.feature.breed.MammothWorker;
 import icy.betterhorses.net.feature.breed.RottenRations;
 import icy.betterhorses.net.feature.breed.DrownedRider;
@@ -34,6 +35,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +55,14 @@ public abstract class LivingEntityMixin extends Entity {
 
     protected LivingEntityMixin(EntityType<?> entityType, Level level) {
         super(entityType, level);
+    }
+
+    @Inject(method = "canAttack(Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
+    private void bh_noNewTargetsInCart(LivingEntity target, CallbackInfoReturnable<Boolean> cir) {
+        if ((Object) this instanceof Mob && (this.getVehicle() instanceof HorseCartEntity
+                || this.getVehicle() instanceof AbstractHorse horse && IHorseData.of(horse).bh_hasCartGear())) {
+            cir.setReturnValue(false);
+        }
     }
 
     @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)

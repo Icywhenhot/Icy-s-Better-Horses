@@ -71,6 +71,9 @@ public final class BhBiomeSpawns {
                 });
         BiomeModifications.create(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "donkey_biome_spawns"))
                 .add(ModificationPhase.ADDITIONS, BiomeSelectors.tag(DONKEY_SPAWNS), (selectionContext, context) -> {
+                    if (BhConfig.tuning().spawnWeight() <= 0) {
+                        return;
+                    }
                     boolean has = selectionContext.getBiome().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
                             .anyMatch(weighted -> weighted.value().type() == EntityType.DONKEY);
                     if (!has) {
@@ -81,9 +84,12 @@ public final class BhBiomeSpawns {
         for (WildSpawn wild : WILD) {
             BiomeModifications.create(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID,
                             BuiltInRegistries.ENTITY_TYPE.getKey(wild.type()).getPath() + "_spawns"))
-                    .add(ModificationPhase.ADDITIONS, BiomeSelectors.tag(wild.biomes()), (selectionContext, context) ->
+                    .add(ModificationPhase.ADDITIONS, BiomeSelectors.tag(wild.biomes()), (selectionContext, context) -> {
+                        if (BhConfig.tuning().spawnWeight() > 0) {
                             context.getSpawnSettings().addSpawn(MobCategory.CREATURE,
-                                    new MobSpawnSettings.SpawnerData(wild.type(), wild.min(), wild.max()), wild.weight()));
+                                    new MobSpawnSettings.SpawnerData(wild.type(), wild.min(), wild.max()), wild.weight());
+                        }
+                    });
         }
     }
 }

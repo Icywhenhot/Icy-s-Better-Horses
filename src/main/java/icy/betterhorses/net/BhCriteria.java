@@ -28,6 +28,8 @@ public final class BhCriteria {
     public static final String FOAL = "foal";
     public static final String MIXED_FOAL = "mixed_foal";
     public static final String KILL_OWN_HORSE = "kill_own_horse";
+    public static final String BILL_OF_SALE = "bill_of_sale";
+    public static final String COACH_SLEEP = "coach_sleep";
     public static final String BREED_PREFIX = "breed/";
 
     public static final Milestone MILESTONE = new Milestone();

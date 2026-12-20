@@ -1,19 +1,20 @@
 package icy.betterhorses.net.mixin;
 
+import icy.betterhorses.net.ICoachSleeper;
 import icy.betterhorses.net.IHorseData;
-import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.client.render.IBhRiderState;
+import icy.betterhorses.net.entity.HorseCartEntity;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import net.minecraft.world.phys.Vec3;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererRiderMixin {
@@ -29,6 +30,18 @@ public abstract class LivingEntityRendererRiderMixin {
                     IHorseData.of(horse).bh_hasCartGear());
         } else {
             ((IBhRiderState) state).bh_setRiddenHorse(-1, 0.0F, false);
+        }
+        HorseCartEntity coach = state.hasPose(Pose.SLEEPING) ? ((ICoachSleeper) entity).bh_sleepingCoach() : null;
+        if (coach != null) {
+            float yaw = coach.gluedRenderYaw(partialTick);
+            Vec3 spot = coach.renderBed(partialTick, new Vec3(0.0D, state.scale * 2.0D / 16.0D, 0.0D));
+            Vec3 shift = spot.subtract(entity.getPosition(partialTick));
+            ((IBhRiderState) state).bh_setCartSeat(shift, yaw, coach.renderTilt(partialTick), 0.0F);
+            state.bedOrientation = null;
+            state.bodyRot = 180.0F - yaw;
+            state.yRot = 0.0F;
+            state.xRot = 0.0F;
+            return;
         }
         HorseCartEntity cart = entity.getVehicle() instanceof HorseCartEntity carrying ? carrying
                 : entity.getVehicle() instanceof AbstractHorse puller && IHorseData.of(puller).bh_hasCartGear()
