@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "minecraft:leather_horse_armor"
+  },
+  "max_uses": 6,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 4
+  },
+  "xp": 10
+}
