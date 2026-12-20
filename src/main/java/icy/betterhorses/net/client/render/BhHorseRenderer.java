@@ -6,6 +6,8 @@ import icy.betterhorses.net.entity.BhBreedHorse;
 import icy.betterhorses.net.BhFeature;
 import icy.betterhorses.net.api.HoofStepEvent;
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.entity.HorseCartEntity;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -73,7 +75,7 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends MobRenderer<T, BhHo
         this(context, adultModel, babyModel);
         this.tackModels = models;
         addLayer(new BhTackLayer<>(this, models.apply(saddle), models.apply(saddleBaby), entity ->
-                entity.isSaddled() && carpetOf(entity) == null
+                entity.isSaddled() && carpetOf(entity) == null && !harnessed(entity)
                         ? textures.saddle(IHorseData.of(entity).bh_hasUpgradedSaddle())
                         : null));
         addLayer(new BhTackLayer<>(this, models.apply(carpet), models.apply(carpetBaby), entity -> {
@@ -86,15 +88,15 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends MobRenderer<T, BhHo
         }));
         addLayer(new BhTackLayer<>(this, models.apply(armor), models.apply(armorBaby), entity -> {
             ItemStack stack = entity.getBodyArmorItem();
-            return stack.isEmpty() ? null : textures.armor(stack);
-        }, entity -> {
-            ItemStack stack = entity.getBodyArmorItem();
-            if (stack.is(Items.LEATHER_HORSE_ARMOR)) {
-                return 0xFF000000 | DyedItemColor.getOrDefault(stack, 0xBB744F);
-            }
-            DyedItemColor dye = stack.get(DataComponents.DYED_COLOR);
-            return dye == null ? -1 : 0xFF000000 | dye.rgb();
-        }));
+            return stack.isEmpty() || BhNeckPlates.of(stack) != null ? null : textures.armor(stack);
+        }, BhHorseRenderer::armorTint));
+        for (BhNeckPlates plates : BhNeckPlates.values()) {
+            BhHorseModel<T> plated = models.apply(plates.layer(armor));
+            addLayer(new BhTackLayer<>(this, plated, plated, entity -> {
+                ItemStack stack = entity.getBodyArmorItem();
+                return BhNeckPlates.of(stack) == plates ? textures.armor(stack) : null;
+            }, BhHorseRenderer::armorTint));
+        }
         addLayer(new BhTackLayer<>(this, models.apply(chest), models.apply(chestBaby), entity -> {
             IHorseData data = IHorseData.of(entity);
             return data.bh_hasGear(GearSlot.CHEST) ? textures.chest(data.bh_hasEnderChestGear()) : null;
@@ -110,6 +112,25 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends MobRenderer<T, BhHo
                 !entity.isBaby() && BhConfig.hoovesEnabled() && IHorseData.of(entity).bh_hasGear(GearSlot.HOOVES)
                         ? shoes.texture()
                         : null));
+        BhHarness harness = BhHarness.of(body);
+        if (harness == null) {
+            return;
+        }
+        BhHorseModel<T> harnessModel = tackModels.apply(harness.layer());
+        addLayer(new BhTackLayer<>(this, harnessModel, harnessModel, entity -> harnessed(entity) ? harness.texture() : null));
+    }
+
+    private static int armorTint(BhBreedHorse entity) {
+        ItemStack stack = entity.getBodyArmorItem();
+        if (stack.is(Items.LEATHER_HORSE_ARMOR)) {
+            return 0xFF000000 | DyedItemColor.getOrDefault(stack, 0xBB744F);
+        }
+        DyedItemColor dye = stack.get(DataComponents.DYED_COLOR);
+        return dye == null ? -1 : 0xFF000000 | dye.rgb();
+    }
+
+    private static boolean harnessed(BhBreedHorse entity) {
+        return !entity.isBaby() && (IHorseData.of(entity).bh_hasCartGear() || HorseCartEntity.isPartner(entity));
     }
 
     private static @Nullable DyeColor carpetOf(BhBreedHorse entity) {
@@ -122,9 +143,33 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends MobRenderer<T, BhHo
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         model = entity.isBaby() ? babyModel : adultModel;
         originInverse.set(poseStack.last().pose()).invert();
-        super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
-        if (IHorseData.of(entity).bh_hasCartGear() && entity.getControllingPassenger() != null) {
-            BhCartReins.render(entity, partialTick, poseStack, buffer);
+        HorseCartEntity cart = HorseCartEntity.clientCoachOfPartner(entity);
+        AbstractHorse lead = cart == null ? null : cart.boundHorse();
+        if (lead != null) {
+            renderBeside(lead, entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+        } else {
+            super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+        }
+        BhCartReins.render(entity, partialTick, poseStack, buffer);
+    }
+
+    private void renderBeside(AbstractHorse lead, T partner, float entityYaw, float partialTick,
+                              PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        float body = partner.yBodyRot;
+        float bodyOld = partner.yBodyRotO;
+        float head = partner.yHeadRot;
+        float headOld = partner.yHeadRotO;
+        partner.yBodyRot = lead.yBodyRot;
+        partner.yBodyRotO = lead.yBodyRotO;
+        partner.yHeadRot = lead.yBodyRot + head - body;
+        partner.yHeadRotO = lead.yBodyRotO + headOld - bodyOld;
+        try {
+            super.render(partner, entityYaw, partialTick, poseStack, buffer, packedLight);
+        } finally {
+            partner.yBodyRot = body;
+            partner.yBodyRotO = bodyOld;
+            partner.yHeadRot = head;
+            partner.yHeadRotO = headOld;
         }
     }
 

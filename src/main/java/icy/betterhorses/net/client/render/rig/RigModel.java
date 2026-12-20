@@ -9,6 +9,7 @@ import com.mojang.math.Axis;
 import icy.betterhorses.net.anim.BonePose;
 import icy.betterhorses.net.anim.Clip;
 import net.minecraft.core.Direction;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -61,9 +62,10 @@ public final class RigModel {
         if (state != null && state.hidden()) {
             return;
         }
+        int tint = state == null ? color : FastColor.ARGB32.multiply(color, state.color());
         for (Cube cube : bone.cubes()) {
             poseStack.pushPose();
-            drawCube(poseStack, consumer, cube, light, overlay, color);
+            drawCube(poseStack, consumer, cube, light, overlay, tint);
             poseStack.popPose();
         }
         for (Bone child : bone.children()) {
