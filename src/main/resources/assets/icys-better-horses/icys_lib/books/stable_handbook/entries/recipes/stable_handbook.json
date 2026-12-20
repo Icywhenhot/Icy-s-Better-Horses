@@ -1,0 +1,25 @@
+{
+  "sort": 7,
+  "icon": {
+    "item": "icys-better-horses:stable_handbook"
+  },
+  "recipe": [
+    "minecraft:book",
+    [
+      "icys-better-horses:upgraded_saddle",
+      "icys-better-horses:horse_hooves_gear",
+      "icys-better-horses:horse_medkit_gear",
+      "icys-better-horses:canister",
+      "icys-better-horses:horse_stabilizer_gear",
+      "icys-better-horses:wheel",
+      "icys-better-horses:horse_cart_gear"
+    ],
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ]
+}
