@@ -15,6 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class HorseTracker {
 
+    private static final int STALE_SWEEP_TICKS = 100;
+
     private static final Map<UUID, AbstractHorse> ownedHorses = new ConcurrentHashMap<>();
     private static @Nullable HorseTrackerState cachedState;
 
@@ -40,10 +42,29 @@ public final class HorseTracker {
                 && IHorseData.of(horse).bh_getGeneration() < state.getGeneration(horse.getUUID());
     }
 
+    public static boolean discardIfStale(AbstractHorse horse) {
+        if (horse.level().isClientSide()
+                || horse.tickCount % STALE_SWEEP_TICKS != 0
+                || !IHorseData.of(horse).bh_isOwned()
+                || !isStale(horse)) {
+            return false;
+        }
+        IcysBetterHorses.LOGGER.info("[whistle] discarding stale horse copy {} in {} (generation {} < {})",
+                horse.getUUID(), horse.level().dimension().identifier(),
+                IHorseData.of(horse).bh_getGeneration(), getGeneration(horse.getUUID()));
+        ownedHorses.remove(horse.getUUID(), horse);
+        horse.ejectPassengers();
+        horse.discard();
+        return true;
+    }
+
     public static void register(AbstractHorse horse) {
-        if (isStale(horse)) return;
+        if (isStale(horse) || !BhHorseKind.managed(horse)) return;
         ownedHorses.put(horse.getUUID(), horse);
         HorseTrackerState state = state();
+        if (state != null && state.forgetDeadHorse(horse.getUUID())) {
+            IcysBetterHorses.LOGGER.info("[revive] horse {} is alive again, dropping its death record", horse.getUUID());
+        }
         if (state != null && IHorseData.of(horse).bh_isOwned()) {
             state.recordHorse(horse);
         }
@@ -57,7 +78,11 @@ public final class HorseTracker {
 
         Entity.RemovalReason reason = horse.getRemovalReason();
         boolean destroyed = reason != null ? reason.shouldDestroy() : horse.isDeadOrDying();
-        if (destroyed) {
+        if (reason == Entity.RemovalReason.KILLED && IHorseData.of(horse).bh_isOwned() && BhHorseKind.managed(horse)) {
+            state.recordDeath(horse);
+            IcysBetterHorses.LOGGER.info("[revive] horse {} died at {} in {}, keeping a death record",
+                    horse.getUUID(), horse.blockPosition(), horse.level().dimension().identifier());
+        } else if (destroyed) {
             state.forgetHorse(horse.getUUID());
             IcysBetterHorses.LOGGER.debug("[whistle] forgot horse {} (destroyed, removalReason={})",
                     horse.getUUID(), reason);
@@ -92,6 +117,7 @@ public final class HorseTracker {
     }
 
     public static void setLastRidden(UUID playerId, AbstractHorse horse) {
+        if (!BhHorseKind.managed(horse)) return;
         HorseTrackerState state = state();
         if (state != null) {
             state.setLastRidden(playerId, horse.getUUID());
@@ -185,6 +211,25 @@ public final class HorseTracker {
     public static boolean consumePendingDisown(UUID horseId) {
         HorseTrackerState state = state();
         return state != null && state.consumePendingDisown(horseId);
+    }
+
+    public static @Nullable CompoundTag getDeadHorse(UUID horseId) {
+        HorseTrackerState state = state();
+        return state == null ? null : state.getDeadHorse(horseId);
+    }
+
+    public static boolean forgetDeadHorse(UUID horseId) {
+        HorseTrackerState state = state();
+        return state != null && state.forgetDeadHorse(horseId);
+    }
+
+    public static boolean atBondLimit(UUID playerId) {
+        return BhConfig.tuning().bondLimitReached(findAllStoredHorsesOwnedBy(playerId).size());
+    }
+
+    public static List<UUID> findDeadHorsesOwnedBy(UUID playerId) {
+        HorseTrackerState state = state();
+        return state == null ? List.of() : state.findDeadHorsesOwnedBy(playerId);
     }
 
     public static int getGeneration(UUID horseId) {
