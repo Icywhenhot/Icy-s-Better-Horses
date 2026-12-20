@@ -1,0 +1,12 @@
+{
+  "sort": 23,
+  "icon": {
+    "item": "icys-better-horses:horse_cart_gear"
+  },
+  "examples": [
+    "minecraft:red_bed",
+    "minecraft:chest",
+    "minecraft:furnace",
+    "minecraft:crafting_table"
+  ]
+}
