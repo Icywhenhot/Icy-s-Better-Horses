@@ -9,7 +9,8 @@ public record HorseRosterEntry(
         UUID horseId,
         String customName,
         String breedId,
-        int genderOrdinal,
+        String genderId,
+        boolean gelded,
         boolean mixedBreed,
         int bond,
         boolean loaded,
@@ -21,13 +22,15 @@ public record HorseRosterEntry(
         int variantOrdinal,
         int markingsOrdinal,
         boolean baby,
-        int breedCoat) {
+        int breedCoat,
+        boolean dead) {
 
     public static void encode(FriendlyByteBuf buf, HorseRosterEntry entry) {
         buf.writeUUID(entry.horseId());
         buf.writeUtf(entry.customName());
         buf.writeUtf(entry.breedId());
-        buf.writeVarInt(entry.genderOrdinal());
+        buf.writeUtf(entry.genderId());
+        buf.writeBoolean(entry.gelded());
         buf.writeBoolean(entry.mixedBreed());
         buf.writeVarInt(entry.bond());
         buf.writeBoolean(entry.loaded());
@@ -40,6 +43,7 @@ public record HorseRosterEntry(
         buf.writeVarInt(entry.markingsOrdinal() + 1);
         buf.writeBoolean(entry.baby());
         buf.writeVarInt(entry.breedCoat() + 1);
+        buf.writeBoolean(entry.dead());
     }
 
     public static HorseRosterEntry decode(FriendlyByteBuf buf) {
@@ -47,7 +51,8 @@ public record HorseRosterEntry(
                 buf.readUUID(),
                 buf.readUtf(),
                 buf.readUtf(),
-                buf.readVarInt(),
+                buf.readUtf(),
+                buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readVarInt(),
                 buf.readBoolean(),
@@ -59,6 +64,7 @@ public record HorseRosterEntry(
                 buf.readVarInt() - 1,
                 buf.readVarInt() - 1,
                 buf.readBoolean(),
-                buf.readVarInt() - 1);
+                buf.readVarInt() - 1,
+                buf.readBoolean());
     }
 }
