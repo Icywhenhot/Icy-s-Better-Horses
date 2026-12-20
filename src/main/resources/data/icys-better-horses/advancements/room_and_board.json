@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "coach_sleep": {
+      "conditions": {
+        "key": "coach_sleep"
+      },
+      "trigger": "icys-better-horses:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.icys-better-horses.room_and_board.description"
+    },
+    "frame": "task",
+    "icon": {
+      "item": "minecraft:red_bed"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.icys-better-horses.room_and_board.title"
+    }
+  },
+  "parent": "icys-better-horses:all_tacked_up",
+  "requirements": [
+    [
+      "coach_sleep"
+    ]
+  ]
+}
