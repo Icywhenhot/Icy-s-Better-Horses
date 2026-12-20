@@ -49,6 +49,14 @@ import icy.betterhorses.net.network.BhChargePayload;
 import icy.betterhorses.net.network.TrustSyncPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import icy.betterhorses.net.client.render.BanditRenderer;
+import icy.betterhorses.net.client.render.CowboyGearGeometry;
+import icy.betterhorses.net.client.HatIcons;
+import icy.betterhorses.net.client.StagecoachCarry;
+import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.component.DyedItemColor;
 import icy.betterhorses.net.client.BhHandbookPreview;
 import icy.betterhorses.net.client.BhHandbookNotes;
 import icy.lib.IcyBooks;
@@ -135,6 +143,13 @@ public class IcysBetterHorsesClient {
         modEventBus.addListener(BhModelLayers::register);
         modEventBus.addListener(this::registerMenuScreens);
         modEventBus.addListener(this::registerItemColors);
+        modEventBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) -> {
+            event.register(HatIcons.COWBOY_HAT);
+            event.register(HatIcons.SOMBRERO);
+        });
+        modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() ->
+                ItemProperties.register(ModItems.PONCHO, ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "poncho_color"),
+                        (stack, level, entity, seed) -> stack.getOrDefault(ModItems.PONCHO_COLOR, DyeColor.RED).getId() / 16.0F)));
         modEventBus.addListener(this::registerReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onItemTooltip);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
@@ -244,6 +259,7 @@ public class IcysBetterHorsesClient {
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.BANDIT, BanditRenderer::new);
         event.registerEntityRenderer(ModEntities.LARGE_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
                 BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
@@ -402,7 +418,15 @@ public class IcysBetterHorsesClient {
         }
     }
 
+    private static ItemColor dyed(int undyed) {
+        return (stack, tintIndex) -> tintIndex == 0 ? DyedItemColor.getOrDefault(stack, undyed) : -1;
+    }
+
     private void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tintIndex) -> -1, ModItems.BANDIT_SPAWN_EGG);
+        event.register(dyed(0xFF402D21), ModItems.COWBOY_HAT);
+        event.register(dyed(0xFF000000 | CowboyGearGeometry.CHAPS_UNDYED), ModItems.CHAPS);
+        event.register(dyed(0xFF000000 | CowboyGearGeometry.COWBOY_BOOTS_UNDYED), ModItems.COWBOY_BOOTS);
         event.register((stack, layer) -> -1,
                 ModItems.BREED_SPAWN_EGGS.toArray(new Item[0]));
         event.register((stack, layer) -> -1,
@@ -487,11 +511,16 @@ public class IcysBetterHorsesClient {
 
     private void onClientTick(ClientTickEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
+        StagecoachCarry.tick(client);
         HorseStabilizerSoundController.tick(client);
         if (client.player == null || client.level == null) return;
 
+        boolean callClicked = false;
+        while (CALL_KEY.consumeClick()) {
+            callClicked = true;
+        }
         boolean callKeyDown = CALL_KEY.isDown();
-        if (callKeyDown && !callKeyWasDown) {
+        if ((callClicked || callKeyDown) && !callKeyWasDown) {
             if (bh_anyHorseRoused(client)) {
                 PacketDistributor.sendToServer(new HorseRecallPayload());
             } else if (BhHorseKind.managed(client.player.getVehicle())
@@ -502,7 +531,6 @@ public class IcysBetterHorsesClient {
             }
         }
         callKeyWasDown = callKeyDown;
-        while (CALL_KEY.consumeClick()) {}
 
         while (RADIAL_KEY.consumeClick()) {
             bh_tryOpenRadial(client);
