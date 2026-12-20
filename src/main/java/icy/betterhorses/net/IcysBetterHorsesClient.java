@@ -18,6 +18,14 @@ import icy.betterhorses.net.client.ClientTrustCache;
 import icy.betterhorses.net.client.RadialMenuScreen;
 import icy.betterhorses.net.client.render.BelgianHorseRenderer;
 import icy.betterhorses.net.client.render.BhModelLayers;
+import icy.betterhorses.net.client.render.BanditRenderer;
+import icy.betterhorses.net.client.HatIcons;
+import icy.betterhorses.net.item.Poncho;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.item.DyeableLeatherItem;
+import net.minecraftforge.client.event.ModelEvent;
 import icy.betterhorses.net.client.render.ClydesdaleHorseRenderer;
 import icy.betterhorses.net.client.render.FriesianHorseRenderer;
 import icy.betterhorses.net.client.render.GiganteusHorseRenderer;
@@ -249,6 +257,7 @@ public final class IcysBetterHorsesClient {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.BANDIT.get(), BanditRenderer::new);
         event.registerEntityRenderer(ModEntities.LARGE_SKELETON_HORSE.get(), context -> new UndeadHorseRenderer(context,
                 BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
                 BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
@@ -375,6 +384,14 @@ public final class IcysBetterHorsesClient {
     public static void registerItemColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
         event.register((stack, layer) -> -1, Items.SKELETON_HORSE_SPAWN_EGG,
                 Items.ZOMBIE_HORSE_SPAWN_EGG, Items.MULE_SPAWN_EGG);
+        event.register((stack, layer) -> layer == 0 ? 0xFF000000 | ((DyeableLeatherItem) stack.getItem()).getColor(stack) : -1,
+                ModItems.COWBOY_HAT.get(), ModItems.CHAPS.get(), ModItems.COWBOY_BOOTS.get());
+    }
+
+    @SubscribeEvent
+    public static void registerHatModels(ModelEvent.RegisterAdditional event) {
+        event.register(HatIcons.COWBOY_HAT);
+        event.register(HatIcons.SOMBRERO);
     }
 
     @SubscribeEvent
@@ -386,6 +403,9 @@ public final class IcysBetterHorsesClient {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.CART.get(), CartScreen::new);
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.SADDLE_RACK.get(), RenderType.cutout());
+            ItemProperties.register(ModItems.PONCHO.get(), new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "poncho_color"),
+                    (stack, level, entity, seed) -> Poncho.color(stack).getId() / 16.0F);
             if (ModList.get().isLoaded("cloth_config")) {
                 ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                         () -> new ConfigScreenHandler.ConfigScreenFactory(

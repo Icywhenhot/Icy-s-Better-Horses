@@ -71,7 +71,7 @@ public final class Earthshaker implements BreedAbility {
         double r = RADIUS.get();
         DamageSource src = BhDamageTypes.source(level, BhDamageTypes.HORSE_BASH, horse, rider != null ? rider : horse);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, horse.getBoundingBox().inflate(r, 1.5D, r))) {
-            if (e == horse || horse.hasIndirectPassenger(e) || !HorseCombat.mayTarget(e) || !foe(e, horse, data, rider)) {
+            if (e == horse || horse.hasIndirectPassenger(e) || !HorseCombat.mayAttack(level, horse, rider, e) || !foe(e, horse, data, rider)) {
                 continue;
             }
             Vec3 away = new Vec3(e.getX() - horse.getX(), 0.0D, e.getZ() - horse.getZ());
@@ -79,7 +79,9 @@ public final class Earthshaker implements BreedAbility {
             if (d > r + horse.getBbWidth() * 0.5D) {
                 continue;
             }
-            e.hurt(src, DAMAGE.f());
+            if (!e.hurt(src, DAMAGE.f())) {
+                continue;
+            }
             Vec3 dir = d < 1.0E-4D ? Vec3.ZERO : away.scale(1.0D / d);
             e.setDeltaMovement(dir.x * LAUNCH.get(), LAUNCH.get(), dir.z * LAUNCH.get());
             e.hurtMarked = true;

@@ -36,7 +36,7 @@ public abstract class MoveControlStepMixin {
 
     @Unique
     private boolean bh_canStepOver(AbstractHorse horse) {
-        float step = horse.maxUpStep();
+        float step = horse.getStepHeight();
         if (step <= 0.0F || !horse.onGround()) {
             return false;
         }

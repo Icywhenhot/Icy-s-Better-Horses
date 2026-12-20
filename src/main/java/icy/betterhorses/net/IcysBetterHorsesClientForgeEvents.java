@@ -12,6 +12,7 @@ import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import java.util.List;
 import icy.betterhorses.net.client.BhHorseHud;
 import icy.betterhorses.net.client.RiderPanel;
+import icy.betterhorses.net.client.StagecoachCarry;
 import net.minecraftforge.client.event.ScreenEvent;
 import icy.betterhorses.net.client.HorseGearController;
 import icy.betterhorses.net.client.HorseInfoScreen;
@@ -61,12 +62,17 @@ public final class IcysBetterHorsesClientForgeEvents {
 
         Minecraft client = Minecraft.getInstance();
         HorseStabilizerSoundController.tick(client);
+        StagecoachCarry.tick(client);
         if (client.player == null || client.level == null) {
             return;
         }
 
+        boolean callClicked = false;
+        while (IcysBetterHorsesClient.CALL_KEY.consumeClick()) {
+            callClicked = true;
+        }
         boolean callDown = IcysBetterHorsesClient.CALL_KEY.isDown();
-        if (callDown && !callKeyWasDown) {
+        if ((callClicked || callDown) && !callKeyWasDown) {
             if (anyHorseRoused(client)) {
                 BhNetworking.sendToServer(new HorseRecallPayload());
             } else if (BhHorseKind.managed(client.player.getVehicle())
@@ -77,7 +83,6 @@ public final class IcysBetterHorsesClientForgeEvents {
             }
         }
         callKeyWasDown = callDown;
-        while (IcysBetterHorsesClient.CALL_KEY.consumeClick()) {}
 
         while (IcysBetterHorsesClient.RADIAL_KEY.consumeClick()) {
             IcysBetterHorsesClient.bh_tryOpenRadial(client);

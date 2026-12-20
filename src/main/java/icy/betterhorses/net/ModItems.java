@@ -3,6 +3,16 @@ package icy.betterhorses.net;
 import icy.betterhorses.net.item.BhSpawnEggItem;
 import icy.lib.GuideBookItem;
 import icy.betterhorses.net.item.UndeadEggItem;
+import icy.betterhorses.net.item.ClothingItem;
+import icy.betterhorses.net.item.DyeableClothingItem;
+import icy.betterhorses.net.item.Poncho;
+import icy.betterhorses.net.item.PonchoDyeRecipe;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import icy.betterhorses.net.item.HorseCartItem;
 import icy.betterhorses.net.item.UpgradedSaddleItem;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +34,7 @@ import java.util.List;
 public final class ModItems {
 
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, IcysBetterHorses.RESOURCE_NAMESPACE);
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, IcysBetterHorses.RESOURCE_NAMESPACE);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, IcysBetterHorses.RESOURCE_NAMESPACE);
 
     public static final RegistryObject<UpgradedSaddleItem> UPGRADED_SADDLE = ITEMS.register(
@@ -142,6 +153,10 @@ public final class ModItems {
             () -> new BhSpawnEggItem(ModEntities.POITOU_DONKEY, 0x694E47, 0x433332, new Item.Properties()));
     public static final RegistryObject<Item> ZAMORANO_DONKEY_SPAWN_EGG = ITEMS.register("zamorano_donkey_spawn_egg",
             () -> new BhSpawnEggItem(ModEntities.ZAMORANO_DONKEY, 0x614740, 0x412E2B, new Item.Properties()));
+    public static final RegistryObject<Item> SKELETON_HORSE_SPAWN_EGG = ITEMS.register("skeleton_horse_spawn_egg",
+            () -> new BhSpawnEggItem(() -> EntityType.SKELETON_HORSE, 0xE8E4D4, 0x6D6B61, new Item.Properties()));
+    public static final RegistryObject<Item> ZOMBIE_HORSE_SPAWN_EGG = ITEMS.register("zombie_horse_spawn_egg",
+            () -> new BhSpawnEggItem(() -> EntityType.ZOMBIE_HORSE, 0x526339, 0x2C3424, new Item.Properties()));
     public static final RegistryObject<Item> STRAY_HORSE_SPAWN_EGG = ITEMS.register("stray_horse_spawn_egg",
             () -> new UndeadEggItem(ModEntities.STRAYS, 0xC9D4D2, 0x3E5656, new Item.Properties()));
     public static final RegistryObject<Item> SCULK_HORSE_SPAWN_EGG = ITEMS.register("sculk_horse_spawn_egg",
@@ -150,6 +165,25 @@ public final class ModItems {
             () -> new UndeadEggItem(ModEntities.HUSKS, 0x9C8B63, 0x584631, new Item.Properties()));
     public static final RegistryObject<Item> DROWNED_HORSE_SPAWN_EGG = ITEMS.register("drowned_horse_spawn_egg",
             () -> new UndeadEggItem(ModEntities.DROWNEDS, 0x5AA39A, 0x2B4F46, new Item.Properties()));
+
+    public static final RegistryObject<Item> COWBOY_HAT = ITEMS.register("cowboy_hat",
+            () -> new DyeableClothingItem(EquipmentSlot.HEAD, SoundEvents.ARMOR_EQUIP_GENERIC, 0x402D21));
+    public static final RegistryObject<Item> SOMBRERO = ITEMS.register("sombrero",
+            () -> new ClothingItem(EquipmentSlot.HEAD, SoundEvents.ARMOR_EQUIP_GENERIC));
+    public static final RegistryObject<Item> PONCHO = ITEMS.register("poncho", Poncho::new);
+    public static final RegistryObject<Item> CHAPS = ITEMS.register("chaps",
+            () -> new DyeableClothingItem(EquipmentSlot.LEGS, SoundEvents.ARMOR_EQUIP_LEATHER, 0xCC8A4B));
+    public static final RegistryObject<Item> COWBOY_BOOTS = ITEMS.register("cowboy_boots",
+            () -> new DyeableClothingItem(EquipmentSlot.FEET, SoundEvents.ARMOR_EQUIP_LEATHER, 0x3F3731));
+    public static final RegistryObject<Item> SADDLE_RACK = ITEMS.register("saddle_rack",
+            () -> new BlockItem(ModBlocks.SADDLE_RACK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BILL_OF_SALE = ITEMS.register("bill_of_sale",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> BANDIT_SPAWN_EGG = ITEMS.register("bandit_spawn_egg",
+            () -> new BhSpawnEggItem(ModEntities.BANDIT, 0x373735, 0xE2AC71, new Item.Properties()));
+
+    public static final RegistryObject<RecipeSerializer<PonchoDyeRecipe>> PONCHO_DYE = RECIPES.register("poncho_dye",
+            () -> new SimpleCraftingRecipeSerializer<>(PonchoDyeRecipe::new));
 
     public static final List<RegistryObject<Item>> BREED_SPAWN_EGGS = List.of(
             ICELANDIC_HORSE_SPAWN_EGG,
@@ -177,6 +211,8 @@ public final class ModItems {
             PEGA_DONKEY_SPAWN_EGG,
             POITOU_DONKEY_SPAWN_EGG,
             ZAMORANO_DONKEY_SPAWN_EGG,
+            SKELETON_HORSE_SPAWN_EGG,
+            ZOMBIE_HORSE_SPAWN_EGG,
             STRAY_HORSE_SPAWN_EGG,
             SCULK_HORSE_SPAWN_EGG,
             HUSK_HORSE_SPAWN_EGG,
@@ -196,12 +232,20 @@ public final class ModItems {
                         output.accept(HORSE_CART.get());
                         output.accept(STABLE_HANDBOOK.get());
                         BREED_SPAWN_EGGS.forEach(egg -> output.accept(egg.get()));
+                        output.accept(SADDLE_RACK.get());
+                        output.accept(COWBOY_HAT.get());
+                        output.accept(SOMBRERO.get());
+                        output.accept(PONCHO.get());
+                        output.accept(CHAPS.get());
+                        output.accept(COWBOY_BOOTS.get());
+                        output.accept(BANDIT_SPAWN_EGG.get());
                     })
                     .build());
 
     public static void register(IEventBus modEventBus) {
         ITEMS.register(modEventBus);
         TABS.register(modEventBus);
+        RECIPES.register(modEventBus);
     }
 
     private ModItems() {}

@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import icy.betterhorses.net.entity.CartType;
 import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.feature.Bonding;
+import icy.betterhorses.net.feature.Herd;
 import icy.betterhorses.net.inventory.GearSlot;
 import icy.betterhorses.net.registry.BreedType;
 import icy.betterhorses.net.registry.CommandType;
@@ -101,6 +102,8 @@ public interface IHorseData {
     void bh_setCombatTarget(@Nullable UUID target);
     int bh_getSpookTicks();
     void bh_setSpookTicks(int ticks);
+    @Nullable Herd bh_getHerd();
+    void bh_setHerd(@Nullable Herd herd);
     int bh_getCombatState();
     int bh_getKickTicks();
     int bh_getJumpCue();

@@ -45,6 +45,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.level.GameRules;
@@ -99,6 +100,7 @@ public final class IcysBetterHorses {
         BhStamps.init();
         ModBlocks.register(modEventBus);
         ModEntities.register(modEventBus);
+        Wrangler.register(modEventBus);
         ModItems.register(modEventBus);
         ModEnchantments.register(modEventBus);
         ModMenus.register(modEventBus);
@@ -121,6 +123,7 @@ public final class IcysBetterHorses {
         MinecraftForge.EVENT_BUS.addListener(icy.betterhorses.net.feature.breed.Sidestep::attack);
         MinecraftForge.EVENT_BUS.addListener(icy.betterhorses.net.feature.breed.Fury::hurt);
         BhEventHooks.register();
+        Wrangler.listen();
         MinecraftForge.EVENT_BUS.addListener(FieldHand::onTrample);
         MinecraftForge.EVENT_BUS.addListener(icy.betterhorses.net.feature.breed.FarmCompanion::onBabySpawn);
         MinecraftForge.EVENT_BUS.addListener(icy.betterhorses.net.feature.breed.FarmCompanion::onAnimalTick);
@@ -225,12 +228,17 @@ public final class IcysBetterHorses {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 BhHorseSpawnRules::checkHorseSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
-        for (EntityType<? extends AbstractHorse> wild : List.of(ModEntities.GIGANTEUS_HORSE.get(),
-                ModEntities.PRZEWALSKI_HORSE.get(), ModEntities.TARPAN_HORSE.get())) {
-            event.register(wild, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    (type, level, reason, pos, random) -> BhHorseSpawnRules.checkHorseGroundRules(level, reason, pos),
-                    SpawnPlacementRegisterEvent.Operation.REPLACE);
-        }
+        placeWild(event, ModEntities.GIGANTEUS_HORSE.get(), HorseBreed.GIGANTEUS);
+        placeWild(event, ModEntities.PRZEWALSKI_HORSE.get(), HorseBreed.PRZEWALSKI);
+        placeWild(event, ModEntities.TARPAN_HORSE.get(), HorseBreed.TARPAN);
+    }
+
+    private static void placeWild(SpawnPlacementRegisterEvent event, EntityType<? extends AbstractHorse> wild, HorseBreed breed) {
+        event.register(wild, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> (breed.spawns()
+                        || reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION)
+                        && BhHorseSpawnRules.checkHorseGroundRules(level, reason, pos),
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
     @SubscribeEvent
@@ -333,8 +341,14 @@ public final class IcysBetterHorses {
 
     @SubscribeEvent
     public void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
-        if (!event.getLevel().isClientSide() && event.getEntity() instanceof AbstractHorse horse) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        if (event.getEntity() instanceof AbstractHorse horse) {
             HorseTracker.unregister(horse);
+        }
+        if (event.getEntity() instanceof HorseCartEntity cart) {
+            cart.onUnload(level);
         }
     }
 
@@ -391,7 +405,8 @@ public final class IcysBetterHorses {
 
     private void applyThickHide(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
         event.setAmount(event.getAmount() * icy.betterhorses.net.feature.breed.ThickHide.damageScale(
-                event.getEntity(), event.getSource()));
+                event.getEntity(), event.getSource())
+                * icy.betterhorses.net.feature.breed.MammothWorker.resistanceScale(event.getEntity()));
     }
 
     @SubscribeEvent
