@@ -1,0 +1,15 @@
+{
+  "bill_min_price": 40,
+  "bill_max_price": 64,
+  "stock_quality": 0.6,
+  "master_stock_quality": 0.9,
+  "stock_horse_weight": 2,
+  "stock_donkey_weight": 1,
+  "stock_mule_weight": 1,
+  "pen_step_height": 1.0,
+  "restock_days": 2,
+  "house_weight": 16,
+  "daily_rides": 1,
+  "fights_raiders": 1,
+  "outfit_horse_speed": 0.1
+}

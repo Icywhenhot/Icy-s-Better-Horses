@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "misc",
+  "group": "poncho_dye",
+  "input": "icys-better-horses:poncho",
+  "material": "minecraft:lime_dye",
+  "result": {
+    "id": "icys-better-horses:poncho",
+    "components": {
+      "icys-better-horses:poncho_color": "lime"
+    }
+  }
+}

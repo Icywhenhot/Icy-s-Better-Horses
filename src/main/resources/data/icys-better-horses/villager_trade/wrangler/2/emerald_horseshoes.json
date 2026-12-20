@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "icys-better-horses:horse_hooves_gear"
+  },
+  "max_uses": 6,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 5
+  },
+  "xp": 5
+}
