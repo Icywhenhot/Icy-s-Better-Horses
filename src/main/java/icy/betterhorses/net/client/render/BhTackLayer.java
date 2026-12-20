@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -38,6 +39,7 @@ public class BhTackLayer<S extends BhHorseRenderState, M extends BhHorseModel>
                         Function<S, Identifier> textureGetter,
                         ToIntFunction<S> tint) {
         super(parent);
+        adultModel.matchFrame(parent.getModel());
         this.adultModel = adultModel;
         this.babyModel = babyModel;
         this.textureGetter = textureGetter;
@@ -60,18 +62,22 @@ public class BhTackLayer<S extends BhHorseRenderState, M extends BhHorseModel>
             RenderLayerParent<S, M> parent,
             BhHorseModel adultModel,
             BhHorseModel babyModel,
-            BhTackTextures tack) {
+            BhTackTextures tack, BhNeckPlates plates) {
         return new BhTackLayer<>(parent, adultModel, babyModel,
                 state -> {
                     ItemStack stack = state.bodyArmorItem;
-                    return stack == null || stack.isEmpty() ? null : tack.armor(stack);
+                    return stack == null || stack.isEmpty() || BhNeckPlates.of(stack) != plates ? null : tack.armor(stack);
                 },
                 state -> {
                     ItemStack stack = state.bodyArmorItem;
-                    if (stack == null || !stack.is(Items.LEATHER_HORSE_ARMOR)) {
+                    if (stack == null) {
                         return -1;
                     }
-                    return 0xFF000000 | DyedItemColor.getOrDefault(stack, UNDYED_LEATHER);
+                    if (stack.is(Items.LEATHER_HORSE_ARMOR)) {
+                        return 0xFF000000 | DyedItemColor.getOrDefault(stack, UNDYED_LEATHER);
+                    }
+                    DyedItemColor dye = stack.get(DataComponents.DYED_COLOR);
+                    return dye == null ? -1 : 0xFF000000 | dye.rgb();
                 });
     }
 
@@ -90,7 +96,7 @@ public class BhTackLayer<S extends BhHorseRenderState, M extends BhHorseModel>
 
         BhHorseModel model = state.isBaby ? babyModel : adultModel;
 
-        int color = tint.applyAsInt(state);
+        int color = BhRenderContext.tint(tint.applyAsInt(state));
 
         if (opacity >= 1.0F) {
             renderColoredCutoutModel(model, texture, poseStack, collector, packedLight, state, color, 0);
