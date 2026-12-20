@@ -9,6 +9,8 @@ import java.util.function.Function;
 
 public final class BhModelLayers {
 
+    public static final ModelLayerLocation BANDIT = layer("bandit", "main");
+    public static final ModelLayerLocation WRANGLER = layer("wrangler", "main");
     public static final ModelLayerLocation LARGE_UNDEAD_HORSE = layer("large_undead_horse", "main");
     public static final ModelLayerLocation MEDIUM_UNDEAD_HORSE = layer("medium_undead_horse", "main");
     public static final ModelLayerLocation SMALL_UNDEAD_HORSE = layer("small_undead_horse", "main");
@@ -241,6 +243,9 @@ public final class BhModelLayers {
 
     public static void register() {
         BhHorseshoes.register();
+        BhHarness.register();
+        EntityModelLayerRegistry.registerModelLayer(BANDIT, BanditGeometry::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(WRANGLER, WranglerGeometry::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(LARGE_UNDEAD_HORSE, LargeUndeadHorseGeometry::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(MEDIUM_UNDEAD_HORSE, MediumUndeadHorseGeometry::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(SMALL_UNDEAD_HORSE, SmallUndeadHorseGeometry::createBodyLayer);
@@ -582,6 +587,14 @@ public final class BhModelLayers {
         EntityModelLayerRegistry.registerModelLayer(LARGE_MULE_CHEST, LargeMuleChestGeometry::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(LARGE_MULE_CHEST_BABY, LargeMuleChestGeometry::createBodyLayer);
 
+        registerPlates(ICELANDIC_ARMOR, IcelandicArmorGeometry::createBodyLayer);
+        registerPlates(FRIESIAN_ARMOR, FriesianArmorGeometry::createBodyLayer);
+        registerPlates(SMALL_ARMOR, SmallArmorGeometry::createBodyLayer);
+        registerPlates(HAFLINGER_ARMOR, HaflingerArmorGeometry::createBodyLayer);
+        registerPlates(MEDIUM_ARMOR, MediumArmorGeometry::createBodyLayer);
+        registerPlates(PERCHERON_ARMOR, PercheronArmorGeometry::createBodyLayer);
+        registerPlates(SHIRE_ARMOR, ShireArmorGeometry::createBodyLayer);
+        registerPlates(BELGIAN_ARMOR, BelgianArmorGeometry::createBodyLayer);
         registerPlates(GIGANTEUS_ARMOR, GiganteusArmorGeometry::createBodyLayer);
         registerPlates(PRZEWALSKI_ARMOR, PrzewalskiArmorGeometry::createBodyLayer);
         registerPlates(TARPAN_ARMOR, TarpanArmorGeometry::createBodyLayer);

@@ -37,7 +37,6 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.DispenserBlock;
 
@@ -86,6 +85,7 @@ public final class IcysBetterHorses implements ModInitializer {
         BhStamps.init();
         ModBlocks.register();
         ModEntities.register();
+        Wrangler.register();
         ModItems.register();
         ModEnchantments.register();
         ModMenus.register();
@@ -106,7 +106,7 @@ public final class IcysBetterHorses implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> onServerStopped());
         ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
         ServerEntityEvents.ENTITY_LOAD.register(this::onEntityJoinLevel);
-        ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> onEntityLeaveLevel(entity));
+        ServerEntityEvents.ENTITY_UNLOAD.register(this::onEntityLeaveLevel);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onPlayerJoin(handler.getPlayer()));
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register(this::onDatapackSync);
         CommandRegistrationCallback.EVENT.register(BhCommands::register);
@@ -173,6 +173,7 @@ public final class IcysBetterHorses implements ModInitializer {
         for (Item egg : ModItems.BREED_SPAWN_EGGS) {
             DispenserBlock.registerBehavior(egg, behavior);
         }
+        DispenserBlock.registerBehavior(ModItems.BANDIT_SPAWN_EGG, behavior);
     }
 
     private void onServerStarted(MinecraftServer server) {
@@ -253,9 +254,12 @@ public final class IcysBetterHorses implements ModInitializer {
         staleHorses.clear();
     }
 
-    private void onEntityLeaveLevel(Entity entity) {
+    private void onEntityLeaveLevel(Entity entity, ServerLevel level) {
         if (entity instanceof AbstractHorse horse) {
             HorseTracker.unregister(horse);
+        }
+        if (entity instanceof HorseCartEntity cart) {
+            cart.onUnload(level);
         }
     }
 

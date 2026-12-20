@@ -10,6 +10,7 @@ public final class BonePose {
     public static final class Bone {
         private final float[] values = {1, 1, 1, 0, 0, 0, 0, 0, 0};
         private boolean hidden;
+        private int color = 0xFFFFFFFF;
 
         public float get(int channel, int axis) {
             return this.values[channel * 3 + axis];
@@ -34,6 +35,10 @@ public final class BonePose {
         public void hide() {
             this.hidden = true;
         }
+
+        public int color() {
+            return this.color;
+        }
     }
 
     private final Map<String, Bone> bones = new HashMap<>();
@@ -52,6 +57,13 @@ public final class BonePose {
         Bone bone = this.bones.get(name);
         if (bone != null) {
             bone.hide();
+        }
+    }
+
+    public void tint(String name, int color) {
+        Bone bone = this.bones.get(name);
+        if (bone != null) {
+            bone.color = color;
         }
     }
 }

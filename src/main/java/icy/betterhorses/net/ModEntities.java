@@ -10,6 +10,7 @@ import java.util.List;
 import icy.betterhorses.net.entity.MediumHorse;
 import icy.betterhorses.net.entity.SmallHorse;
 import icy.betterhorses.net.entity.IcelandicHorse;
+import icy.betterhorses.net.entity.Bandit;
 import icy.betterhorses.net.entity.FriesianHorse;
 import icy.betterhorses.net.entity.GiganteusHorse;
 import icy.betterhorses.net.entity.HaflingerHorse;
@@ -223,6 +224,12 @@ public final class ModEntities {
 
     public static final List<EntityType<BhBreedMule>> MULES = List.of(SMALL_MULE, MEDIUM_MULE, LARGE_MULE);
 
+    public static final EntityType<Bandit> BANDIT = register("bandit",
+            EntityType.Builder.<Bandit>of(Bandit::new, MobCategory.MONSTER)
+                    .canSpawnFarFromPlayer()
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(8));
+
     public static final List<EntityType<BhUndeadHorse>> SKELETONS =
             List.of(LARGE_SKELETON_HORSE, MEDIUM_SKELETON_HORSE, SMALL_SKELETON_HORSE);
     public static final List<EntityType<BhUndeadHorse>> ZOMBIES =
@@ -270,6 +277,7 @@ public final class ModEntities {
         registerBreed(MORGAN_HORSE, MorganHorse.createAttributes());
         DONKEYS.forEach(type -> registerBreed(type, BhBreedDonkey.createAttributes()));
         MULES.forEach(type -> registerBreed(type, BhBreedMule.createAttributes()));
+        registerBreed(BANDIT, Bandit.createAttributes());
         for (var group : List.of(SKELETONS, STRAYS, SCULKS)) {
             group.forEach(type -> registerBreed(type, BhUndeadHorse.createAttributes(true)));
         }

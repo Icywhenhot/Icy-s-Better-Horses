@@ -2,11 +2,23 @@ package icy.betterhorses.net.mixin;
 
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import icy.betterhorses.net.BhAttributes;
+import icy.betterhorses.net.feature.Bonding;
+import icy.betterhorses.net.goal.HerdGoal;
+import icy.betterhorses.net.goal.HorseBegGoal;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.FollowParentGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
+
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhGears;
-import icy.betterhorses.net.BhSiegeTow;
 import icy.betterhorses.net.BhSurge;
 import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.BhCriteria;
@@ -37,13 +49,14 @@ import icy.betterhorses.net.entity.BhBreedHorse;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.IHorseAbilityHost;
 import icy.betterhorses.net.feature.BreedAbilities;
-import icy.betterhorses.net.feature.Bonding;
 import icy.betterhorses.net.feature.breed.BreedAbility;
 import icy.betterhorses.net.feature.CartRig;
 import icy.betterhorses.net.feature.breed.ArchetypePerks;
 import icy.betterhorses.net.feature.HorseCombat;
 import icy.betterhorses.net.feature.FrostHooves;
 import icy.betterhorses.net.feature.HearthShoes;
+import icy.betterhorses.net.feature.CowboyOutfit;
+import icy.betterhorses.net.feature.Herd;
 import icy.betterhorses.net.feature.HoofEnchants;
 import icy.betterhorses.net.feature.HorseFeature;
 import icy.betterhorses.net.api.HorseFeaturesEvent;
@@ -64,18 +77,9 @@ import icy.betterhorses.net.goal.DefendOwnerGoal;
 import icy.betterhorses.net.goal.HorseStayGoal;
 import icy.betterhorses.net.goal.SpookGoal;
 import icy.betterhorses.net.goal.HorseWanderBoundsGoal;
-import icy.betterhorses.net.goal.HorseBegGoal;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.BreedGoal;
-import net.minecraft.world.entity.ai.goal.FollowParentGoal;
-import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
-import net.minecraft.world.entity.ai.goal.TemptGoal;
 import icy.betterhorses.net.inventory.GearSlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import icy.betterhorses.net.IcysBetterHorses;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
@@ -99,11 +103,9 @@ import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -221,6 +223,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Unique private @Nullable Vec3 bh_lastPos = null;
     @Unique private Vec3 bh_moved = Vec3.ZERO;
+    @Unique private @Nullable Herd bh_herd;
 
     @Unique private final SaddleWatch bh_saddle = new SaddleWatch();
     @Unique private final CartRig bh_cartRig = new CartRig();
@@ -257,9 +260,11 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             new FrostHooves(),
             new HearthShoes(),
             new HoofEnchants(),
+            new CowboyOutfit(),
             bh_combat,
             bh_abilities,
             bh_bonding,
+            Herd::tick,
             };
             if (bh_ours()) {
                 HorseFeaturesEvent event = new HorseFeaturesEvent((AbstractHorse) (Object) this);
@@ -1186,6 +1191,16 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     }
 
     @Override
+    public @Nullable Herd bh_getHerd() {
+        return this.bh_herd;
+    }
+
+    @Override
+    public void bh_setHerd(@Nullable Herd herd) {
+        this.bh_herd = herd;
+    }
+
+    @Override
     public @Nullable BreedAbility bh_currentAbility() {
         this.bh_abilities.initialize((AbstractHorse) (Object) this, this);
         return this.bh_abilities.current();
@@ -1469,7 +1484,8 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Unique
     private boolean bh_mayGraze(AbstractHorse horse) {
-        if (horse.isVehicle() || horse.tickCount < this.bh_grazeBlockedUntilTick) {
+        if (horse.isVehicle() || horse.tickCount < this.bh_grazeBlockedUntilTick
+                || this.bh_herd != null && this.bh_herd.moving()) {
             return false;
         }
         if (!this.bh_isOwned()) {
@@ -1492,6 +1508,10 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
                 this.bh_hazardEscapeTicks = BH_HAZARD_ESCAPE_TICKS;
                 // a horse rearing at the pain cannot move, and would rear again at each new hurt
                 this.bh_clearStanding();
+            }
+            if (this.bh_herd != null && source.getEntity() instanceof LivingEntity threat
+                    && self.level() instanceof ServerLevel server && this.bh_herd.bolt(server, threat.position())) {
+                this.bh_setSpookTicks(0);
             }
         }
     }
@@ -1526,20 +1546,9 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         Vec3 now = self.position();
         this.bh_moved = this.bh_lastPos == null ? Vec3.ZERO : now.subtract(this.bh_lastPos);
         this.bh_lastPos = now;
-        BhSiegeTow.face(self);
         for (HorseFeature feature : this.bh_features()) {
             feature.tick(self, this);
         }
-    }
-
-    @Override
-    public void calculateEntityAnimation(boolean includeHeight) {
-        Entity vehicle = getVehicle();
-        if (BhSiegeTow.towing(vehicle)) {
-            updateWalkAnimation(BhSiegeTow.stride(vehicle));
-            return;
-        }
-        super.calculateEntityAnimation(includeHeight);
     }
 
     @Unique
@@ -1954,6 +1963,8 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         goalSelector.addGoal(4, new icy.betterhorses.net.feature.breed.FieldHand.TendGoal(self));
         goalSelector.addGoal(4, new icy.betterhorses.net.feature.breed.MiniatureCompanion.FetchGoal(self));
         goalSelector.addGoal(5, new HorseBegGoal(self));
+        goalSelector.addGoal(5, new HerdGoal(self, false));
+        goalSelector.addGoal(3, new HerdGoal(self, true));
     }
 
     @Shadow private float standAnimO;
@@ -2135,6 +2146,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         if (!bh_ours()) return;
         AbstractHorse self = (AbstractHorse) (Object) this;
         if (!self.onGround()
+                || this.bh_herd != null && this.bh_herd.moving()
                 || (self.hurtTime > 0
                     && ArchetypePerks.suppressesRear(BhBreedData.of(this.bh_getBreedKey()).archetype()))) {
             ci.cancel();

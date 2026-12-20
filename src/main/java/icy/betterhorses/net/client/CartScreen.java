@@ -22,6 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
@@ -37,6 +38,9 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
 
     private static final ResourceLocation TABS =
             new ResourceLocation("textures/gui/container/creative_inventory/tabs.png");
+    private static final int GHOST_WASH = 0xA88B8B8B;
+    private static final int LOCKED_WASH = 0xE0505050;
+
     private static final ResourceLocation HORSE_ICON =
             new ResourceLocation("icys-better-horses", "textures/gui/switcher/horse.png");
 
@@ -370,12 +374,13 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
                 }
             }
         }
-        this.preview.dressPreview(mine && cart.hasChest(), mine && cart.hasPlough(), hidden);
+        this.preview.dressPreview(mine && cart.hasChest(), mine && cart.hasPlough(), hidden, mine ? cart.fitMask() : 0,
+                mine ? cart.bedColor() : DyeColor.WHITE);
         return this.preview;
     }
 
     private void drawCart(GuiGraphics gfx, HorseCartEntity model, CartType type, int x, int y) {
-        float scale = type.isLarge() ? 16.0F : 23.0F;
+        float scale = type.isCoach() ? 9.0F : type.isLarge() ? 16.0F : 23.0F;
         model.setYRot(PREVIEW_YAW);
         model.yRotO = PREVIEW_YAW;
         double rad = Math.toRadians(PREVIEW_YAW);
@@ -400,6 +405,19 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     }
 
     private void renderOverSlots(GuiGraphics gfx) {
+        if (this.menu.tab() == CartMenu.TAB_CART) {
+            for (int i = CartMenu.RIG_START; i < CartMenu.RIG_START + CartType.Attachment.values().length; i++) {
+                if (this.menu.slots.get(i) instanceof CartMenu.RigSlot rig && rig.isActive()) {
+                    ItemStack ghost = rig.ghost();
+                    if (ghost != null) {
+                        int sx = this.leftPos + rig.x;
+                        int sy = this.topPos + rig.y;
+                        gfx.renderItem(ghost, sx, sy);
+                        gfx.fill(sx, sy, sx + 16, sy + 16, 200, rig.locked() ? LOCKED_WASH : GHOST_WASH);
+                    }
+                }
+            }
+        }
         if (this.menu.tab() == CartMenu.TAB_CART && this.browsing()) {
             for (int i = CartMenu.RIG_START; i < CartMenu.RIG_START + CartType.Attachment.values().length; i++) {
                 Slot slot = this.menu.slots.get(i);
@@ -428,8 +446,8 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
         gfx.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, INK, false);
 
         CartType badgeType = this.menu.tab() == CartMenu.TAB_CART ? this.viewed() : this.menu.type();
-        Component badge = Component.translatable(badgeType.isLarge()
-                ? "gui.icys-better-horses.cart.large" : "gui.icys-better-horses.cart.small");
+        Component badge = Component.translatable(badgeType.isCoach() ? "gui.icys-better-horses.cart.pair"
+                : badgeType.isLarge() ? "gui.icys-better-horses.cart.large" : "gui.icys-better-horses.cart.small");
         boolean locked = this.menu.tab() == CartMenu.TAB_CART && this.lockedView();
         int bw = this.font.width(badge) + 6 + (locked ? 9 : 0);
         int bx = this.imageWidth - 7 - bw;
@@ -495,9 +513,17 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
             gfx.renderTooltip(this.font, label, mouseX, mouseY);
             return;
         }
+        if (this.hoveredSlot instanceof CartMenu.RigSlot rig && !rig.hasItem() && rig.locked()) {
+            gfx.renderTooltip(this.font, Component.translatable("gui.icys-better-horses.cart.slot.drawers_need_bed"),
+                    mouseX, mouseY);
+            return;
+        }
         if (this.menu.getCarried().isEmpty() && this.hoveredSlot instanceof CartMenu.RigSlot rig && !rig.hasItem()) {
-            gfx.renderTooltip(this.font, Component.translatable(
-                    "gui.icys-better-horses.cart.slot." + rig.kind().name().toLowerCase(Locale.ROOT)),
+            String key = rig.kind().name().toLowerCase(Locale.ROOT);
+            if (this.menu.type().isCoach() && rig.kind() == CartType.Attachment.CHEST) {
+                key = "drawers";
+            }
+            gfx.renderTooltip(this.font, Component.translatable("gui.icys-better-horses.cart.slot." + key),
                     mouseX, mouseY);
         }
     }

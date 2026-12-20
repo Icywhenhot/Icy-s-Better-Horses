@@ -6,6 +6,16 @@ import icy.betterhorses.net.item.UndeadEggItem;
 import icy.betterhorses.net.item.HorseCartItem;
 import icy.betterhorses.net.item.UpgradedSaddleItem;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import icy.betterhorses.net.item.ClothingItem;
+import icy.betterhorses.net.item.DyeableClothingItem;
+import icy.betterhorses.net.item.Poncho;
+import icy.betterhorses.net.item.PonchoDyeRecipe;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -98,6 +108,10 @@ public final class ModItems {
             new BhSpawnEggItem(ModEntities.POITOU_DONKEY, 0x694E47, 0x433332, new Item.Properties()));
     public static final Item ZAMORANO_DONKEY_SPAWN_EGG = item("zamorano_donkey_spawn_egg",
             new BhSpawnEggItem(ModEntities.ZAMORANO_DONKEY, 0x614740, 0x412E2B, new Item.Properties()));
+    public static final Item SKELETON_HORSE_SPAWN_EGG = item("skeleton_horse_spawn_egg",
+            new SpawnEggItem(EntityType.SKELETON_HORSE, 0xE8E4D4, 0x6D6B61, new Item.Properties()));
+    public static final Item ZOMBIE_HORSE_SPAWN_EGG = item("zombie_horse_spawn_egg",
+            new SpawnEggItem(EntityType.ZOMBIE_HORSE, 0x526339, 0x2C3424, new Item.Properties()));
     public static final Item STRAY_HORSE_SPAWN_EGG = item("stray_horse_spawn_egg",
             new UndeadEggItem(ModEntities.STRAYS, 0xC9D4D2, 0x3E5656, new Item.Properties()));
     public static final Item SCULK_HORSE_SPAWN_EGG = item("sculk_horse_spawn_egg",
@@ -106,6 +120,26 @@ public final class ModItems {
             new UndeadEggItem(ModEntities.HUSKS, 0x9C8B63, 0x584631, new Item.Properties()));
     public static final Item DROWNED_HORSE_SPAWN_EGG = item("drowned_horse_spawn_egg",
             new UndeadEggItem(ModEntities.DROWNEDS, 0x5AA39A, 0x2B4F46, new Item.Properties()));
+
+    public static final Item COWBOY_HAT = item("cowboy_hat",
+            new DyeableClothingItem(EquipmentSlot.HEAD, SoundEvents.ARMOR_EQUIP_GENERIC, 0x402D21));
+    public static final Item SOMBRERO = item("sombrero",
+            new ClothingItem(EquipmentSlot.HEAD, SoundEvents.ARMOR_EQUIP_GENERIC));
+    public static final Item PONCHO = item("poncho", new Poncho());
+    public static final Item CHAPS = item("chaps",
+            new DyeableClothingItem(EquipmentSlot.LEGS, SoundEvents.ARMOR_EQUIP_LEATHER, 0xCC8A4B));
+    public static final Item COWBOY_BOOTS = item("cowboy_boots",
+            new DyeableClothingItem(EquipmentSlot.FEET, SoundEvents.ARMOR_EQUIP_LEATHER, 0x3F3731));
+    public static final Item SADDLE_RACK = item("saddle_rack",
+            new BlockItem(ModBlocks.SADDLE_RACK, new Item.Properties()));
+    public static final Item BILL_OF_SALE = item("bill_of_sale",
+            new Item(new Item.Properties().stacksTo(1)));
+    public static final Item BANDIT_SPAWN_EGG = item("bandit_spawn_egg",
+            new SpawnEggItem(ModEntities.BANDIT, 0x373735, 0xE2AC71, new Item.Properties()));
+
+    public static final RecipeSerializer<PonchoDyeRecipe> PONCHO_DYE = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
+            new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "poncho_dye"),
+            new SimpleCraftingRecipeSerializer<>(PonchoDyeRecipe::new));
 
     public static final List<Item> BREED_SPAWN_EGGS = List.of(
             ICELANDIC_HORSE_SPAWN_EGG,
@@ -133,6 +167,8 @@ public final class ModItems {
             PEGA_DONKEY_SPAWN_EGG,
             POITOU_DONKEY_SPAWN_EGG,
             ZAMORANO_DONKEY_SPAWN_EGG,
+            SKELETON_HORSE_SPAWN_EGG,
+            ZOMBIE_HORSE_SPAWN_EGG,
             STRAY_HORSE_SPAWN_EGG,
             SCULK_HORSE_SPAWN_EGG,
             HUSK_HORSE_SPAWN_EGG,
@@ -154,6 +190,13 @@ public final class ModItems {
                         output.accept(HORSE_CART);
                         output.accept(STABLE_HANDBOOK);
                         BREED_SPAWN_EGGS.forEach(output::accept);
+                        output.accept(SADDLE_RACK);
+                        output.accept(COWBOY_HAT);
+                        output.accept(SOMBRERO);
+                        output.accept(PONCHO);
+                        output.accept(CHAPS);
+                        output.accept(COWBOY_BOOTS);
+                        output.accept(BANDIT_SPAWN_EGG);
                     })
                     .build());
 

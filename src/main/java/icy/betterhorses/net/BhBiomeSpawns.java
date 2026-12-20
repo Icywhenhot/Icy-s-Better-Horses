@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -40,13 +41,20 @@ public final class BhBiomeSpawns {
 
     public static void register() {
         for (WildSpawn wild : WILD) {
-            BiomeModifications.addSpawn(BiomeSelectors.tag(wild.biomes()), MobCategory.CREATURE,
-                    wild.type(), wild.weight(), wild.min(), wild.max());
+            BiomeModifications
+                    .create(new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE,
+                            BuiltInRegistries.ENTITY_TYPE.getKey(wild.type()).getPath() + "_spawns"))
+                    .add(ModificationPhase.ADDITIONS, BiomeSelectors.tag(wild.biomes()), (selection, modification) -> {
+                        if (BhConfig.tuning().spawnWeight() > 0) {
+                            modification.getSpawnSettings().addSpawn(MobCategory.CREATURE,
+                                    new MobSpawnSettings.SpawnerData(wild.type(), wild.weight(), wild.min(), wild.max()));
+                        }
+                    });
         }
         BiomeModifications
                 .create(new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "donkey_biome_spawns"))
                 .add(ModificationPhase.ADDITIONS, BiomeSelectors.tag(DONKEY_SPAWNS), (selection, modification) -> {
-                    if (selection.getBiome().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
+                    if (BhConfig.tuning().spawnWeight() > 0 && selection.getBiome().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
                             .noneMatch(spawn -> spawn.type == EntityType.DONKEY)) {
                         modification.getSpawnSettings().addSpawn(MobCategory.CREATURE,
                                 new MobSpawnSettings.SpawnerData(EntityType.DONKEY, 1, 1, 3));

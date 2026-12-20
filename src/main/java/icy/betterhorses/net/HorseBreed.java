@@ -311,7 +311,7 @@ public enum HorseBreed {
             total += BhBreedData.of(breed).spawnWeight();
         }
         if (total <= 0) {
-            return matches.get(random.nextInt(matches.size()));
+            return null;
         }
         int roll = random.nextInt(total);
         for (HorseBreed breed : matches) {

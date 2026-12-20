@@ -1,7 +1,9 @@
 package icy.betterhorses.net.mixin;
 
+import icy.betterhorses.net.Bandits;
 import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.entity.BhBreedDonkey;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -19,9 +21,12 @@ public abstract class PanicGoalMixin {
 
     @Inject(method = "canUse", at = @At("HEAD"), cancellable = true)
     private void bh_holdTheLine(CallbackInfoReturnable<Boolean> cir) {
-        if (this.mob instanceof AbstractHorse horse && BhHorseKind.managed(horse)
-                && IHorseData.of(horse).bh_getCombatTarget() != null) {
-            cir.setReturnValue(false);
+        if (this.mob instanceof AbstractHorse horse && BhHorseKind.managed(horse)) {
+            IHorseData data = IHorseData.of(horse);
+            if (data.bh_getCombatTarget() != null || Bandits.npcRidden(horse) || horse instanceof BhBreedDonkey
+                    || data.bh_getHerd() != null && data.bh_getHerd().bolting() && !horse.isOnFire()) {
+                cir.setReturnValue(false);
+            }
         }
     }
 }

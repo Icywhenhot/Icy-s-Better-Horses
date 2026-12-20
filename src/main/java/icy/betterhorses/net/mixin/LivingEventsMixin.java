@@ -28,6 +28,14 @@ public abstract class LivingEventsMixin {
         return amount;
     }
 
+    @Inject(method = "hurt", at = @At("RETURN"))
+    private void bh_afterHurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (cir.getReturnValueZ() && !self.level().isClientSide() && !self.isDeadOrDying()) {
+            BhLivingEvents.afterHurt(self, source);
+        }
+    }
+
     @Inject(method = "decreaseAirSupply", at = @At("RETURN"), cancellable = true)
     private void bh_breathe(int air, CallbackInfoReturnable<Integer> cir) {
         cir.setReturnValue(BhLivingEvents.breathe((LivingEntity) (Object) this, air, cir.getReturnValueI()));

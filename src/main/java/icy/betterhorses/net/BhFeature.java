@@ -25,6 +25,7 @@ public enum BhFeature {
     HORSE_MANAGEMENT("horse_management"),
     HORSE_REVIVAL("horse_revival"),
     HORSE_DEATH_MESSAGE("horse_death_message"),
+    WILD_HERDS("wild_herds"),
     HORSE_CHARGE("horse_charge", true),
     HORSE_KICK("horse_kick", true),
     HORSE_DEFEND("horse_defend", true),

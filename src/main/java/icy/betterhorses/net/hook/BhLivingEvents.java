@@ -9,7 +9,10 @@ import icy.betterhorses.net.feature.breed.Fury;
 import icy.betterhorses.net.feature.breed.RottenRations;
 import icy.betterhorses.net.feature.breed.SculkHush;
 import icy.betterhorses.net.feature.breed.Sidestep;
+import icy.betterhorses.net.feature.breed.MammothWorker;
 import icy.betterhorses.net.feature.breed.ThickHide;
+import icy.betterhorses.net.Wrangler;
+import icy.betterhorses.net.feature.HorseCombat;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
@@ -32,7 +35,8 @@ public final class BhLivingEvents {
     public static float hurt(LivingEntity entity, DamageSource source, float amount) {
         LivingHurtEvent evt = new LivingHurtEvent(entity, source, amount);
         RottenRations.damage(evt);
-        evt.setAmount(evt.getAmount() * ThickHide.damageScale(entity, source));
+        evt.setAmount(evt.getAmount() * ThickHide.damageScale(entity, source)
+                * MammothWorker.resistanceScale(entity));
         Fury.hurt(evt);
         return evt.getAmount();
     }
@@ -42,6 +46,11 @@ public final class BhLivingEvents {
         FrostCharge.hit(evt);
         RottenRations.hit(evt);
         SculkHush.hit(evt);
+    }
+
+    public static void afterHurt(LivingEntity entity, DamageSource source) {
+        HorseCombat.ignite(entity, source);
+        Wrangler.hurt(entity, source);
     }
 
     public static int breathe(LivingEntity entity, int air, int next) {

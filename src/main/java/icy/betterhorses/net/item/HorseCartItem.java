@@ -5,9 +5,12 @@ import icy.betterhorses.net.entity.HorseCartEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +23,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 public class HorseCartItem extends Item {
 
@@ -27,6 +33,15 @@ public class HorseCartItem extends Item {
 
     public HorseCartItem(Properties properties) {
         super(properties);
+    }
+
+    private static CompoundTag setup(ItemStack stack) {
+        CompoundTag tag = stack.getTagElement(SETUP);
+        return tag == null ? new CompoundTag() : tag;
+    }
+
+    private static void write(ItemStack stack, Consumer<CompoundTag> change) {
+        change.accept(stack.getOrCreateTagElement(SETUP));
     }
 
     public static @Nullable CartType storedType(ItemStack stack) {
@@ -52,6 +67,60 @@ public class HorseCartItem extends Item {
             parts.remove(part);
         }
         setup.put("Hidden", parts);
+    }
+
+    public static ItemStack fitting(ItemStack stack, CartType.Attachment slot) {
+        String id = setup(stack).getCompound("Fit").getString(slot.name());
+        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(id)).map(ItemStack::new).orElse(ItemStack.EMPTY);
+    }
+
+    public static void setFitting(ItemStack stack, CartType.Attachment slot, ItemStack fitted) {
+        write(stack, tag -> {
+            CompoundTag fit = tag.getCompound("Fit");
+            if (fitted.isEmpty()) {
+                fit.remove(slot.name());
+            } else {
+                fit.putString(slot.name(), BuiltInRegistries.ITEM.getKey(fitted.getItem()).toString());
+            }
+            tag.put("Fit", fit);
+        });
+    }
+
+    public static CompoundTag furnace(ItemStack stack) {
+        return setup(stack).getCompound("Furnace");
+    }
+
+    public static void setFurnace(ItemStack stack, CompoundTag furnace) {
+        write(stack, tag -> {
+            if (furnace.isEmpty()) {
+                tag.remove("Furnace");
+            } else {
+                tag.put("Furnace", furnace);
+            }
+        });
+    }
+
+    public static ListTag chest(ItemStack stack, boolean left) {
+        return setup(stack).getList(left ? "ChestLeft" : "ChestRight", Tag.TAG_COMPOUND);
+    }
+
+    public static void setChest(ItemStack stack, boolean left, ListTag items) {
+        write(stack, tag -> tag.put(left ? "ChestLeft" : "ChestRight", items));
+    }
+
+    public static Optional<UUID> partner(ItemStack stack) {
+        CompoundTag tag = setup(stack);
+        return tag.hasUUID("Partner") ? Optional.of(tag.getUUID("Partner")) : Optional.empty();
+    }
+
+    public static void setPartner(ItemStack stack, @Nullable UUID partner) {
+        write(stack, tag -> {
+            if (partner == null) {
+                tag.remove("Partner");
+            } else {
+                tag.putUUID("Partner", partner);
+            }
+        });
     }
 
     public static int pickup(ItemStack stack) {

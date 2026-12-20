@@ -37,6 +37,8 @@ import icy.betterhorses.net.client.HorseInfoScreen;
 import icy.betterhorses.net.client.HorseRosterScreen;
 import icy.betterhorses.net.client.HorseStabilizerSoundController;
 import icy.betterhorses.net.client.RadialMenuScreen;
+import icy.betterhorses.net.client.render.BanditRenderer;
+import icy.betterhorses.net.client.render.CowboyGearRenderer;
 import icy.betterhorses.net.client.render.BelgianHorseRenderer;
 import icy.betterhorses.net.client.render.BhClientHorseUnload;
 import icy.betterhorses.net.client.render.BhModelLayers;
@@ -76,6 +78,15 @@ import icy.betterhorses.net.client.RiderPanel;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import icy.betterhorses.net.item.Poncho;
+import icy.betterhorses.net.client.HatIcons;
+import icy.betterhorses.net.client.StagecoachCarry;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
@@ -173,7 +184,13 @@ public final class IcysBetterHorsesClient implements ClientModInitializer {
         BhModelLayers.register();
         MenuScreens.register(ModMenus.CART, CartScreen::new);
         registerItemColors();
+        CowboyGearRenderer.register();
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SADDLE_RACK, RenderType.cutout());
+        ItemProperties.register(ModItems.PONCHO, new ResourceLocation(IcysBetterHorses.RESOURCE_NAMESPACE, "poncho_color"),
+                (stack, level, entity, seed) -> Poncho.color(stack).getId() / 16.0F);
+        ModelLoadingPlugin.register(context -> context.addModels(HatIcons.COWBOY_HAT, HatIcons.SOMBRERO));
         ClientTickEvents.END_CLIENT_TICK.register(IcysBetterHorsesClient::onClientTick);
+        ClientTickEvents.END_CLIENT_TICK.register(StagecoachCarry::tick);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> sendChargeChoice());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> onDisconnect());
         ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
@@ -248,11 +265,17 @@ public final class IcysBetterHorsesClient implements ClientModInitializer {
             ColorProviderRegistry.ITEM.register((stack, layer) -> -1, egg);
         }
         ColorProviderRegistry.ITEM.register((stack, layer) -> -1, Items.SKELETON_HORSE_SPAWN_EGG,
-                Items.ZOMBIE_HORSE_SPAWN_EGG, Items.MULE_SPAWN_EGG);
+                Items.ZOMBIE_HORSE_SPAWN_EGG, Items.MULE_SPAWN_EGG, ModItems.BANDIT_SPAWN_EGG);
+        ColorProviderRegistry.ITEM.register(dyed(), ModItems.COWBOY_HAT, ModItems.CHAPS, ModItems.COWBOY_BOOTS);
+    }
+
+    private static ItemColor dyed() {
+        return (stack, layer) -> layer == 0 ? 0xFF000000 | ((DyeableLeatherItem) stack.getItem()).getColor(stack) : -1;
     }
 
     private static void registerRenderers() {
         EntityRendererRegistry.register(ModEntities.HORSE_CART, HorseCartRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BANDIT, BanditRenderer::new);
         EntityRendererRegistry.register(ModEntities.LARGE_SKELETON_HORSE, context -> new UndeadHorseRenderer(context,
                 BhModelLayers.LARGE_UNDEAD_HORSE, BhModelLayers.PERCHERON_SADDLE, BhModelLayers.PERCHERON_CARPET,
                 BhModelLayers.PERCHERON_ARMOR, BhModelLayers.PERCHERON_CHEST, BhTackTextures.PERCHERON));
@@ -458,8 +481,12 @@ public final class IcysBetterHorsesClient implements ClientModInitializer {
             return;
         }
 
+        boolean callClicked = false;
+        while (CALL_KEY.consumeClick()) {
+            callClicked = true;
+        }
         boolean callDown = IcysBetterHorsesClient.CALL_KEY.isDown();
-        if (callDown && !callKeyWasDown) {
+        if ((callClicked || callDown) && !callKeyWasDown) {
             if (anyHorseRoused(client)) {
                 BhNetworking.sendToServer(new HorseRecallPayload());
             } else if (BhHorseKind.managed(client.player.getVehicle())
@@ -470,7 +497,6 @@ public final class IcysBetterHorsesClient implements ClientModInitializer {
             }
         }
         callKeyWasDown = callDown;
-        while (IcysBetterHorsesClient.CALL_KEY.consumeClick()) {}
 
         while (IcysBetterHorsesClient.RADIAL_KEY.consumeClick()) {
             IcysBetterHorsesClient.bh_tryOpenRadial(client);

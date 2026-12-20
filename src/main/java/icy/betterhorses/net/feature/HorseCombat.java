@@ -12,10 +12,12 @@ import icy.betterhorses.net.BhHorseAttributes;
 import icy.betterhorses.net.BhBreedData;
 import icy.betterhorses.net.BhHorseTraits;
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.entity.Bandit;
 import icy.betterhorses.net.registry.ArchetypeType;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.registry.BreedType;
 import icy.betterhorses.net.network.HorseChargeShakePayload;
+import icy.betterhorses.net.tuning.Tune;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,8 +25,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -33,8 +37,10 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -73,6 +79,8 @@ public final class HorseCombat implements HorseFeature {
 
     private static final Set<UUID> chargeOff = ConcurrentHashMap.newKeySet();
 
+    public static final Tune DISMOUNT = Tune.of("horse_charge", "dismount_chance", 0.5D).within(0.0D, 1.0D);
+
     private int cooldown;
     private int straight;
     private int minWind = MIN_WIND;
@@ -80,6 +88,21 @@ public final class HorseCombat implements HorseFeature {
     private int slowed;
     private int neighing;
     private float lastYaw = Float.NaN;
+
+    private static final class FlamingHoof extends DamageSource {
+        private final int fire;
+
+        FlamingHoof(DamageSource source, int fire) {
+            super(source.typeHolder(), source.getDirectEntity(), source.getEntity());
+            this.fire = fire;
+        }
+    }
+
+    public static void ignite(LivingEntity target, DamageSource source) {
+        if (source instanceof FlamingHoof hoof) {
+            target.setSecondsOnFire(4 * hoof.fire);
+        }
+    }
 
     @Override
     public void tick(AbstractHorse horse, IHorseData data) {
@@ -139,7 +162,7 @@ public final class HorseCombat implements HorseFeature {
             return;
         }
 
-        List<LivingEntity> hit = targets(horse, data, rider, flat);
+        List<LivingEntity> hit = targets(level, horse, data, rider, flat);
         if (hit.isEmpty()) {
             return;
         }
@@ -147,15 +170,15 @@ public final class HorseCombat implements HorseFeature {
         ArchetypeType arch = BhBreedData.of(breedKey).archetype();
         float dmg = damage(horse, arch.bashDamage(BhHorseTraits.bondTier(data.bh_getBond())),
                 charge(flat.length()) * wind() * momentum(breedKey, data));
-        DamageSource src = BhDamageTypes.source(level, BhDamageTypes.HORSE_BASH, horse, rider);
+        DamageSource src = hoofSource(level, horse, rider, data, BhDamageTypes.HORSE_BASH);
         Vec3 dir = flat.normalize();
 
-        int fire = HoofEnchants.level(data, Enchantments.FIRE_ASPECT);
         int kb = HoofEnchants.level(data, Enchantments.KNOCKBACK);
         boolean killed = false;
+        Set<Entity> unseated = new HashSet<>();
         for (LivingEntity target : hit) {
             target.hurt(src, dmg);
-            if (fire > 0) target.setSecondsOnFire(4 * fire);
+            unseat(target, horse.getRandom(), unseated);
             shove(target, dir, arch.bashKnockback(), kb);
             killed |= target.isDeadOrDying();
         }
@@ -253,20 +276,26 @@ public final class HorseCombat implements HorseFeature {
         return !(target instanceof OwnableEntity owned) || owned.getOwnerUUID() == null;
     }
 
-    private List<LivingEntity> targets(AbstractHorse horse, IHorseData data, Player rider, Vec3 flat) {
+    public static boolean mayAttack(ServerLevel level, AbstractHorse horse, @Nullable Player rider, LivingEntity target) {
+        return mayTarget(target)
+                && (!(horse.getFirstPassenger() instanceof Bandit bandit) || !bandit.raidAlly(target))
+                && (!(target instanceof Player player) || level.getServer().isPvpAllowed() && (rider == null || rider.canHarmPlayer(player)));
+    }
+
+    private List<LivingEntity> targets(ServerLevel level, AbstractHorse horse, IHorseData data, Player rider, Vec3 flat) {
         Vec3 dir = flat.normalize();
         AABB box = horse.getBoundingBox().inflate(BASH_SIDE, BASH_LIFT, BASH_SIDE)
                 .expandTowards(dir.x * BASH_AHEAD, 0.0D, dir.z * BASH_AHEAD);
         UUID owner = data.bh_getOwner();
         List<LivingEntity> out = new ArrayList<>();
-        for (LivingEntity e : horse.level().getEntitiesOfClass(LivingEntity.class, box)) {
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box)) {
             if (e == horse || horse.hasIndirectPassenger(e)) {
                 continue;
             }
             if (e instanceof Player p && data.bh_mayHandle(p.getUUID())) {
                 continue;
             }
-            if (!mayTarget(e)) {
+            if (!mayAttack(level, horse, rider, e)) {
                 continue;
             }
             if (e instanceof AbstractHorse other
@@ -295,7 +324,7 @@ public final class HorseCombat implements HorseFeature {
         }
         if (horse.hasIndirectPassenger(attacker)
                 || (data.bh_isOwned() && data.bh_mayHandle(attacker.getUUID()))
-                || !mayTarget(attacker)) {
+                || !mayAttack(level, horse, horse.getControllingPassenger() instanceof Player rider ? rider : null, attacker)) {
             return;
         }
         if (!horse.getBoundingBox().inflate(KICK_REACH).intersects(attacker.getBoundingBox())) {
@@ -328,26 +357,44 @@ public final class HorseCombat implements HorseFeature {
     public static void chargeStrike(ServerLevel level, AbstractHorse horse, IHorseData data,
                                     LivingEntity target) {
         ArchetypeType arch = BhBreedData.of(data.bh_getBreedKey()).archetype();
-        hit(level, horse, data, target, BhDamageTypes.HORSE_BASH,
-                damage(horse, arch.bashDamage(BhHorseTraits.bondTier(data.bh_getBond())), LOOSE_CHARGE), arch.bashKnockback());
+        if (hit(level, horse, data, target, BhDamageTypes.HORSE_BASH,
+                damage(horse, arch.bashDamage(BhHorseTraits.bondTier(data.bh_getBond())), LOOSE_CHARGE), arch.bashKnockback())) {
+            unseat(target, horse.getRandom(), new HashSet<>());
+        }
+    }
+
+    private static void unseat(LivingEntity target, RandomSource random, Set<Entity> done) {
+        Entity rider = target.isPassenger() ? target : target.getFirstPassenger();
+        if (rider == null || !done.add(rider) || random.nextDouble() >= DISMOUNT.get()) {
+            return;
+        }
+        rider.stopRiding();
     }
 
     private static float damage(AbstractHorse horse, double mult, double scale) {
         return (float) Math.min(DAMAGE_CAP, (BASE_DAMAGE * mult + barding(horse)) * scale);
     }
 
-    private static void hit(ServerLevel level, AbstractHorse horse, IHorseData data, LivingEntity target,
-                            ResourceKey<DamageType> type, float damage, double knockback) {
-        target.hurt(BhDamageTypes.source(level, type, horse, horse), damage);
+    private static DamageSource hoofSource(ServerLevel level, AbstractHorse horse, LivingEntity attacker, IHorseData data,
+                                           ResourceKey<DamageType> type) {
+        DamageSource source = BhDamageTypes.source(level, type, horse, attacker);
         int fire = HoofEnchants.level(data, Enchantments.FIRE_ASPECT);
-        if (fire > 0) {
-            target.setSecondsOnFire(4 * fire);
+        return fire > 0 ? new FlamingHoof(source, fire) : source;
+    }
+
+    private static boolean hit(ServerLevel level, AbstractHorse horse, IHorseData data, LivingEntity target,
+                               ResourceKey<DamageType> type, float damage, double knockback) {
+        Player rider = horse.getControllingPassenger() instanceof Player player ? player : null;
+        if (!mayAttack(level, horse, rider, target)) {
+            return false;
         }
+        target.hurt(hoofSource(level, horse, horse, data, type), damage);
         Vec3 away = target.position().subtract(horse.position());
         if (away.lengthSqr() > 1.0E-4D) {
             shove(target, new Vec3(away.x, 0.0D, away.z).normalize(), knockback,
                     HoofEnchants.level(data, Enchantments.KNOCKBACK));
         }
+        return true;
     }
 
     private static void shove(LivingEntity target, Vec3 dir, double strength, int kb) {

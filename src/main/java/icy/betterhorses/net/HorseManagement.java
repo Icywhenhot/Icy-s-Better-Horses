@@ -581,6 +581,7 @@ public final class HorseManagement {
 
         CompoundTag body = snapshot.copy();
         body.remove("Passengers");
+        body.remove("BH_CartId");
         Entity loaded = EntityType.loadEntityRecursive(body, level, entity -> entity);
         if (!(loaded instanceof AbstractHorse horse)) {
             IcysBetterHorses.LOGGER.warn("[whistle] snapshot of horse {} did not deserialize to a horse", horseId);
@@ -619,5 +620,15 @@ public final class HorseManagement {
             return MSG_OTHER_DIMENSION;
         }
         return snapshot.getInt("BH_Bond") <= 0 ? MSG_NO_BOND : MSG_UNSAFE;
+    }
+
+    public static @Nullable Entity findEntity(ServerLevel level, UUID id) {
+        for (ServerLevel world : level.getServer().getAllLevels()) {
+            Entity found = world.getEntity(id);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
     }
 }
