@@ -1,0 +1,24 @@
+{
+  "row": "lower",
+  "sort": 6,
+  "stamps": "donkeys",
+  "icon": {
+    "texture": "portraits/zamorano_donkey"
+  },
+  "portrait_item": "icys-better-horses:zamorano_donkey_spawn_egg",
+  "build": 3,
+  "biomes": [
+    {
+      "item": "minecraft:emerald",
+      "name": "handbook.icys-better-horses.biome.windswept"
+    },
+    {
+      "item": "minecraft:gravel",
+      "name": "handbook.icys-better-horses.biome.windswept_gravelly_hills"
+    },
+    {
+      "item": "minecraft:spruce_sapling",
+      "name": "handbook.icys-better-horses.biome.windswept_forest"
+    }
+  ]
+}
