@@ -1,12 +1,13 @@
 package icy.betterhorses.net.feature;
 
+import icy.betterhorses.net.BhBreedData;
 import icy.betterhorses.net.BhHorseAttributes;
-import icy.betterhorses.net.BhHorseTraits;
-import icy.betterhorses.net.BreedArchetype;
-import icy.betterhorses.net.HorseBreed;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.HorseCartEntity;
+import icy.betterhorses.net.registry.BhContent;
+import icy.betterhorses.net.registry.BreedType;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+
 
 public final class CartRig implements HorseFeature {
 
@@ -33,6 +35,10 @@ public final class CartRig implements HorseFeature {
         return cart;
     }
 
+    public void bind(HorseCartEntity seen) {
+        cart = seen;
+    }
+
     @Override
     public void tick(AbstractHorse horse, IHorseData data) {
         syncCartEntity(horse, data);
@@ -45,8 +51,13 @@ public final class CartRig implements HorseFeature {
             return;
         }
 
+        if (data.bh_hasCartGear() && !data.bh_mayPullCart()) {
+            HorseCartEntity.strand(horse);
+            return;
+        }
+
         boolean wantsCart = data.bh_hasCartGear();
-        boolean hasCart = cart != null && cart.isAlive() && !cart.isRemoved();
+        boolean hasCart = cart != null && cart.level() == level && cart.isAlive() && !cart.isRemoved();
 
         if (!wantsCart) {
             data.bh_dropCartChest();
@@ -65,11 +76,12 @@ public final class CartRig implements HorseFeature {
             if (cart != null) data.bh_setCartId(cart.getUUID());
             missingTicks = 0;
         } else if (!wantsCart && cart != null) {
-            if (hasCart) {
+            if (hasCart && !cart.isPlaced()) {
                 cart.discard();
             }
             cart = null;
             data.bh_setCartId(null);
+            HorseCartEntity.dropBenchCargo(horse);
         }
     }
 
@@ -88,13 +100,11 @@ public final class CartRig implements HorseFeature {
     }
 
     private static boolean pullsFree(IHorseData data) {
-        HorseBreed breed = data.bh_getBreed();
-        if (breed.archetype() == BreedArchetype.DRAFT) {
+        ResourceKey<BreedType> breedKey = data.bh_getBreedKey();
+        if (BhBreedData.of(breedKey).archetype() == BhContent.DRAFT.value()) {
             return BhAbility.DRAFT_HAUL.on();
         }
-        return breed == HorseBreed.HAFLINGER
-                && BhHorseTraits.bondTier(data.bh_getBond()) >= 1
-                && BhAbility.HAFLINGER_HAUL.on();
+        return BhAbility.HAFLINGER_HAUL.tier(data, BhContent.HAFLINGER.key()) >= 1;
     }
 
     private void freezeWhenUnridden(AbstractHorse horse, IHorseData data) {
@@ -108,6 +118,10 @@ public final class CartRig implements HorseFeature {
                 frozen = false;
                 return;
             }
+        }
+        if (data.bh_getBreed().isMule() && data.bh_getCommand().equals(BhContent.COMMAND_FOLLOW.key())) {
+            frozen = false;
+            return;
         }
 
         if (!frozen || frozenPos != null && frozenPos.distanceToSqr(horse.position()) > 16.0D) {

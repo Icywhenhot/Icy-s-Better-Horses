@@ -1,17 +1,23 @@
 package icy.betterhorses.net.feature;
 
 import icy.betterhorses.net.BhConfig;
+import icy.betterhorses.net.BhCriteria;
 import icy.betterhorses.net.HorseStabilizerLogic;
 import icy.betterhorses.net.HorseStabilizerState;
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.ModItems;
+import icy.betterhorses.net.inventory.GearSlot;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public final class Stabilizer implements HorseFeature {
 
-    private static final double HALF_OPEN_DESCENT_SPEED = -0.35D;
-    private static final double MAX_DESCENT_SPEED = -0.125D;
+    public static final double HALF_OPEN_DESCENT_SPEED = -0.35D;
+    public static final double MAX_DESCENT_SPEED = -0.125D;
     private static final double SMOOTHING = 0.35D;
     private static final double HALF_OPEN_SMOOTHING = 0.2D;
 
@@ -19,6 +25,8 @@ public final class Stabilizer implements HorseFeature {
     private double stepY;
     private double previousStepY;
     private double lastY = Double.NaN;
+    private double dropTop = Double.NaN;
+    private boolean glided;
 
     @Override
     public void tick(AbstractHorse horse, IHorseData data) {
@@ -57,6 +65,30 @@ public final class Stabilizer implements HorseFeature {
 
         if (serverSide) {
             data.bh_setStabilizerState(state);
+            if (state == HorseStabilizerState.OPEN || state == HorseStabilizerState.HALF_OPEN) {
+                wear(data);
+            }
+            trackDrop(horse, state);
+        }
+    }
+
+    private void trackDrop(AbstractHorse horse, HorseStabilizerState state) {
+        if (horse.onGround() || horse.isInWater() || horse.isInLava()) {
+            if (glided && horse.onGround() && !Double.isNaN(dropTop)) {
+                int drop = (int) (dropTop - horse.getY());
+                for (Entity passenger : horse.getIndirectPassengers()) {
+                    if (passenger instanceof ServerPlayer player) {
+                        BhCriteria.fire(player, BhCriteria.STABILIZER_LANDING, drop);
+                    }
+                }
+            }
+            dropTop = Double.NaN;
+            glided = false;
+            return;
+        }
+        dropTop = Double.isNaN(dropTop) ? horse.getY() : Math.max(dropTop, horse.getY());
+        if (state == HorseStabilizerState.OPEN || state == HorseStabilizerState.HALF_OPEN) {
+            glided = true;
         }
     }
 
@@ -89,6 +121,15 @@ public final class Stabilizer implements HorseFeature {
                 verticalSpeed,
                 fallDistance,
                 data.bh_getStabilizerState());
+    }
+
+    private static void wear(IHorseData data) {
+        ItemStack harness = data.bh_getGearContainer().getItem(GearSlot.STABILIZER.ordinal());
+        if (!harness.is(ModItems.HORSE_STABILIZER) || harness.getDamageValue() >= harness.getMaxDamage() - 1) {
+            return;
+        }
+        harness.setDamageValue(harness.getDamageValue() + 1);
+        data.bh_syncStabilizerCharge();
     }
 
     public static boolean hasStabilizerGear(IHorseData data) {
