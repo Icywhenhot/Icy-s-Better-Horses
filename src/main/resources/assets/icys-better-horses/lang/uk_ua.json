@@ -1634,6 +1634,8 @@
   "config.icys-better-horses.custom_inventory_screens.tooltip": "Вимкнено: інвентар коня матиме звичайний вигляд.",
   "config.icys-better-horses.switcher_shows_destination": "Перемикач показує, куди потрапите",
   "config.icys-better-horses.switcher_shows_destination.tooltip": "Вимкнено: перемикач показує поточний екран (у речах коня — голову коня). Увімкнено: показує, куди ви потрапите, коли натиснете (у речах коня — вашу голову, у ваших — голову коня).",
+  "config.icys-better-horses.handbook_size": "Розмір довідника",
+  "config.icys-better-horses.handbook_size.tooltip": "Наскільки великим відкривається довідник стайничого. Якщо розмір завеликий для вікна, береться найбільший, що вміщується.",
   "message.icys-better-horses.miniature_tame_hint": "Надто малий, щоб їздити на ньому верхи. Спробуйте приручити його золотою морквою.",
   "config.icys-better-horses.ability.asinara_bite": "Морський вовк",
   "config.icys-better-horses.ability.asinara_bite.desc": "Зв’язок 100: у 12 блоках від азинарського віслюка риба клює на 30%% частіше. Замінює наддаток зв’язку 40. Не складається.",

@@ -56,9 +56,13 @@ public final class BhConfig {
     private static final String KEY_BANNERS = "ability_banners";
     private static final String KEY_CUSTOM_SCREENS = "custom_inventory_screens";
     private static final String KEY_SWITCHER_DESTINATION = "switcher_shows_destination";
+    private static final String KEY_BOOK_SIZE = "handbook_size";
     private static final String KEY_BREEDING_FOODS = "breeding_foods";
 
     public static final int MAX_HUD_GAP = 100;
+    public static final int MIN_BOOK = 100;
+    public static final int MAX_BOOK = 200;
+    public static final int DEFAULT_BOOK = 130;
 
     public enum Side { LEFT, RIGHT }
 
@@ -97,6 +101,7 @@ public final class BhConfig {
     private static boolean banners = true;
     private static boolean customScreens = true;
     private static boolean switcherDestination = false;
+    private static int bookSize = DEFAULT_BOOK;
     private static List<String> breedingFoods = DEFAULT_BREEDING_FOODS;
     private static volatile @Nullable Set<Item> breedingItems;
 
@@ -129,6 +134,7 @@ public final class BhConfig {
         banners = true;
         customScreens = true;
         switcherDestination = false;
+        bookSize = DEFAULT_BOOK;
         breedingFoods = DEFAULT_BREEDING_FOODS;
         breedingItems = null;
     }
@@ -378,14 +384,19 @@ public final class BhConfig {
         return switcherDestination;
     }
 
+    public static int bookSize() {
+        return bookSize;
+    }
+
     public static synchronized void applyHud(Spot meterSpot, Spot harnessSpot, RadialStyle radialPick, boolean showBanners,
-                                              boolean customInventory, boolean switcherToDestination) {
+                                              boolean customInventory, boolean switcherToDestination, int bookPercent) {
         meter = meterSpot.clamped();
         harness = harnessSpot.clamped();
         radial = radialPick;
         banners = showBanners;
         customScreens = customInventory;
         switcherDestination = switcherToDestination;
+        bookSize = Math.clamp(bookPercent, MIN_BOOK, MAX_BOOK);
         save();
     }
 
@@ -454,8 +465,9 @@ public final class BhConfig {
                 banners = readToggle(hud, KEY_BANNERS, true);
                 customScreens = readToggle(hud, KEY_CUSTOM_SCREENS, true);
                 switcherDestination = readToggle(hud, KEY_SWITCHER_DESTINATION, false);
+                bookSize = Math.clamp(readInt(hud, KEY_BOOK_SIZE, DEFAULT_BOOK), MIN_BOOK, MAX_BOOK);
                 needsRewrite |= !hud.has(KEY_RADIAL_STYLE) || !hud.has(KEY_BANNERS) || !hud.has(KEY_CUSTOM_SCREENS)
-                        || !hud.has(KEY_SWITCHER_DESTINATION);
+                        || !hud.has(KEY_SWITCHER_DESTINATION) || !hud.has(KEY_BOOK_SIZE);
             }
 
             needsRewrite |= !root.has(KEY_BREEDING_FOODS);
@@ -677,6 +689,7 @@ public final class BhConfig {
         hud.addProperty(KEY_BANNERS, yesNo(banners));
         hud.addProperty(KEY_CUSTOM_SCREENS, yesNo(customScreens));
         hud.addProperty(KEY_SWITCHER_DESTINATION, yesNo(switcherDestination));
+        hud.addProperty(KEY_BOOK_SIZE, bookSize);
         root.add(KEY_HUD, hud);
 
         JsonArray foods = new JsonArray();
