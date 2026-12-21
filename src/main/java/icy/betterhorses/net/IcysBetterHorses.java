@@ -1,5 +1,7 @@
 package icy.betterhorses.net;
 
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.world.InteractionResult;
 import icy.betterhorses.net.feature.breed.FarmCompanion;
 import icy.betterhorses.net.feature.breed.FieldHand;
 import icy.betterhorses.net.feature.breed.MammothWorker;
@@ -104,6 +106,12 @@ public class IcysBetterHorses {
     public IcysBetterHorses(IEventBus modEventBus, ModContainer modContainer) {
         BhConfig.load();
         BhStamps.init();
+        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.EntityInteract event) -> {
+            if (BhBookmark.click(event.getEntity(), event.getTarget(), event.getHand())) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
+            }
+        });
         modEventBus.addListener(ModBlocks::register);
         modEventBus.addListener(Wrangler::register);
         Wrangler.listen();
