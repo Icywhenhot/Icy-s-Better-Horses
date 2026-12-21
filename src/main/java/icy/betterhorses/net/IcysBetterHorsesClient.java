@@ -120,6 +120,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
         IcyBooks.preview(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "breed_preview"), new BhHandbookPreview());
         IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhHandbookPreview::stamps);
         IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhHandbookNotes::fill);
+        IcyBooks.zoom(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), () -> BhConfig.bookSize() / 100.0);
         IcyBooks.action(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "open_config"), () -> {
             Minecraft mc = Minecraft.getInstance();
             if (FabricLoader.getInstance().isModLoaded("cloth-config")) {

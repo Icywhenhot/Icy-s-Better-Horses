@@ -86,7 +86,8 @@ The default file, abbreviated. The `abilities` block holds one entry for every c
     "radial_style": "horseshoe",
     "ability_banners": "yes",
     "custom_inventory_screens": "yes",
-    "switcher_shows_destination": "no"
+    "switcher_shows_destination": "no",
+    "handbook_size": 130
   },
   "breeding_foods": [
     "minecraft:golden_carrot",
@@ -192,6 +193,7 @@ The `hud` block holds options that only change what **you** see. A server never 
 | `ability_banners` | `yes` | `no` hides the breed ability banners on the right of the screen, even while an ability is active. The charge meter and harness gauge still show |
 | `custom_inventory_screens` | `yes` | `no` puts the horse inventory back to the plain vanilla-style look |
 | `switcher_shows_destination` | `no` | The little button that swaps between your inventory and the horse's. `no`: it shows the screen you're on (the horse's face in the horse inventory). `yes`: it shows where clicking takes you |
+| `handbook_size` | `130` | How big the Stable Handbook opens, in percent, 100 to 200. A size too big for your window stops at the biggest one that fits |
 
 Room for the offhand slot is only kept while your offhand actually holds something.
 
