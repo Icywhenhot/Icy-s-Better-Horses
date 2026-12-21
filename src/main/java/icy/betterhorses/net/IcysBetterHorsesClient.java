@@ -119,6 +119,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
     public void onInitializeClient() {
         IcyBooks.preview(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "breed_preview"), new BhHandbookPreview());
         IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhHandbookPreview::stamps);
+        IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhBookmark::turn);
         IcyBooks.state(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), BhHandbookNotes::fill);
         IcyBooks.zoom(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "stable_handbook"), () -> BhConfig.bookSize() / 100.0);
         IcyBooks.action(Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "open_config"), () -> {

@@ -1,5 +1,7 @@
 package icy.betterhorses.net;
 
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.entity.monster.Enemy;
@@ -102,6 +104,8 @@ public class IcysBetterHorses implements ModInitializer {
         BhHorseSpawnRules.installSpawnPlacementOverride();
         BhCriteria.init();
         BhStamps.init();
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
+                BhBookmark.click(player, entity, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS);
         BhCommands.register();
         registerPackets();
         registerServerHandlers();
