@@ -131,7 +131,7 @@ public final class WranglerRider {
         if (input.contains("BH_StowedDropChance")) {
             villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.parseOptional(villager.registryAccess(), input.getCompound("BH_StowedHand")));
             villager.setDropChance(EquipmentSlot.MAINHAND, input.getFloat("BH_StowedDropChance"));
-        } else if (Wrangler.isWrangler(villager) && villager.getMainHandItem().is(Items.CROSSBOW)
+        } else if (Wrangler.isWrangler(villager) && BhGuns.isWeapon(villager.getMainHandItem())
                 && ((MobAccessor) villager).bh_dropChance(EquipmentSlot.MAINHAND) == 0.0F) {
             villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             villager.setDropChance(EquipmentSlot.MAINHAND, Mob.DEFAULT_EQUIPMENT_DROP_CHANCE);
@@ -473,7 +473,8 @@ public final class WranglerRider {
         ride.calm = 0;
         villager.getLookControl().setLookAt(target);
         boolean sees = villager.hasLineOfSight(target);
-        if (--ride.reload <= 0 && sees && villager.distanceTo(target) < RAID_SIGHT) {
+        boolean ready = BhGuns.ready(villager);
+        if (--ride.reload <= 0 && ready && sees && villager.distanceTo(target) < RAID_SIGHT) {
             shoot(villager, target, level);
             ride.reload = 28 + villager.getRandom().nextInt(16);
         }
@@ -535,6 +536,10 @@ public final class WranglerRider {
 
     private static void shoot(Villager villager, LivingEntity target, ServerLevel level) {
         ItemStack bow = villager.getMainHandItem();
+        if (BhGuns.isGun(bow)) {
+            BhGuns.fire(villager, target);
+            return;
+        }
         Arrow arrow = new Arrow(level, villager, new ItemStack(Items.ARROW), bow.isEmpty() ? null : bow);
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         double dx = target.getX() - villager.getX();
@@ -565,8 +570,9 @@ public final class WranglerRider {
         if (!ride.armed) {
             ride.stowed = villager.getMainHandItem().copy();
             ride.stowedChance = ((MobAccessor) villager).bh_dropChance(EquipmentSlot.MAINHAND);
-            villager.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+            villager.setItemSlot(EquipmentSlot.MAINHAND, BhGuns.sidearm());
             villager.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+            villager.setAggressive(true);
             ride.armed = true;
         }
     }
@@ -575,6 +581,7 @@ public final class WranglerRider {
         if (ride.armed) {
             villager.setItemSlot(EquipmentSlot.MAINHAND, ride.stowed);
             villager.setDropChance(EquipmentSlot.MAINHAND, ride.stowedChance);
+            villager.setAggressive(false);
             ride.armed = false;
         }
     }

@@ -1,11 +1,11 @@
 package icy.betterhorses.net.client.render;
 
+import icy.betterhorses.net.BhGuns;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.item.Items;
 
 public class WranglerModel extends HierarchicalModel<Villager> {
 
@@ -54,7 +54,7 @@ public class WranglerModel extends HierarchicalModel<Villager> {
             leftLeg.xRot = -1.4137F;
             leftLeg.yRot = -0.3142F;
         }
-        if (villager.getMainHandItem().is(Items.CROSSBOW)) {
+        if (BhGuns.isWeapon(villager.getMainHandItem())) {
             rightArm.xRot = -1.4F + head.xRot;
             rightArm.yRot = -0.3F + head.yRot;
             leftArm.xRot = -1.4F + head.xRot;

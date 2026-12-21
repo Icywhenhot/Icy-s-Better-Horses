@@ -1,6 +1,7 @@
 package icy.betterhorses.net.entity;
 
 import icy.betterhorses.net.Bandits;
+import icy.betterhorses.net.BhGuns;
 import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.goal.BanditRemountGoal;
 import icy.betterhorses.net.goal.BanditRideGoal;
@@ -10,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -52,6 +54,28 @@ public class Bandit extends Pillager {
         ride = new BanditRideGoal(this);
         this.goalSelector.addGoal(1, ride);
         this.goalSelector.addGoal(1, new BanditRemountGoal(this));
+        BhGuns.trainOnFoot(this);
+    }
+
+    @Override
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+        super.populateDefaultEquipmentSlots(random, difficulty);
+        setItemSlot(EquipmentSlot.MAINHAND, BhGuns.sidearm());
+    }
+
+    @Override
+    public void applyRaidBuffs(ServerLevel level, int wave, boolean unused) {
+        if (!BhGuns.isGun(getMainHandItem())) {
+            super.applyRaidBuffs(level, wave, unused);
+        }
+    }
+
+    @Override
+    public IllagerArmPose getArmPose() {
+        if (BhGuns.isGun(getMainHandItem())) {
+            return BhGuns.reloading(this) ? IllagerArmPose.CROSSBOW_CHARGE : IllagerArmPose.CROSSBOW_HOLD;
+        }
+        return super.getArmPose();
     }
 
     public boolean charging() {

@@ -3,6 +3,7 @@ package icy.betterhorses.net.goal;
 import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhFeature;
 import icy.betterhorses.net.Bandits;
+import icy.betterhorses.net.BhGuns;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.entity.Bandit;
@@ -57,7 +58,7 @@ public class BanditRideGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = bandit.getTarget();
-        return target != null && target.isAlive() && horse() != null && bandit.isHolding(Items.CROSSBOW)
+        return target != null && target.isAlive() && horse() != null && bandit.isHolding(BhGuns::isWeapon)
                 && bandit.distanceToSqr(target) < GIVE_UP * GIVE_UP;
     }
 
@@ -93,8 +94,10 @@ public class BanditRideGoal extends Goal {
         bandit.setAggressive(false);
         if (bandit.isUsingItem()) {
             bandit.stopUsingItem();
-            bandit.setChargingCrossbow(false);
-            bandit.getUseItem().set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+            if (!BhGuns.isGun(bandit.getMainHandItem())) {
+                bandit.setChargingCrossbow(false);
+                bandit.getUseItem().set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+            }
             bow = Bow.EMPTY;
         }
     }
@@ -237,6 +240,14 @@ public class BanditRideGoal extends Goal {
     }
 
     private void loadAndFire(LivingEntity target, boolean sees) {
+        boolean gun = BhGuns.isGun(bandit.getMainHandItem());
+        if (gun && (bow == Bow.EMPTY || bow == Bow.LOADING)) {
+            if (BhGuns.ready(bandit)) {
+                bow = Bow.LOADED;
+                aimDelay = 30 + bandit.getRandom().nextInt(30);
+            }
+            return;
+        }
         switch (bow) {
             case EMPTY -> {
                 bandit.startUsingItem(ProjectileUtil.getWeaponHoldingHand(bandit, Items.CROSSBOW));
@@ -263,7 +274,11 @@ public class BanditRideGoal extends Goal {
             }
             case AIMED -> {
                 if (run == Run.RING && sees && seen >= 5) {
-                    bandit.performRangedAttack(target, 1.0F);
+                    if (gun) {
+                        BhGuns.fire(bandit, target);
+                    } else {
+                        bandit.performRangedAttack(target, 1.0F);
+                    }
                     bow = Bow.EMPTY;
                 }
             }
