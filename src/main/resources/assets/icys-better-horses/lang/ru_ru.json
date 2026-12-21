@@ -435,6 +435,8 @@
   "config.icys-better-horses.plough_crops.tooltip": "Плуг ломает посевы на пути и выбрасывает урожай, даже незрелый.",
   "config.icys-better-horses.ability_banners": "Плашки способностей",
   "config.icys-better-horses.ability_banners.tooltip": "Скрывает плашки способностей породы справа на экране, даже когда способность активна. Индикатор рывка и упряжи остаются.",
+  "config.icys-better-horses.handbook_size": "Размер справочника",
+  "config.icys-better-horses.handbook_size.tooltip": "Насколько большим открывается справочник наездника. Если размер слишком велик для окна, берётся наибольший, который помещается.",
   "config.icys-better-horses.category.tuning": "Регулировка",
   "config.icys-better-horses.bond_per_interval": "Получаемое доверие",
   "config.icys-better-horses.bond_per_interval.tooltip": "Повышает доверие, пока вы рядом с лошадью. 0 отключает пассивное получение доверия.",

@@ -163,6 +163,7 @@ public class IcysBetterHorsesClient {
         IcyBooks.preview(ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "breed_preview"), new BhHandbookPreview());
         IcyBooks.state(ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "stable_handbook"), BhHandbookPreview::stamps);
         IcyBooks.state(ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "stable_handbook"), BhHandbookNotes::fill);
+        IcyBooks.zoom(ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "stable_handbook"), () -> BhConfig.bookSize() / 100.0);
         IcyBooks.action(ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "open_config"), () -> {
             Minecraft mc = Minecraft.getInstance();
             if (ModList.get().isLoaded("cloth_config")) {

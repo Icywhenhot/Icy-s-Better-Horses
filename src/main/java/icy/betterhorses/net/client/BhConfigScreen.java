@@ -161,6 +161,7 @@ public final class BhConfigScreen {
         boolean[] banners = {BhConfig.abilityBanners()};
         boolean[] customScreens = {BhConfig.customInventoryScreens()};
         boolean[] switcherDestination = {BhConfig.switcherShowsDestination()};
+        int[] book = {BhConfig.bookSize()};
 
         ConfigCategory hud = builder.getOrCreateCategory(
                 Component.translatable("config.icys-better-horses.category.hud"));
@@ -186,6 +187,14 @@ public final class BhConfigScreen {
                 .setDefaultValue(false)
                 .setTooltip(Component.translatable("config.icys-better-horses.switcher_shows_destination.tooltip"))
                 .setSaveConsumer(value -> switcherDestination[0] = value)
+                .build());
+        hud.addEntry(eb.startIntSlider(
+                        Component.translatable("config.icys-better-horses.handbook_size"),
+                        book[0], BhConfig.MIN_BOOK, BhConfig.MAX_BOOK)
+                .setDefaultValue(BhConfig.DEFAULT_BOOK)
+                .setTextGetter(value -> Component.literal(value + "%"))
+                .setTooltip(Component.translatable("config.icys-better-horses.handbook_size.tooltip"))
+                .setSaveConsumer(value -> book[0] = value)
                 .build());
 
         ConfigCategory keybinds = builder.getOrCreateCategory(
@@ -236,7 +245,7 @@ public final class BhConfigScreen {
             BhConfig.applyAbilities(masters[0], masters[1], abilityPicks);
             BhConfig.applyBreedingFoods(foods);
             BhConfig.applyHud(new BhConfig.Spot(sides[0], gaps[0]), new BhConfig.Spot(sides[1], gaps[1]), radial[0],
-                    banners[0], customScreens[0], switcherDestination[0]);
+                    banners[0], customScreens[0], switcherDestination[0], book[0]);
             IcysBetterHorsesClient.sendChargeChoice();
             KeyMapping.resetMapping();
             Minecraft.getInstance().options.save();

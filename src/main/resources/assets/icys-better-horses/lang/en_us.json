@@ -1679,6 +1679,8 @@
   "config.icys-better-horses.custom_inventory_screens.tooltip": "Off: the horse inventory goes back to the plain vanilla-style look.",
   "config.icys-better-horses.switcher_shows_destination": "Switcher shows where it goes",
   "config.icys-better-horses.switcher_shows_destination.tooltip": "Off: the inventory switcher shows the screen you are on (horse face in the horse inventory). On: it shows where clicking takes you (your face in the horse inventory, the horse face in yours).",
+  "config.icys-better-horses.handbook_size": "Handbook Size",
+  "config.icys-better-horses.handbook_size.tooltip": "How big the Stable Handbook opens. A size too big for your window stops at the biggest one that fits.",
   "message.icys-better-horses.miniature_tame_hint": "Too small to ride. Try Golden Carrots to tame it.",
   "config.icys-better-horses.ability.asinara_bite": "Old Salt",
   "config.icys-better-horses.ability.asinara_bite.desc": "At bond 100, fish bite 30%% more often within 12 blocks of an owned adult Asinara. Replaces the bond 40 bonus. Does not stack.",
