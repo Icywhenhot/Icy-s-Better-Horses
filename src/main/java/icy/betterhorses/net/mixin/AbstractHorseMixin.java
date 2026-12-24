@@ -1,5 +1,7 @@
 package icy.betterhorses.net.mixin;
 
+import java.util.Optional;
+import net.minecraft.world.damagesource.DamageTypes;
 import icy.betterhorses.net.feature.Bonding;
 import icy.betterhorses.net.goal.HerdGoal;
 import icy.betterhorses.net.goal.HorseBegGoal;
@@ -93,7 +95,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
@@ -126,7 +127,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import icy.betterhorses.net.BhRiderSeat;
 import icy.betterhorses.net.entity.BhBreedEntity;
@@ -326,8 +326,8 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     @Unique private int bh_tuneGen = -1;
     @Unique private @Nullable UUID bh_combatTarget = null;
     @Unique private int bh_spookTicks = 0;
-    @Unique private @Nullable Herd bh_herd;
     @Unique private static final int BH_HAZARD_BOLT_TICKS = 40;
+    @Unique private @Nullable Herd bh_herd;
 
     @Unique private final SaddleWatch bh_saddle = new SaddleWatch();
     @Unique private final CartRig bh_cartRig = new CartRig();
@@ -694,7 +694,8 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Override
     public @Nullable HorseCartEntity bh_getCartEntity() {
-        return this.bh_cartRig.cart();
+        HorseCartEntity cart = this.bh_cartRig.cart();
+        return cart != null && cart.isPlaced() && cart.level().isClientSide() ? null : cart;
     }
 
     @Override

@@ -41,7 +41,6 @@ The default file, abbreviated. The `abilities` block holds one entry for every c
   "plough_foliage": "yes",
   "plough_crops": "no",
   "leaf_passthrough": "yes",
-  "hoof_dust": "no",
   "rear_neigh": "yes",
   "horse_management": "yes",
   "horse_revival": "yes",
@@ -117,14 +116,11 @@ This file is for switches and a handful of server numbers. The finer numbers, li
 | `plough_foliage` | `yes` | Off: the [plough](equipment/horse-cart#fitting-a-plough) stops clearing grass, ferns, flowers and bushes, and skips the ground under them |
 | `plough_crops` | `no` | On: the plough also breaks crops it drives over, ripe or not, and drops them |
 | `leaf_passthrough` | `yes` | Off: horses and their riders collide with leaves again |
-| `hoof_dust` | `no` | On: little dust puffs where the hooves land |
 | `rear_neigh` | `yes` | Off: the horse rears silently when you use the Rear key |
 | `horse_management` | `yes` | Off: the Manage Horses key does nothing and the [roster](managing-your-horses) can't be opened. Whistling and the info screen still work |
 | `horse_revival` | `yes` | Off: dead horses are hidden from the roster and can't be [summoned back](managing-your-horses#bringing-a-horse-back) |
 | `horse_death_message` | `yes` | Off: owners don't get a chat message when their horse dies. With it on, the message also needs the `showDeathMessages` game rule, and the owner has to be online |
 | `wild_herds` | `yes` | Off: wild horses stop [moving as a herd](spawning#herds) and each one wanders on its own |
-
-`hoof_dust` is a purely visual, per-player option. On a server your own file decides it, not the server's.
 
 ### Neutering
 
@@ -255,7 +251,7 @@ Unrecognised values fall back to the default and log a warning.
 
 The config is **server-authoritative**. When you join a dedicated server the host's feature toggles, ability switches, tuning numbers and breeding foods take over for the session, and the in-game settings screen says so. Your own file is remembered and comes back the moment you disconnect.
 
-That means a server owner only has to edit the config once, on the server, and every player gets the same rules without downloading anything. What stays yours: the `hud` block, `hoof_dust`, and the charge toggle key, which only flips charging for you.
+That means a server owner only has to edit the config once, on the server, and every player gets the same rules without downloading anything. What stays yours: the `hud` block and the charge toggle key, which only flips charging for you.
 
 ---
 

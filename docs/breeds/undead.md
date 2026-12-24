@@ -47,6 +47,8 @@ Skeleton, stray and sculk horses all get these:
 
 They barely slow down in water and don't throw you off when they go under, so you can ride one along the bottom.
 
+They're easily weighed down, though: wearing horse armor or carrying a chest gives them Slowness I.
+
 ## Zombie family abilities
 
 Zombie, husk and drowned horses all get these:

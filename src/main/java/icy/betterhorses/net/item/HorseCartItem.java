@@ -128,6 +128,23 @@ public class HorseCartItem extends Item {
         });
     }
 
+    public static @Nullable UUID bedId(ItemStack stack) {
+        return setup(stack).read("BedId", UUIDUtil.CODEC).orElse(null);
+    }
+
+    public static void setBedId(ItemStack stack, @Nullable UUID id) {
+        if (id == null && bedId(stack) == null) {
+            return;
+        }
+        write(stack, tag -> {
+            if (id == null) {
+                tag.remove("BedId");
+            } else {
+                tag.store("BedId", UUIDUtil.CODEC, id);
+            }
+        });
+    }
+
     public static int pickup(ItemStack stack) {
         return setup(stack).getIntOr("Pickup", HorseCartEntity.PICKUP_DEFAULT);
     }

@@ -16,7 +16,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 public final class BhEquineGait {
@@ -129,18 +128,13 @@ public final class BhEquineGait {
 
     private static final float MOVE_EPSILON = 0.02F;
 
-
     private static final Map<Integer, BhEquineGait> ACTIVE = new HashMap<>();
     private static final int PREVIEW_BASE = Integer.MIN_VALUE;
     private static int levelDepth;
 
-
-
     private final float random01;
 
     private final float leadSign;
-
-    private final boolean[] hoofLifted = new boolean[4];
 
     private float walk;
     private float trot;
@@ -274,9 +268,6 @@ public final class BhEquineGait {
                 ((IBhEquineStabilizerState) (Object) state).bh_isRiddenByPlayerInFirstPerson();
 
         BhEquineGait gait = ACTIVE.computeIfAbsent(state.entityId, key -> new BhEquineGait(entity.getId()));
-        state.hoofLifted = gait.hoofLifted;
-        state.kicksDust = state.entityId == entity.getId() && entity.getId() >= 0 && !entity.isInWater()
-                && entity.level().getEntity(entity.getId()) == entity;
         gait.sense(entity, state);
         gait.advance(state, state.ageInTicks);
     }

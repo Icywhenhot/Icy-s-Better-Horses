@@ -27,10 +27,6 @@ public enum GearSlot {
             Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID,
                     "gear/" + name().toLowerCase(java.util.Locale.ROOT)));
 
-    public TagKey<Item> items() {
-        return items;
-    }
-
     public boolean enabled() {
         return switch (this) {
             case HOOVES -> BhConfig.hoovesEnabled();

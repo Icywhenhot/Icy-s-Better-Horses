@@ -55,7 +55,7 @@ An owned horse answers only to you. Anyone else who tries to take the reins is b
 
 ## 3. Start bonding
 
-Bond runs from **0 to 100**. Every 20 points makes your horse 15% faster and 15% better at jumping, up to **+75%** at full bond, and bond 40 and 100 unlock the breed's stronger abilities. Get it off zero early: a horse at bond 0 won't answer your whistle.
+Bond runs from **0 to 100**. Every 20 points makes your horse 15% faster and 10% better at jumping, up to **+75%** speed and **+50%** jump at full bond, and bond 40 and 100 unlock the breed's stronger abilities. Get it off zero early: a horse at bond 0 won't answer your whistle.
 
 | Source | Bond |
 |:---|:---|

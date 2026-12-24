@@ -1,5 +1,6 @@
 package icy.betterhorses.net;
 
+import net.minecraft.core.registries.Registries;
 import icy.betterhorses.net.entity.AmericanPaintHorse;
 import icy.betterhorses.net.entity.Bandit;
 import icy.betterhorses.net.entity.AndalusianHorse;
@@ -32,7 +33,6 @@ import icy.betterhorses.net.registry.BreedType;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;

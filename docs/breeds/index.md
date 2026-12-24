@@ -28,7 +28,7 @@ Breed is visible on the [Horse Info screen](../horse-info-screen), and in the qu
 
 ### What each class is worth
 
-Speed and jump are what the [Horse Info screen](../horse-info-screen) shows you, in blocks per second and blocks of jump height. A horse rolls somewhere inside its range at birth, and bond lifts speed and jump from there, up to +75% at bond 100.
+Speed and jump are what the [Horse Info screen](../horse-info-screen) shows you, in blocks per second and blocks of jump height. A horse rolls somewhere inside its range at birth, and bond lifts speed and jump from there, up to +75% speed and +50% jump strength at bond 100.
 
 | Class | Speed (blk/s) | Jump (blk) | Health | Breeds |
 |:---|:---:|:---:|:---:|:---|

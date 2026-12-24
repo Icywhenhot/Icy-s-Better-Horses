@@ -1,13 +1,12 @@
 package icy.betterhorses.net;
 
-import icy.betterhorses.net.tuning.Tune;
 import icy.betterhorses.net.entity.BhBreedEntity;
+import icy.betterhorses.net.tuning.Tune;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.equine.Horse;
-import icy.betterhorses.net.entity.BhBreedEntity;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.tuning.BondRules;
 import icy.betterhorses.net.tuning.Tuning;

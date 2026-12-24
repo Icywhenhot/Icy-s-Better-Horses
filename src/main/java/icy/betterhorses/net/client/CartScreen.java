@@ -79,6 +79,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
     private final List<AbstractButton> riderWidgets = new ArrayList<>();
     private Button switchButton;
     private Button unloadButton;
+    private Button detachButton;
     private int view;
     private @Nullable HorseCartEntity preview;
     private @Nullable CartType previewType;
@@ -127,6 +128,12 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
                         b -> this.press(this.view))
                 .bounds(mid - 60, y + ACTION_Y, 120, 16).build());
         this.cartWidgets.add(this.switchButton);
+        Component detach = Component.translatable("gui.icys-better-horses.cart.detach");
+        int dw = this.font.width(detach) + 12;
+        this.detachButton = this.addRenderableWidget(Button.builder(detach, b -> this.press(CartMenu.BUTTON_DETACH))
+                .bounds(x + this.imageWidth - 7 - dw, y + ACTION_Y, dw, 16)
+                .tooltip(Tooltip.create(Component.translatable("gui.icys-better-horses.cart.detach.hint"))).build());
+        this.cartWidgets.add(this.detachButton);
 
         List<CartType.Part> parts = this.menu.type().parts();
         int right = x + WELL_X + this.wellWidth() - 3;
@@ -167,6 +174,11 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
         HorseCartEntity cart = this.cart();
         return cart != null && cart.boundHorse() != null
                 && this.minecraft.player.getVehicle() == cart.boundHorse();
+    }
+
+    private boolean hitched() {
+        HorseCartEntity cart = this.cart();
+        return cart != null && !cart.isPlaced() && cart.boundHorse() != null;
     }
 
     private void step(int dir) {
@@ -222,6 +234,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
             widget.visible = tab == CartMenu.TAB_RIDERS;
         }
         this.switchButton.visible &= this.browsing();
+        this.detachButton.visible &= !this.browsing() && this.hitched();
         HorseCartEntity.Refusal refusal = this.refusal();
         this.switchButton.active = refusal == null;
         this.switchButton.setMessage(refusal == null
@@ -465,7 +478,8 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
         int tab = this.menu.tab();
         if (tab == CartMenu.TAB_CART && !this.browsing()) {
             Component current = Component.translatable("gui.icys-better-horses.cart.current");
-            gfx.text(this.font, current, (this.imageWidth - this.font.width(current)) / 2, ACTION_Y + 4, MUTED, false);
+            int cx = this.hitched() ? 8 : (this.imageWidth - this.font.width(current)) / 2;
+            gfx.text(this.font, current, cx, ACTION_Y + 4, MUTED, false);
         } else if (tab == CartMenu.TAB_RIDERS) {
             boolean serverOn = BhConfig.cartPickupEnabled();
             gfx.text(this.font, Component.translatable("gui.icys-better-horses.cart.pickup"),

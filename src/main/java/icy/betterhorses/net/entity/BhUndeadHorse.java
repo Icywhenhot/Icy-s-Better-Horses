@@ -1,5 +1,6 @@
 package icy.betterhorses.net.entity;
 
+import net.minecraft.world.effect.MobEffects;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.BhBreedData;
 import icy.betterhorses.net.HorseBreed;
@@ -15,7 +16,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -24,7 +24,6 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class BhUndeadHorse extends BhBreedHorse {
@@ -72,6 +71,15 @@ public class BhUndeadHorse extends BhBreedHorse {
     }
 
     @Override
+    public void aiStep() {
+        if (skeleton && isAlive() && !level().isClientSide() && tickCount % 20 == 0
+                && (!getItemBySlot(EquipmentSlot.BODY).isEmpty() || IHorseData.of(this).bh_hasChestGear())) {
+            BhBreedAbilities.applyQuietEffect(this, MobEffects.SLOWNESS, 40, 0);
+        }
+        super.aiStep();
+    }
+
+    @Override
     protected EquipmentSlot sunProtectionSlot() {
         return EquipmentSlot.BODY;
     }
@@ -88,10 +96,6 @@ public class BhUndeadHorse extends BhBreedHorse {
 
     public boolean bhIsSkeleton() {
         return skeleton;
-    }
-
-    public boolean bhIsZombie() {
-        return !skeleton;
     }
 
     public static AttributeSupplier.Builder createAttributes(boolean skeleton) {

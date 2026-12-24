@@ -1,12 +1,12 @@
 package icy.betterhorses.net.mixin;
 
+import icy.betterhorses.net.entity.BhUndeadHorse;
 import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.BhSurge;
 import icy.betterhorses.net.feature.breed.ArchetypePerks;
 import icy.betterhorses.net.feature.breed.HardyNorthern;
 import icy.betterhorses.net.feature.breed.ThickHide;
-import icy.betterhorses.net.entity.BhUndeadHorse;
 import icy.betterhorses.net.feature.breed.MammothWorker;
 import icy.betterhorses.net.feature.breed.RottenRations;
 import icy.betterhorses.net.feature.breed.DrownedRider;

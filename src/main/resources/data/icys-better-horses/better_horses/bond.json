@@ -5,7 +5,7 @@
   "growth_every": 20,
   "growth_steps": 5,
   "growth_speed": 0.15,
-  "growth_jump": 0.15,
+  "growth_jump": 0.1,
   "growth_health": 0,
   "ride_blocks": 1000,
   "ride_bond": 1,

@@ -55,7 +55,7 @@ Each bar fills toward the best value any horse in the mod can reach, not this ho
 
 No horse fills all three. The speed bar belongs to a fully bonded skeleton horse, the jump bar to a fully bonded Race horse or mule, and the health bar to a Giganteus. A draft horse showing a third of the speed bar is not a bad draft horse. If a datapack changes the stat ranges, the bars follow.
 
-A short bar means room to grow. Some of that comes from [bonding](ownership-and-bonding#what-bond-gives-you), worth up to +75% speed and jump at 100 bond, and the rest from [breeding](genetics) better stock within the breed's range.
+A short bar means room to grow. Some of that comes from [bonding](ownership-and-bonding#what-bond-gives-you), worth up to +75% speed and +50% jump at 100 bond, and the rest from [breeding](genetics) better stock within the breed's range.
 
 ---
 

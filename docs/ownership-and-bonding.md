@@ -118,16 +118,18 @@ Hold any food a horse likes within 8 blocks of it and it turns to watch you and 
 
 ### What bond gives you
 
-Every full 20 points adds **+15%** to both movement speed and jump strength, applied to the horse's base stats:
+Every full 20 points adds **+15%** movement speed and **+10%** jump strength, applied to the horse's base stats:
 
-| Bond | Speed & jump bonus |
-|:---:|:---:|
-| 0-19 | None |
-| 20-39 | +15% |
-| 40-59 | +30% |
-| 60-79 | +45% |
-| 80-99 | +60% |
-| 100 | **+75%** |
+| Bond | Speed bonus | Jump bonus |
+|:---:|:---:|:---:|
+| 0-19 | None | None |
+| 20-39 | +15% | +10% |
+| 40-59 | +30% | +20% |
+| 60-79 | +45% | +30% |
+| 80-99 | +60% | +40% |
+| 100 | **+75%** | **+50%** |
+
+Servers can change these amounts with a [datapack](datapack-tuning#bondjson).
 
 Because the bonus is a percentage of the horse's own stats, a fast horse gains more raw speed from bonding than a slow one. A well-bred [Thoroughbred](breeds/thoroughbred) at 100 bond is far quicker than a bonded draft horse.
 

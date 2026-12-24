@@ -1,5 +1,7 @@
 package icy.betterhorses.net.client.render;
 
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.BhBreedHorse;
@@ -10,8 +12,6 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.AbstractHorseRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 
 import java.util.function.Function;
@@ -36,7 +36,6 @@ public class BhHorseRenderer<T extends BhBreedHorse> extends AbstractHorseRender
         super(context, adultModel, babyModel);
         this.tackModels = models;
 
-        this.addLayer(new HoofDustLayer<>(this));
 
         this.addLayer(BhTackLayer.<BhHorseRenderState, BhHorseModel>forItem(this,
                 models.apply(saddle), models.apply(saddleBaby),

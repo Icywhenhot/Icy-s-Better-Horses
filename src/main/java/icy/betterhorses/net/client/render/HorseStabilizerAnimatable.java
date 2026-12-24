@@ -73,10 +73,6 @@ public final class HorseStabilizerAnimatable {
         return this.active;
     }
 
-    public HorseStabilizerState getState() {
-        return this.state;
-    }
-
     public void animate(double age, float partialTick, boolean frozen, Function<String, Clip> clips, BonePose pose) {
         this.player.process(age, partialTick, frozen, clips, this::decide);
         this.player.pose(pose);

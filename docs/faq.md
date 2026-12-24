@@ -129,7 +129,7 @@ Not the passive kind. The owner has to be online, within 10 blocks, in the same 
 
 ### Why is my bonded horse still slow?
 
-Bond is a **percentage** bonus on the horse's own base stats, up to +75% at 100 bond. A slow horse bonded to 100 is still a slow horse. For real speed you need good base stats too, which means [breeding](genetics).
+Bond is a **percentage** bonus on the horse's own base stats, up to +75% speed and +50% jump at 100 bond. A slow horse bonded to 100 is still a slow horse. For real speed you need good base stats too, which means [breeding](genetics).
 
 ---
 

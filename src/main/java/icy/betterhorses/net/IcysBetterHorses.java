@@ -281,10 +281,6 @@ public class IcysBetterHorses implements ModInitializer {
 
     private static final int DISENGAGE_TICKS = 60;
 
-    public static void handleRadialCommand(ServerPlayer player, int horseId, ResourceKey<CommandType> command) {
-        handleRadialCommand(player, horseId, command, "");
-    }
-
     public static void handleRadialCommand(ServerPlayer player, int horseId,
                                           ResourceKey<CommandType> command, String abilityId) {
         if (command == null) return;

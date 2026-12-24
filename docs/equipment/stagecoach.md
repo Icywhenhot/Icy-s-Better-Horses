@@ -115,7 +115,16 @@ Fit a bed and you can sleep on the road. Right-click the bed. It works like a no
 | Only one sleeper at a time | This bed is occupied |
 | No monsters close by | You may not rest now; there are monsters nearby |
 
-You count toward skipping the night like any other sleeping player. Sleeping in the coach does **not** set your spawn point.
+You count toward skipping the night like any other sleeping player.
+
+### Your spawn point travels with it
+
+Lying down in the coach bed makes the coach your spawn point. If you die, you wake up inside it, wherever it is by then, even if you left it far away.
+
+- It works while the coach is hitched, driving or parked, and it survives the lead horse dying.
+- You lose it if the bed is taken out, the coach is broken or switched to another cart, or you set a new spawn at a bed or respawn anchor.
+- Your ordinary spawn is kept as a backup. If the coach is blocked or can't be found, you get a message and wake up there instead.
+- It only works in dimensions where beds work.
 
 {: .tip }
 > Sleeping in a Stagecoach bed earns the **Room and Board** advancement.
@@ -132,6 +141,8 @@ The coach uses the same **Riders** tab as every cart: switch mob pickup on or of
 ---
 
 ## Parking it
+
+Press **Detach** on the **Cart** tab to unhitch the coach where it stands. Everyone riding gets off, both horses are set to **Wander**, and the coach stays put with everything still in it. This works for the Buggy and the Wagon too.
 
 A Stagecoach can be stood on the ground like any cart: right-click the ground with the cart item. A parked coach still opens, seats riders, holds its storage, and you can sleep in it.
 

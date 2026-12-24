@@ -2,7 +2,6 @@ package icy.betterhorses.net.entity;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.monster.Enemy;
@@ -13,20 +12,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.entity.Entity;
 
 public final class BhBreedAbilities {
-
-    public static final double DEFAULT_SENSE_RADIUS = 12.0D;
 
     private BhBreedAbilities() {}
 
     public static @Nullable Player rider(AbstractHorse horse) {
         return horse.getControllingPassenger() instanceof Player player ? player : null;
-    }
-
-    public static boolean isRiddenOnServer(AbstractHorse horse) {
-        return !horse.level().isClientSide() && rider(horse) != null;
     }
 
     public static final class MovementSampler {
@@ -55,10 +47,6 @@ public final class BhBreedAbilities {
 
             smoothedSpeed = smoothedSpeed * SMOOTHING + Math.sqrt(dx * dx + dz * dz) * (1.0D - SMOOTHING);
             verticalChange = Math.abs(dy);
-        }
-
-        public boolean primed() {
-            return primed;
         }
 
         public double speed() {
@@ -93,14 +81,6 @@ public final class BhBreedAbilities {
             return;
         }
         target.addEffect(new MobEffectInstance(effect, durationTicks, amplifier, false, false, true));
-    }
-
-    public static void grantSpeed(LivingEntity target, int durationTicks, int amplifier) {
-        applyQuietEffect(target, MobEffects.SPEED, durationTicks, amplifier);
-    }
-
-    public static void grantResistance(LivingEntity target, int durationTicks) {
-        applyQuietEffect(target, MobEffects.RESISTANCE, durationTicks, 0);
     }
 
     public static boolean isDarkOutside(AbstractHorse horse) {

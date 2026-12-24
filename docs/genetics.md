@@ -121,7 +121,7 @@ Servers can change all of this in a datapack: `data/icys-better-horses/better_ho
 2. Check genders on the [info screen](horse-info-screen). You need one of each.
 3. Breed them with a breeding food. Keep the best foal and retire the weaker parent.
 4. Repeat. Each generation nudges the line upward until it presses against the breed's ceiling.
-5. Then [bond](ownership-and-bonding) the best result to 100 for a further **+75%** speed and jump on top.
+5. Then [bond](ownership-and-bonding) the best result to 100 for a further **+75%** speed and **+50%** jump on top.
 
 {: .note }
 > Bonding and breeding stack. Breeding raises the base stat; bonding multiplies it. A maxed Race line at full bond is where **Built Different** becomes reachable.

@@ -17,16 +17,16 @@ class BondRulesTest {
         return BondRules.read(JsonParser.parseString(json).getAsJsonObject(), warns::add);
     }
 
-    private static double legacyGrowth(int bond) {
-        return Math.min(bond / 20, 5) * 0.15D;
+    private static int steps(int bond) {
+        return Math.min(bond / 20, 5);
     }
 
     @Test
-    void defaultsMatchTheOldHardcodedCurve() {
+    void defaultGrowthPerStep() {
         BondRules r = BondRules.DEFAULTS;
         for (int bond = 0; bond <= 150; bond++) {
-            assertEquals(legacyGrowth(bond), r.speedBonus(bond), 1e-12, "bond " + bond);
-            assertEquals(legacyGrowth(bond), r.jumpBonus(bond), 1e-12, "bond " + bond);
+            assertEquals(steps(bond) * 0.15D, r.speedBonus(bond), 1e-12, "bond " + bond);
+            assertEquals(steps(bond) * 0.10D, r.jumpBonus(bond), 1e-12, "bond " + bond);
             assertEquals(0.0D, r.healthBonus(bond), 1e-12);
         }
     }

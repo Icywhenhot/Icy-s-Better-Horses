@@ -30,10 +30,6 @@ public final class HorseGearController {
         return selectedGear;
     }
 
-    public boolean isEngaged() {
-        return selectedGear > 0;
-    }
-
     public void reset() {
         selectedGear = 0;
         appliedGear = 0;

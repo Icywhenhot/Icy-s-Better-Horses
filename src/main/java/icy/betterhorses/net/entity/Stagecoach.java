@@ -301,6 +301,15 @@ public final class Stagecoach {
                 || cart.level().getBlockCollisions(player, box).iterator().hasNext();
     }
 
+    static boolean overCabin(Vec3 local) {
+        return local.x > INTERIOR_FLOOR.minX && local.x < INTERIOR_FLOOR.maxX
+                && local.z > INTERIOR_FLOOR.minZ && local.z < INTERIOR_FLOOR.maxZ && local.y < ROOF.minY;
+    }
+
+    static boolean aboveFloor(Vec3 local) {
+        return local.y > INTERIOR_FLOOR.maxY - CARRY_FEET;
+    }
+
     static @Nullable Vec3 doorExit(HorseCartEntity cart, Entity passenger) {
         Vec3 local = cart.toLocal(passenger.position());
         AABB near = local.x >= 0.0D ? DOOR_LEFT : DOOR_RIGHT;

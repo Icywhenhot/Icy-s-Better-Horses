@@ -12,7 +12,6 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Objects;
 
 public final class HardyNorthern implements BreedAbility {
 
@@ -60,12 +59,6 @@ public final class HardyNorthern implements BreedAbility {
             target.removeEffect(effect.getEffect());
         }
         return !bad.isEmpty();
-    }
-
-    public static boolean blocksFreeze(IHorseData data, int tier) {
-        return MuleLine.of(data) != null ? BhAbility.ICELANDIC_FREEZE.tier(data) >= 1
-                : Objects.equals(data.bh_getBreedKey(), BhContent.ICELANDIC.key()) && tier >= 1
-                && BhAbility.ICELANDIC_FREEZE.on();
     }
 
     public static @Nullable AbstractHorse warden(LivingEntity target) {

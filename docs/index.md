@@ -32,7 +32,7 @@ Vanilla horses are an early-game novelty you abandon the moment you find elytra.
 
 | System | What it does |
 |:---|:---|
-| [Ownership & bonding](ownership-and-bonding) | Taming claims a horse as yours. Bond grows from 0 to 100 through riding, jumping, fighting, feeding and brushing, and raises speed and jump by up to **+75%**. |
+| [Ownership & bonding](ownership-and-bonding) | Taming claims a horse as yours. Bond grows from 0 to 100 through riding, jumping, fighting, feeding and brushing, and raises speed by up to **+75%** and jump by up to **+50%**. |
 | [Command wheel](command-wheel) | A radial menu to make a horse follow, stay, wander, or go back to a saved home. |
 | [Horse roster](managing-your-horses) | Every horse you own in one list, with live coordinates. Whistle, send home, disown, or bring back a horse that died. |
 | [Horse Info screen](horse-info-screen) | Bond, speed, jump, health and favourite treat for the horse you're riding. |

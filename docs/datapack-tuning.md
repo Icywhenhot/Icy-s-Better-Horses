@@ -108,7 +108,7 @@ How bond works. Bond is gained passively too, which is set in the [config](confi
 | `growth_every` | `20` | Bond per growth step |
 | `growth_steps` | `5` | Most growth steps a horse can take |
 | `growth_speed` | `0.15` | Speed added per step, as a fraction of the horse's base speed |
-| `growth_jump` | `0.15` | Jump added per step, the same way |
+| `growth_jump` | `0.1` | Jump added per step, the same way |
 | `growth_health` | `0` | Health added per step, the same way |
 | `ride_blocks` | `1000` | Blocks the owner has to ride the horse for each riding bonus |
 | `ride_bond` | `1` | Bond gained each time |

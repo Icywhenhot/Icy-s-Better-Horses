@@ -1,6 +1,7 @@
 package icy.betterhorses.net.goal;
 
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.registry.BhContent;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
@@ -20,7 +21,11 @@ public class HorseStayGoal extends Goal {
     public boolean canUse() {
         if (horse.isVehicle()) return false;
         IHorseData data = IHorseData.of(horse);
-        return data.bh_isOwned() && data.bh_getCommand().equals(BhContent.COMMAND_STAY.key());
+        if (!data.bh_isOwned()) return false;
+        var command = data.bh_getCommand();
+        return command.equals(BhContent.COMMAND_STAY.key())
+                || (command.equals(BhContent.COMMAND_FOLLOW.key()) || command.equals(BhContent.COMMAND_WANDER.key()))
+                && HorseCartEntity.ownerAboard(horse);
     }
 
     @Override
