@@ -1,33 +1,20 @@
 package icy.betterhorses.net;
 
-import icy.betterhorses.net.mixin.SpawnPlacementsAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 public final class BhHorseSpawnRules {
 
     private BhHorseSpawnRules() {}
-
-    public static void installSpawnPlacementOverride() {
-        Object previous = SpawnPlacementsAccessor.bh_getDataByType().remove(EntityType.HORSE);
-        SpawnPlacementsAccessor.bh_callRegister(
-                EntityType.HORSE,
-                SpawnPlacementTypes.ON_GROUND,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                BhHorseSpawnRules::checkHorseSpawnRules);
-        IcysBetterHorses.LOGGER.info("[SPAWN_RULE_PATCH] Replaced HORSE spawn predicate (hadPrevious={})", previous != null);
-    }
 
     public static boolean appliesTo(EntityType<?> type) {
         return AbstractHorse.class.isAssignableFrom(type.getBaseClass());

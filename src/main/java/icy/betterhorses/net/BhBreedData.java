@@ -46,10 +46,6 @@ public record BhBreedData(ArchetypeType archetype, int chestRows, int midChestRo
         return id == null ? SPECIES_DEFAULT : of(id.location());
     }
 
-    public static BhBreedData speciesDefault() {
-        return SPECIES_DEFAULT;
-    }
-
     public static BhBreedData builtIn(HorseBreed breed) {
         if (!breed.isRealBreed()) {
             return SPECIES_DEFAULT;

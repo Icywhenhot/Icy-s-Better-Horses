@@ -1,5 +1,6 @@
 package icy.betterhorses.net;
 
+import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.network.HorseRosterEntry;
 import icy.betterhorses.net.registry.BhContent;
 import net.minecraft.core.BlockPos;
@@ -15,7 +16,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Horse;
@@ -602,7 +602,15 @@ public final class HorseManagement {
         }
         HorseTracker.setGeneration(horseId, newGeneration);
         discardOldBody(server, horse);
-        if (IHorseData.of(horse).bh_isOwned()) HorseTracker.register(horse);
+        IHorseData data = IHorseData.of(horse);
+        if (snapshot.hasUUID("BH_CartId") && data.bh_hasCartGear()) {
+            data.bh_setCartId(snapshot.getUUID("BH_CartId"));
+            HorseCartEntity cart = HorseCartEntity.spawnFor(horse);
+            if (cart != null) {
+                data.bh_bindCartEntity(cart);
+            }
+        }
+        if (data.bh_isOwned()) HorseTracker.register(horse);
         IcysBetterHorses.LOGGER.info("[whistle] respawned horse {} at {} {} {} in {} (generation {})",
                 horseId, x, y, z, level.dimension().location(), newGeneration);
         return horse;

@@ -3,7 +3,6 @@ package icy.betterhorses.net.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 public final class BhAnim {
@@ -71,14 +70,6 @@ public final class BhAnim {
             return c;
         }
 
-        public void retainRemovingIdle() {
-            Iterator<Map.Entry<Object, Float>> it = current.entrySet().iterator();
-            while (it.hasNext()) {
-                if (it.next().getValue() < 0.03f) {
-                    it.remove();
-                }
-            }
-        }
     }
 
     public static final class Press {

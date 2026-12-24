@@ -3,9 +3,9 @@ package icy.betterhorses.net.feature;
 import icy.betterhorses.net.BhBreedData;
 import icy.betterhorses.net.BhHorseAttributes;
 import icy.betterhorses.net.BhAbility;
+import icy.betterhorses.net.CoachBeds;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.HorseCartEntity;
-import icy.betterhorses.net.registry.ArchetypeType;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.registry.BreedType;
 import net.minecraft.resources.ResourceKey;
@@ -61,6 +61,10 @@ public final class CartRig implements HorseFeature {
         boolean hasCart = cart != null && cart.level() == level && cart.isAlive() && !cart.isRemoved();
 
         if (!wantsCart) {
+            if (data.bh_getCartId() != null) {
+                CoachBeds.get(level.getServer()).loseCoach(data.bh_getCartId());
+                data.bh_setCartId(null);
+            }
             data.bh_dropCartChest();
         }
 

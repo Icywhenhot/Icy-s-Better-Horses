@@ -3,7 +3,6 @@ package icy.betterhorses.net;
 import icy.betterhorses.net.feature.breed.MuleLine;
 import icy.betterhorses.net.registry.AbilityType;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
 
 public final class BhSurge {
 

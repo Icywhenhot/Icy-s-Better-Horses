@@ -1,6 +1,7 @@
 package icy.betterhorses.net.goal;
 
 import icy.betterhorses.net.IHorseData;
+import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.registry.BhContent;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -29,7 +30,7 @@ public class HorseFollowOwnerGoal extends Goal {
         if (!data.bh_isOwned() || !data.bh_getCommand().equals(BhContent.COMMAND_FOLLOW.getKey())) return false;
         UUID ownerId = data.bh_getOwner();
         owner = horse.level().getPlayerByUUID(ownerId);
-        return owner != null && !owner.isSpectator() && horse.distanceToSqr(owner) > STOP_DIST_SQ;
+        return owner != null && !owner.isSpectator() && shouldChase();
     }
 
     @Override
@@ -37,7 +38,11 @@ public class HorseFollowOwnerGoal extends Goal {
         if (owner == null || !owner.isAlive() || owner.isSpectator()) return false;
         IHorseData data = IHorseData.of(horse);
         return data.bh_getCommand().equals(BhContent.COMMAND_FOLLOW.getKey())
-                && horse.distanceToSqr(owner) > STOP_DIST_SQ;
+                && shouldChase();
+    }
+
+    private boolean shouldChase() {
+        return horse.distanceToSqr(owner) > STOP_DIST_SQ && !HorseCartEntity.ownerAboard(horse);
     }
 
     @Override

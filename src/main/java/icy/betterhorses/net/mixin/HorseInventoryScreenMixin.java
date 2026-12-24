@@ -60,9 +60,7 @@ public abstract class HorseInventoryScreenMixin extends AbstractContainerScreen<
     @Unique private static final int BH_GEAR_PANEL_Y = 17;
     @Unique private static final int BH_CHEST_PANEL_X = 7;
     @Unique private static final int BH_CHEST_PANEL_Y = 78;
-    @Unique private static final int BH_CHEST_PANEL_WIDTH = 9 * 18;
     @Unique private static final int BH_SIDE_BORDER_WIDTH = 7;
-    @Unique private static final int BH_HINT_TINT = 0xA06B5A46;
     @Unique private static final int BH_SLOT_OVERLAY_Z = 200;
     @Unique private static final int BH_MIDDLE_FILL = 0xFFC6C6C6;
     @Unique private static final int BH_MIDDLE_HIGHLIGHT = 0xFFF7F7F7;

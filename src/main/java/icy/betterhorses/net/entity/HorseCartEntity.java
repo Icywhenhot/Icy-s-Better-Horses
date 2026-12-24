@@ -16,7 +16,9 @@ import icy.betterhorses.net.BhHorseSteering;
 import icy.betterhorses.net.BhRiderSeat;
 import icy.betterhorses.net.BhWaterline;
 import icy.betterhorses.net.HorseTracker;
+import icy.betterhorses.net.CoachBeds;
 import icy.betterhorses.net.ICoachSleeper;
+import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.feature.SwimBoost;
 import icy.betterhorses.net.HorseManagement;
 import icy.betterhorses.net.IHorseData;
@@ -42,7 +44,6 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Container;
@@ -57,6 +58,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -192,6 +195,8 @@ public final class HorseCartEntity extends Entity {
     private static final Map<UUID, HorseCartEntity> SERVER_PARTNERS = new HashMap<>();
     private static final double STORAGE_REACH = 10.0D;
     private static final int STUCK_TICKS = 8;
+    private static final int ARRIVAL_TICKS = 200;
+    private static final int ABOARD_TICKS = 20;
 
     public static final int FIT_BED = 1;
     public static final int FIT_LEFT_CHEST = 2;
@@ -228,6 +233,8 @@ public final class HorseCartEntity extends Entity {
 
     private @Nullable CoachFurnace furnace;
     private @Nullable ServerPlayer sleeper;
+    private @Nullable UUID bedId;
+    private final Map<UUID, Arrival> arrivals = new HashMap<>();
     private Map<Integer, Integer> stuck = Map.of();
     private int furnaceSaveTicks;
     private @Nullable AbstractHorse partner;
@@ -251,6 +258,18 @@ public final class HorseCartEntity extends Entity {
     private final ClipPlayer doorRightPlayer = new ClipPlayer();
 
     private record StorageView(int part, AbstractContainerMenu menu) {
+    }
+
+    private static final class Arrival {
+        private final Vec3 from;
+        private Vec3 stood;
+        private int age;
+        private int aboard;
+
+        Arrival(Vec3 from, Vec3 stood) {
+            this.from = from;
+            this.stood = stood;
+        }
     }
 
     private boolean settled;
@@ -337,9 +356,120 @@ public final class HorseCartEntity extends Entity {
             fit &= ~FIT_FURNACE_LIT;
         }
         this.entityData.set(DATA_FIT, fit);
+        this.mirrorBed(setup);
         Component name = setup.get(DataComponents.CUSTOM_NAME);
         if (!Objects.equals(name, this.getCustomName())) {
             this.setCustomName(name);
+        }
+    }
+
+    private void mirrorBed(ItemStack setup) {
+        if (this.level().isClientSide()) {
+            return;
+        }
+        UUID id = HorseCartItem.bedId(setup);
+        if (id != null && !(this.type().isCoach() && this.fitted(FIT_BED))) {
+            HorseCartItem.setBedId(setup, null);
+            id = null;
+        }
+        if (this.bedId != null && !this.bedId.equals(id)) {
+            this.loseBed();
+        }
+        this.bedId = id;
+    }
+
+    private void loseBed() {
+        if (this.bedId != null && this.level() instanceof ServerLevel level) {
+            CoachBeds.get(level.getServer()).lose(this.bedId, this);
+        }
+    }
+
+    private void claimBed(ServerPlayer player, ServerLevel level) {
+        ItemStack setup = this.setupStack();
+        if (setup.isEmpty() || !level.dimensionType().bedWorks()) {
+            return;
+        }
+        CoachBeds beds = CoachBeds.get(level.getServer());
+        if (this.bedId == null || !beds.holds(this.bedId, this)) {
+            this.bedId = UUID.randomUUID();
+            HorseCartItem.setBedId(setup, this.bedId);
+        }
+        if (beds.claim(player.getUUID(), this.bedId, this)) {
+            player.sendSystemMessage(Component.translatable("block.minecraft.set_spawn"));
+        }
+    }
+
+    public @Nullable Vec3 wakeUpIn(ServerPlayer player, UUID bed) {
+        ItemStack setup = this.setupStack();
+        if (setup.isEmpty()) {
+            return null;
+        }
+        if (!this.isPlaced()) {
+            this.applyType(IHorseData.of(this.resolveHorse()).bh_getCartType());
+        }
+        this.mirrorSetup(setup);
+        if (!bed.equals(this.bedId)) {
+            return null;
+        }
+        Vec3 feet = this.wakeSpot(player, !this.isPlaced() && this.rolling());
+        if (feet != null) {
+            this.arrivals.put(player.getUUID(), new Arrival(this.position(), feet));
+        }
+        return feet;
+    }
+
+    private @Nullable Vec3 wakeSpot(ServerPlayer player, boolean moving) {
+        List<Vec3> spots = new ArrayList<>();
+        spots.add(this.bedsideStand());
+        if (this.sleeper == null || !this.hasSleeper(this.sleeper)) {
+            spots.add(moving ? 1 : 0, this.bedTop());
+        }
+        Vec3 door = Stagecoach.doorExit(this, player);
+        if (door != null) {
+            spots.add(door);
+        }
+        for (Vec3 spot : spots) {
+            AABB box = player.getDimensions(Pose.STANDING).makeBoundingBox(spot);
+            if (Stagecoach.clearExit(this, player, spot) && this.level().getBlockStates(box)
+                    .noneMatch(state -> state.getFluidState().is(FluidTags.LAVA) || state.is(BlockTags.FIRE))) {
+                return spot;
+            }
+        }
+        return null;
+    }
+
+    private void tendArrivals(ServerLevel level) {
+        var it = this.arrivals.entrySet().iterator();
+        while (it.hasNext()) {
+            var entry = it.next();
+            Arrival arrival = entry.getValue();
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
+            if (player == null || !player.isAlive() || player.level() != level || player.isSpectator()
+                    || player.isPassenger() || player.isSleeping() || ++arrival.age > ARRIVAL_TICKS) {
+                it.remove();
+                continue;
+            }
+            Vec3 feet = this.toLocal(player.position());
+            boolean over = Stagecoach.overCabin(feet);
+            boolean moved = this.position().distanceToSqr(arrival.from) > 1.0D;
+            if (over && Stagecoach.aboveFloor(feet) && !Stagecoach.trapped(this, player)) {
+                if (moved && !player.position().equals(arrival.stood) && ++arrival.aboard >= ABOARD_TICKS) {
+                    it.remove();
+                }
+                arrival.stood = player.position();
+                continue;
+            }
+            arrival.aboard = 0;
+            if (player.position().subtract(arrival.stood).horizontalDistanceSqr() > 1.0D) {
+                it.remove();
+            } else if ((over || moved) && arrival.age % 5 == 0) {
+                Vec3 spot = this.wakeSpot(player, moved);
+                if (spot != null) {
+                    player.teleportTo(spot.x, spot.y, spot.z);
+                    player.resetFallDistance();
+                    arrival.stood = spot;
+                }
+            }
         }
     }
 
@@ -564,6 +694,7 @@ public final class HorseCartEntity extends Entity {
         HorseCartEntity cart = new HorseCartEntity(ModEntities.HORSE_CART, level);
         CartType stored = HorseCartItem.storedType(stack);
         cart.placedCart = stack.copyWithCount(1);
+        HorseCartItem.setBedId(cart.placedCart, null);
         cart.entityData.set(DATA_PLACED, true);
         cart.entityData.set(DATA_TYPE, (stored == null ? CartType.BUGGY : stored).ordinal());
         cart.mirrorSetup(cart.placedCart);
@@ -602,10 +733,14 @@ public final class HorseCartEntity extends Entity {
             cart.setYHeadRot(horse.yBodyRot);
         }
         cart.closeViewers();
+        cart.closeStorage();
         cart.unloadPassengers();
         cart.saveCoachStorage(level);
 
         cart.placedCart = cartItem.copyWithCount(1);
+        if (HorseCartItem.storedType(cart.placedCart) == null) {
+            HorseCartItem.setType(cart.placedCart, data.bh_getCartType());
+        }
         gear.setItem(GearSlot.STABILIZER.ordinal(), ItemStack.EMPTY);
         if (data.bh_hasCartChest()) {
             ItemStack chest = data.bh_getCartChestItem();
@@ -636,8 +771,34 @@ public final class HorseCartEntity extends Entity {
         if (fresh) {
             level.addFreshEntity(cart);
         }
-        IcysBetterHorses.LOGGER.info("[cart] horse {} died pulling a cart, left it standing at {}",
+        IcysBetterHorses.LOGGER.info("[cart] horse {} let go of its cart, left it standing at {}",
                 horse.getUUID(), cart.blockPosition());
+    }
+
+    public void detach(ServerPlayer player) {
+        AbstractHorse lead = this.isPlaced() ? null : this.resolveHorse();
+        if (lead == null || IHorseData.of(lead).bh_getCartEntity() != this || !this.playerMayHandleCargo(player)) {
+            return;
+        }
+        AbstractHorse mate = this.partner;
+        for (Entity rider : List.copyOf(lead.getPassengers())) {
+            if (rider instanceof Player) {
+                rider.stopRiding();
+            }
+        }
+        strand(lead);
+        letWander(lead);
+        if (mate != null) {
+            this.releasePartner(this.placedCart);
+            letWander(mate);
+        }
+        this.playSound(SoundEvents.LEASH_KNOT_BREAK, 1.0F, 1.0F);
+    }
+
+    private static void letWander(AbstractHorse horse) {
+        IHorseData data = IHorseData.of(horse);
+        data.bh_setWanderCenter(horse.blockPosition());
+        data.bh_setCommand(BhContent.COMMAND_WANDER.getKey());
     }
 
     @Override
@@ -648,6 +809,9 @@ public final class HorseCartEntity extends Entity {
     public static @Nullable HorseCartEntity spawnFor(AbstractHorse horse) {
         if (!(horse.level() instanceof ServerLevel level)) {
             return null;
+        }
+        if (IHorseData.of(horse).bh_getCartId() == null) {
+            HorseCartItem.setBedId(IHorseData.of(horse).bh_getGearContainer().getItem(GearSlot.STABILIZER.ordinal()), null);
         }
         HorseCartEntity cart = new HorseCartEntity(ModEntities.HORSE_CART, level);
         cart.entityData.set(DATA_TYPE, IHorseData.of(horse).bh_getCartType().ordinal());
@@ -837,6 +1001,10 @@ public final class HorseCartEntity extends Entity {
             return;
         }
         this.checkSleeper();
+        if (this.bedId != null) {
+            CoachBeds.get(level.getServer()).moved(this.bedId, this);
+        }
+        this.tendArrivals(level);
         if (this.fitted(FIT_FURNACE)) {
             CoachFurnace oven = this.coachFurnace(level);
             oven.tick(level);
@@ -855,7 +1023,8 @@ public final class HorseCartEntity extends Entity {
     private void tendTrapped() {
         Map<Integer, Integer> next = new HashMap<>();
         for (ServerPlayer player : this.level().getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(0.5D),
-                p -> p.isAlive() && !p.isSpectator() && !p.isPassenger() && !p.isSleeping() && Stagecoach.trapped(this, p))) {
+                p -> p.isAlive() && !p.isSpectator() && !p.isPassenger() && !p.isSleeping()
+                        && !this.arrivals.containsKey(p.getUUID()) && Stagecoach.trapped(this, p))) {
             int since = this.stuck.getOrDefault(player.getId(), this.tickCount);
             if (this.tickCount - since >= STUCK_TICKS) {
                 Vec3 exit = Stagecoach.doorExit(this, player);
@@ -892,6 +1061,11 @@ public final class HorseCartEntity extends Entity {
     public void onUnload(ServerLevel level) {
         this.checkSleeper();
         RemovalReason reason = this.getRemovalReason();
+        if (this.isPlaced() && reason != null && reason.shouldDestroy()) {
+            this.loseBed();
+        } else if (this.bedId != null && (reason == null || reason == RemovalReason.UNLOADED_TO_CHUNK)) {
+            CoachBeds.get(level.getServer()).moved(this.bedId, this);
+        }
         if (this.lanternLight != null && reason != null && reason.shouldDestroy()) {
             this.clearLantern(level);
         }
@@ -1139,7 +1313,7 @@ public final class HorseCartEntity extends Entity {
 
         @Override
         public boolean stillValid(Player player) {
-            return isAlive() && hasChest() && player.distanceToSqr(HorseCartEntity.this) < STORAGE_REACH * STORAGE_REACH;
+            return isAlive() && hasChest() && this.cargo == chestContainer() && player.distanceToSqr(HorseCartEntity.this) < STORAGE_REACH * STORAGE_REACH;
         }
 
         @Override
@@ -1278,6 +1452,20 @@ public final class HorseCartEntity extends Entity {
         return true;
     }
 
+    public static boolean ownerAboard(AbstractHorse horse) {
+        IHorseData data = IHorseData.of(horse);
+        HorseCartEntity cart = data.bh_getCartEntity();
+        if (cart == null || !cart.type().isCoach() || !data.bh_isOwned()) {
+            return false;
+        }
+        Player owner = horse.level().getPlayerByUUID(data.bh_getOwner());
+        if (owner == null || !owner.isAlive() || owner.isSpectator()) {
+            return false;
+        }
+        Vec3 at = cart.toLocal(owner.position());
+        return at.y > 0.0D && at.y < 6.0D && Stagecoach.overCabin(new Vec3(at.x, 0.0D, at.z));
+    }
+
     Vec3 toLocal(Vec3 world) {
         double rad = this.getYRot() * Mth.DEG_TO_RAD;
         double dx = world.x - this.getX();
@@ -1321,6 +1509,7 @@ public final class HorseCartEntity extends Entity {
         level.updateSleepingPlayerList();
         if (player.isSleeping()) {
             BhCriteria.fire(player, BhCriteria.COACH_SLEEP);
+            this.claimBed(player, level);
         }
     }
 
@@ -2222,6 +2411,16 @@ public final class HorseCartEntity extends Entity {
         }
         this.viewers.clear();
         this.setChestOpen(false);
+    }
+
+    private void closeStorage() {
+        for (var entry : List.copyOf(this.storageViewers.entrySet())) {
+            if (entry.getKey().containerMenu == entry.getValue().menu()) {
+                entry.getKey().closeContainer();
+            }
+        }
+        this.storageViewers.clear();
+        this.drawers = null;
     }
 
     public boolean mayKeepMenuOpen(Player player) {

@@ -81,10 +81,6 @@ public final class Tune {
         return key;
     }
 
-    public double[] defaults() {
-        return defaults.clone();
-    }
-
     public static synchronized boolean knows(String group) {
         return GROUPS.containsKey(group);
     }

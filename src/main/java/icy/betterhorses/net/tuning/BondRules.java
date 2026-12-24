@@ -22,7 +22,7 @@ public record BondRules(
 
     public static final BondRules DEFAULTS = new BondRules(
             100, 40, 100,
-            20, 5, 0.15D, 0.15D, 0.0D,
+            20, 5, 0.15D, 0.10D, 0.0D,
             1000.0D, 1,
             10, 2,
             1, 3,

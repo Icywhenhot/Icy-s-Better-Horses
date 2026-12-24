@@ -3,7 +3,6 @@ package icy.betterhorses.net.feature.breed;
 import icy.betterhorses.net.tuning.Tune;
 import icy.betterhorses.net.BhHorseAttributes;
 import icy.betterhorses.net.BhSurge;
-import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.BhBreedAbilities;

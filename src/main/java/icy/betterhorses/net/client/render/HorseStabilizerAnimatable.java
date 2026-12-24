@@ -10,7 +10,6 @@ import icy.betterhorses.net.anim.ClipPlayer;
 import icy.betterhorses.net.anim.Sequence;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
@@ -22,12 +21,10 @@ public final class HorseStabilizerAnimatable {
     private static final Sequence GLIDE_LOOP = Sequence.loop("wingflap");
     private static final Map<AbstractHorse, HorseStabilizerAnimatable> INSTANCES = new WeakHashMap<>();
 
-    private static final Map<Integer, HorseStabilizerAnimatable> BY_ID = new HashMap<>();
 
     private final ClipPlayer player = new ClipPlayer();
 
     private @Nullable AbstractHorse horse;
-    private HorseStabilizerState state = HorseStabilizerState.CLOSED;
     private boolean active;
     private boolean deploySequenceRequested;
 
@@ -35,26 +32,19 @@ public final class HorseStabilizerAnimatable {
         return INSTANCES.computeIfAbsent(horse, ignored -> new HorseStabilizerAnimatable());
     }
 
-    public static @Nullable HorseStabilizerAnimatable getById(int entityId) {
-        return BY_ID.get(entityId);
-    }
-
     public static void remove(AbstractHorse horse) {
         HorseStabilizerAnimatable value = INSTANCES.remove(horse);
         if (value != null) {
-            BY_ID.remove(horse.getId(), value);
             value.horse = null;
         }
     }
 
     public static void reset() {
         INSTANCES.clear();
-        BY_ID.clear();
     }
 
     public void syncFromHorse(AbstractHorse horse, HorseStabilizerState state) {
         this.horse = horse;
-        BY_ID.put(horse.getId(), this);
 
         boolean nextActive = state != HorseStabilizerState.CLOSED;
         if (nextActive && !this.active) {
@@ -66,15 +56,10 @@ public final class HorseStabilizerAnimatable {
         }
 
         this.active = nextActive;
-        this.state = state;
     }
 
     public boolean isActive() {
         return this.active;
-    }
-
-    public HorseStabilizerState getState() {
-        return this.state;
     }
 
     public void animate(double age, float partialTick, boolean frozen, Function<String, Clip> clips, BonePose pose) {

@@ -220,10 +220,6 @@ public final class BhBreedCoats {
         return coatIds.get(clamp(index));
     }
 
-    public ResourceLocation texture(int index) {
-        return textures.get(clamp(index));
-    }
-
     public ResourceLocation texture(int index, boolean baby) {
         return baby && foalTextures != null
                 ? foalTextures.get(clamp(index))

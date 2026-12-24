@@ -4,10 +4,8 @@ import icy.betterhorses.net.tuning.Tune;
 import icy.betterhorses.net.BhSurge;
 import icy.betterhorses.net.IcysBetterHorses;
 import icy.betterhorses.net.BhAbility;
-import icy.betterhorses.net.HorseBreed;
 import icy.betterhorses.net.IHorseData;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -36,14 +34,6 @@ public final class BrickBreak implements BreedAbility {
     private int cooldown;
     private int charged;
     private Vec3 heading = Vec3.ZERO;
-
-    public static boolean breaks(BlockState state) {
-        return !state.isAir() && state.is(BREAKABLE);
-    }
-
-    public static BhAbility gate(HorseBreed breed) {
-        return breed == HorseBreed.SHIRE ? BhAbility.SHIRE_BRICK : BhAbility.BELGIAN_BRICK;
-    }
 
     public BrickBreak() {
         this(0);

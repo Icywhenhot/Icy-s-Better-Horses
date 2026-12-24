@@ -123,10 +123,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import icy.betterhorses.net.BhRiderSeat;
 import icy.betterhorses.net.entity.BhBreedEntity;
@@ -591,7 +588,8 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Override
     public @Nullable HorseCartEntity bh_getCartEntity() {
-        return this.bh_cartRig.cart();
+        HorseCartEntity cart = this.bh_cartRig.cart();
+        return cart != null && cart.isPlaced() && cart.level().isClientSide() ? null : cart;
     }
 
     @Override

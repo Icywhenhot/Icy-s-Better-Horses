@@ -29,10 +29,6 @@ public enum GearSlot {
             ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE,
                     "gear/" + name().toLowerCase(java.util.Locale.ROOT)));
 
-    public TagKey<Item> items() {
-        return items;
-    }
-
     public boolean enabled() {
         return switch (this) {
             case HOOVES -> BhConfig.hoovesEnabled();

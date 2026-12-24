@@ -46,7 +46,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -289,10 +288,6 @@ public class IcysBetterHorses {
     }
 
     private static final int DISENGAGE_TICKS = 60;
-
-    public static void handleRadialCommand(ServerPlayer player, int horseId, ResourceKey<CommandType> command) {
-        handleRadialCommand(player, horseId, command, "");
-    }
 
     public static void handleRadialCommand(ServerPlayer player, int horseId,
                                           ResourceKey<CommandType> command, String abilityId) {

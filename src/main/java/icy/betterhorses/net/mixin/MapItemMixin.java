@@ -2,7 +2,6 @@ package icy.betterhorses.net.mixin;
 
 import icy.betterhorses.net.BhHorseKind;
 import icy.betterhorses.net.BhSurge;
-import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.registry.BhContent;

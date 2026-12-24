@@ -4,10 +4,7 @@ import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.BhWagonHitch;
 import icy.betterhorses.net.BhWaterline;
 import icy.betterhorses.net.IHorseData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -15,13 +12,10 @@ import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
-import org.jetbrains.annotations.Nullable;
 
 public final class SwimBoost implements HorseFeature {
 
-    private static final ResourceLocation SWIM_SPEED_ID =
-            ResourceLocation.fromNamespaceAndPath("icys-better-horses", "swim_speed");
-    private static final double SWIM_BONUS = 0.30D;
+    private static final double HORIZONTAL_BOOST = 1.148D;
 
     private static final double WATERLINE = 1.0D;
     private static final double LIFT_PER_BLOCK = 0.10D;
@@ -38,30 +32,21 @@ public final class SwimBoost implements HorseFeature {
 
     @Override
     public void tick(AbstractHorse horse, IHorseData data) {
-        if (horse instanceof SkeletonHorse || data.bh_getBreed().isSkeleton() || sinks(data)) {
-            AttributeInstance swimSpeed = horse.getAttribute(NeoForgeMod.SWIM_SPEED);
-            if (swimSpeed != null) {
-                swimSpeed.removeModifier(SWIM_SPEED_ID);
-            }
-            return;
-        }
-        if (!horse.isInWater()) {
-            return;
-        }
-
-        @Nullable AttributeInstance swimSpeed = horse.getAttribute(NeoForgeMod.SWIM_SPEED);
-        if (swimSpeed != null && swimSpeed.getModifier(SWIM_SPEED_ID) == null) {
-            swimSpeed.addTransientModifier(new AttributeModifier(
-                    SWIM_SPEED_ID, SWIM_BONUS, AttributeModifier.Operation.ADD_VALUE));
-        }
-
-        capRiddenCurrent(horse);
-
-        if (horse.onGround()) {
+        if (!horse.isInWater() || sinks(horse)) {
             return;
         }
 
         Vec3 motion = horse.getDeltaMovement();
+        if (horse.isVehicle() && !swimsFast(horse) && motion.horizontalDistanceSqr() >= 1.0E-6D) {
+            horse.setDeltaMovement(motion.x * HORIZONTAL_BOOST, motion.y, motion.z * HORIZONTAL_BOOST);
+        }
+
+        capRiddenCurrent(horse);
+        motion = horse.getDeltaMovement();
+
+        if (horse.onGround()) {
+            return;
+        }
 
         if (BhWagonHitch.hitched(horse)) {
             double surface = BhWaterline.surface(horse.level(), horse.getX(), horse.getY(), horse.getZ());

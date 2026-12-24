@@ -31,10 +31,6 @@ public final class HorseGearController {
         return selectedGear;
     }
 
-    public boolean isEngaged() {
-        return selectedGear > 0;
-    }
-
     public void driving(float forward) {
         driven = forward;
     }

@@ -3,14 +3,12 @@ package icy.betterhorses.net;
 import icy.betterhorses.net.item.UpgradedSaddleItem;
 import icy.lib.GuideBookItem;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -316,12 +314,6 @@ public final class ModItems {
 
     private static Item.Properties itemProperties(String path) {
         return new Item.Properties();
-    }
-
-    private static ResourceKey<Item> itemKey(String path) {
-        return ResourceKey.create(
-                Registries.ITEM,
-                ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, path));
     }
 
     private ModItems() {}

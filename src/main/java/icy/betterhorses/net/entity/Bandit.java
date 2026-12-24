@@ -135,10 +135,6 @@ public class Bandit extends Pillager {
         whistledAt = level().getGameTime();
     }
 
-    public long whistledAt() {
-        return whistledAt;
-    }
-
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         if (target != null && raidAlly(target)) {

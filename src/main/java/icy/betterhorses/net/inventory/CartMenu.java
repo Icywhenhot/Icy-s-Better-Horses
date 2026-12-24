@@ -32,6 +32,7 @@ public class CartMenu extends AbstractContainerMenu {
     public static final int BUTTON_PART = 16;
     public static final int BUTTON_PICKUP = 24;
     public static final int BUTTON_UNLOAD = 28;
+    public static final int BUTTON_DETACH = 29;
     public static final int BUTTON_TAB = 32;
 
     public static final int HEIGHT = 222;
@@ -170,6 +171,8 @@ public class CartMenu extends AbstractContainerMenu {
             this.cart.togglePickup(HorseCartEntity.PICKUP_PASSIVE << (id - BUTTON_PICKUP - 1));
         } else if (id == BUTTON_UNLOAD) {
             this.cart.unloadPassengers();
+        } else if (id == BUTTON_DETACH) {
+            this.cart.detach(serverPlayer);
         } else {
             return false;
         }

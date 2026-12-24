@@ -2,15 +2,11 @@ package icy.betterhorses.net;
 
 import icy.betterhorses.net.tuning.Tune;
 import icy.betterhorses.net.entity.BhBreedEntity;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Horse;
-import net.minecraft.world.entity.player.Player;
-import icy.betterhorses.net.entity.BhBreedEntity;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.tuning.BondRules;
 import icy.betterhorses.net.tuning.Tuning;

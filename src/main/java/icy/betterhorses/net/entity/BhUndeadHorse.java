@@ -46,10 +46,6 @@ public class BhUndeadHorse extends BhBreedHorse {
         this.kind = HorseBreed.byId(breed.location().getPath());
     }
 
-    public HorseBreed bhKind() {
-        return kind;
-    }
-
     public void bhMarkWild() {
         wild = true;
     }
@@ -109,10 +105,6 @@ public class BhUndeadHorse extends BhBreedHorse {
 
     public boolean bhIsSkeleton() {
         return skeleton;
-    }
-
-    public boolean bhIsZombie() {
-        return !skeleton;
     }
 
     public static AttributeSupplier.Builder createAttributes(boolean skeleton) {

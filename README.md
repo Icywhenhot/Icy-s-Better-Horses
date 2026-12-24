@@ -8,7 +8,7 @@ A NeoForge mod for Minecraft 26.1.2 that turns horses from an early-game novelty
 
 ## Features
 
-- **Ownership & bonding**: taming claims a horse as yours. Bond grows 0–100 and adds up to **+75%** speed and jump.
+- **Ownership & bonding**: taming claims a horse as yours. Bond grows 0–100 and adds up to **+75%** speed and **+50%** jump.
 - **Fifteen breeds**: real breeds with their own coat palettes and biome ranges, plus gender, mixed-breed foals, and stat inheritance.
 - **Command wheel**: a radial menu to make a horse follow, stay, wander, or return to a saved home.
 - **Horse roster**: a screen listing every horse you own, so you can whistle it, send it home, or disown it from anywhere.
