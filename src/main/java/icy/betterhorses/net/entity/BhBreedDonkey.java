@@ -1,5 +1,6 @@
 package icy.betterhorses.net.entity;
 
+import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.registry.BreedType;
 import icy.betterhorses.net.BhHorseAttributes;
@@ -108,13 +109,27 @@ public class BhBreedDonkey extends BhBreedHorse implements ItemSteerable {
     }
 
     @Override
+    public void playAmbientSound() {
+        if (isBaby()) {
+            playSound(ModSounds.DONKEY_FOAL, getSoundVolume(), 0.95F + random.nextFloat() * 0.1F);
+            return;
+        }
+        super.playAmbientSound();
+    }
+
+    @Override
+    public SoundEvent getAmbientStandSound() {
+        return isBaby() ? ModSounds.DONKEY_FOAL : super.getAmbientStandSound();
+    }
+
+    @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.DONKEY_AMBIENT;
+        return ModSounds.DONKEY_BRAY;
     }
 
     @Override
     protected SoundEvent getAngrySound() {
-        return SoundEvents.DONKEY_ANGRY;
+        return ModSounds.DONKEY_ANGRY;
     }
 
     @Override

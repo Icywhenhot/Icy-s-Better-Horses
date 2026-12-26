@@ -30,6 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidType;
+import org.jetbrains.annotations.Nullable;
 
 public class BhUndeadHorse extends BhBreedHorse {
 
@@ -167,6 +168,16 @@ public class BhUndeadHorse extends BhBreedHorse {
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return skeleton ? SoundEvents.SKELETON_HORSE_HURT : SoundEvents.ZOMBIE_HORSE_HURT;
+    }
+
+    @Override
+    protected SoundEvent getAngrySound() {
+        return getAmbientSound();
+    }
+
+    @Override
+    protected @Nullable SoundEvent getEatingSound() {
+        return null;
     }
 
     @Override

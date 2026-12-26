@@ -14,6 +14,7 @@ import icy.betterhorses.net.BhFeature;
 import icy.betterhorses.net.IcysBetterHorses;
 import icy.betterhorses.net.BhHorseSteering;
 import icy.betterhorses.net.BhRiderSeat;
+import icy.betterhorses.net.BhVoice;
 import icy.betterhorses.net.BhWaterline;
 import icy.betterhorses.net.HorseTracker;
 import icy.betterhorses.net.CoachBeds;
@@ -2454,7 +2455,7 @@ public final class HorseCartEntity extends Entity {
             return true;
         }
 
-        boundHorse.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
+        BhVoice.angry(boundHorse, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(
                     Component.translatable("message.icys-better-horses.not_inventory_owner"));

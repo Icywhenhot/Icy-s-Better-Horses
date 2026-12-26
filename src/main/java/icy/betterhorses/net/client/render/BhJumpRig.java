@@ -22,6 +22,20 @@ final class BhJumpRig {
 
     final float[] out = new float[BhJumpClips.POSE_SIZE];
 
+    private static final float NECK_SHARE = 0.6F;
+    private static final float HEAD_SHARE = 0.4F;
+    private static final float MAX_TURN = 1.15F;
+    private static final float MAX_NECK = 0.75F;
+    private static final float MAX_HEAD = 0.6F;
+
+    private final Vector3f muzzle;
+    private final Matrix3f neckRot = new Matrix3f();
+    private final Matrix3f headRot = new Matrix3f();
+    private final Matrix3f solver = new Matrix3f();
+    private final Vector3f at = new Vector3f();
+    private final Vector3f miss = new Vector3f();
+    private final Vector3f[] slope = {new Vector3f(), new Vector3f(), new Vector3f()};
+
     private final Matrix3f bodyRot = new Matrix3f();
     private final Matrix3f legRot = new Matrix3f();
     private final Matrix3f both = new Matrix3f();
@@ -30,8 +44,9 @@ final class BhJumpRig {
 
     BhJumpRig(float scale, float bodyBottom, BhHorseModel.Rest body, BhHorseModel.Rest neck,
               BhHorseModel.Rest head, BhHorseModel.Rest leftEar, BhHorseModel.Rest rightEar,
-              BhHorseModel.Rest tail, BhHorseModel.Rest[] legs, float[] levers) {
+              BhHorseModel.Rest tail, BhHorseModel.Rest[] legs, float[] levers, Vector3f muzzle) {
         this.scale = scale;
+        this.muzzle = muzzle;
         this.hipY = body.y() + bodyBottom;
         this.hipZ = legs[2].z() - scale;
         put(BhJumpClips.BODY, body);
@@ -55,6 +70,54 @@ final class BhJumpRig {
         rest[at + XROT] = r.xRot();
         rest[at + YROT] = r.yRot();
         rest[at + ZROT] = r.zRot();
+    }
+
+    static float neckTurn(float[] bend) {
+        return bend[0] * NECK_SHARE;
+    }
+
+    static float headTurn(float[] bend) {
+        return bend[0] * HEAD_SHARE;
+    }
+
+    private void reach(float turn, float neck, float head, Vector3f to) {
+        final int b = BhJumpClips.BODY * 6;
+        final int n = BhJumpClips.NECK * 6;
+        final int h = BhJumpClips.HEAD * 6;
+        bodyRot.rotationZYX(out[b + ZROT], out[b + YROT], out[b + XROT]);
+        neckRot.rotationZYX(out[n + ZROT], out[n + YROT] + turn * NECK_SHARE, out[n + XROT] + neck);
+        headRot.rotationZYX(out[h + ZROT], out[h + YROT] + turn * HEAD_SHARE, out[h + XROT] + head);
+        headRot.transform(to.set(muzzle)).add(out[h + X], out[h + Y], out[h + Z]);
+        neckRot.transform(to).add(out[n + X], out[n + Y], out[n + Z]);
+        bodyRot.transform(to).add(out[b + X], out[b + Y], out[b + Z]);
+    }
+
+    void aim(float[] touching, float x, float y, float z, float[] bend) {
+        solve(touching, 1.0F);
+        final float nudge = 0.01F;
+        for (int pass = 0; pass < 6; pass++) {
+            reach(bend[0], bend[1], bend[2], at);
+            miss.set(x, y, z).sub(at);
+            if (miss.lengthSquared() < 0.01F) {
+                return;
+            }
+            reach(bend[0] + nudge, bend[1], bend[2], slope[0]);
+            reach(bend[0], bend[1] + nudge, bend[2], slope[1]);
+            reach(bend[0], bend[1], bend[2] + nudge, slope[2]);
+            for (Vector3f s : slope) {
+                s.sub(at).div(nudge);
+            }
+            for (int i = 0; i < 3; i++) {
+                for (int j = 0; j < 3; j++) {
+                    solver.set(i, j, slope[i].dot(slope[j]) + (i == j ? 6.0F : 0.0F));
+                }
+            }
+            v.set(slope[0].dot(miss), slope[1].dot(miss), slope[2].dot(miss));
+            solver.invert().transform(v);
+            bend[0] = Mth.clamp(bend[0] + Mth.clamp(v.x, -0.4F, 0.4F), -MAX_TURN, MAX_TURN);
+            bend[1] = Mth.clamp(bend[1] + Mth.clamp(v.y, -0.4F, 0.4F), -MAX_NECK, MAX_NECK);
+            bend[2] = Mth.clamp(bend[2] + Mth.clamp(v.z, -0.4F, 0.4F), -MAX_HEAD, MAX_HEAD);
+        }
     }
 
     void solve(float[] pose, float pitchScale) {

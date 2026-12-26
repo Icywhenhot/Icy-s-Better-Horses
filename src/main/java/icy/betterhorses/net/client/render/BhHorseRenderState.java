@@ -139,4 +139,13 @@ public class BhHorseRenderState {
     public float pivotDir;
     public float backWeight;
     public float begTilt;
+
+    public int greetClip = -1;
+    public float greetTime;
+    public float greetWeight;
+    public boolean greetAimed;
+    public float greetX;
+    public float greetY;
+    public float greetZ;
+    final float[] greetBend = new float[3];
 }

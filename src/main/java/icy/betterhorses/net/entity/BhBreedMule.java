@@ -1,5 +1,6 @@
 package icy.betterhorses.net.entity;
 
+import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.feature.breed.MuleLine;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.registry.BreedType;
@@ -107,12 +108,12 @@ public class BhBreedMule extends MediumHorse {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.MULE_AMBIENT;
+        return ModSounds.MULE_CALL;
     }
 
     @Override
     protected SoundEvent getAngrySound() {
-        return SoundEvents.MULE_ANGRY;
+        return ModSounds.MULE_ANGRY;
     }
 
     @Override

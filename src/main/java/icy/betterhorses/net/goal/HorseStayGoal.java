@@ -21,7 +21,7 @@ public class HorseStayGoal extends Goal {
     public boolean canUse() {
         if (horse.isVehicle()) return false;
         IHorseData data = IHorseData.of(horse);
-        if (!data.bh_isOwned()) return false;
+        if (!data.bh_isOwned() || data.bh_social().meeting() != null) return false;
         var command = data.bh_getCommand();
         return command.equals(BhContent.COMMAND_STAY.getKey())
                 || (command.equals(BhContent.COMMAND_FOLLOW.getKey()) || command.equals(BhContent.COMMAND_WANDER.getKey()))

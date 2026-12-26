@@ -3,13 +3,16 @@ package icy.betterhorses.net;
 import icy.betterhorses.net.feature.Bonding;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import icy.betterhorses.net.feature.Greeting;
 import icy.betterhorses.net.feature.Herd;
+import icy.betterhorses.net.feature.Social;
 import icy.betterhorses.net.inventory.GearSlot;
 import icy.betterhorses.net.registry.BhRegistries;
 import icy.betterhorses.net.registry.BreedType;
@@ -97,6 +100,10 @@ public interface IHorseData {
     int bh_getJumpCue();
     void bh_cueJump();
     void bh_setKickTicks(int ticks);
+    @Nullable SoundEvent bh_getAngrySound();
+    Social bh_social();
+    Greeting bh_getGreeting();
+    void bh_setGreeting(Greeting greeting);
     int bh_getBegSide();
     void bh_setBegSide(int side);
 

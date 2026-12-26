@@ -13,7 +13,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -83,7 +82,7 @@ public final class CoastalScout implements BreedAbility {
         if (found.size() > 128) {
             found.remove(found.iterator().next());
         }
-        horse.playSound(SoundEvents.DONKEY_AMBIENT, 1.0F, 1.0F);
+        horse.playAmbientSound();
         BhSurge.pulse(data, 0, 2);
     }
 
@@ -228,7 +227,7 @@ public final class CoastalScout implements BreedAbility {
                 horse.getNavigation().stop();
                 if (!scout.arrived) {
                     scout.arrived = true;
-                    horse.playSound(SoundEvents.DONKEY_AMBIENT, 1.0F, 1.0F);
+                    horse.playAmbientSound();
                 }
             } else if (horse.tickCount % 10 == 0) {
                 horse.getNavigation().moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 1.0D);

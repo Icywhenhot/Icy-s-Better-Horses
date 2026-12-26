@@ -146,6 +146,10 @@ public class HerdGoal extends Goal {
     }
 
     private double modifier(double speed) {
+        return modifier(horse, speed);
+    }
+
+    static double modifier(AbstractHorse horse, double speed) {
         return Math.sqrt(speed / 2.16D) / horse.getAttributeValue(Attributes.MOVEMENT_SPEED);
     }
 }

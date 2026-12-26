@@ -357,7 +357,7 @@ public final class WranglerRider {
         }
         hop(ride.horse);
         Bandits.startRide(ride.horse);
-        ride.horse.playSound(SoundEvents.HORSE_AMBIENT, 0.8F, 1.0F);
+        ride.horse.playAmbientSound();
         ride.nextCall = level.getGameTime() + 200 + villager.getRandom().nextInt(300);
         return true;
     }
@@ -392,7 +392,7 @@ public final class WranglerRider {
             if (villager.getRandom().nextBoolean()) {
                 whistle(villager);
             } else {
-                ride.horse.playSound(ModSounds.HORSE_NEIGH, 0.9F, 1.0F);
+                BhVoice.neigh(ride.horse, 0.9F, 1.0F);
             }
         }
         if (ride.leg >= ride.route.size()) {
@@ -523,7 +523,7 @@ public final class WranglerRider {
         }
         if (--ride.chargeIn <= 0) {
             ride.charging = true;
-            ride.horse.playSound(ModSounds.HORSE_NEIGH, 1.0F, 1.1F);
+            BhVoice.neigh(ride.horse, 1.0F, 1.1F);
             return;
         }
         ride.ringAngle += 0.05D;

@@ -5,6 +5,7 @@ import icy.betterhorses.net.BhConfig;
 import icy.betterhorses.net.BhFeature;
 import icy.betterhorses.net.BhGears;
 import icy.betterhorses.net.BhSurge;
+import icy.betterhorses.net.BhVoice;
 import icy.betterhorses.net.BhDamageTypes;
 import icy.betterhorses.net.ModSounds;
 import icy.betterhorses.net.BhHorseAttributes;
@@ -185,7 +186,7 @@ public final class HorseCombat implements HorseFeature {
         }
         horse.playSound(ModSounds.HORSE_CHARGE_THUD, 0.5F, 1.0F);
         if (neighing == 0) {
-            horse.playSound(ModSounds.HORSE_NEIGH, 1.0F, 1.0F);
+            BhVoice.neigh(horse, 1.0F, 1.0F);
             neighing = NEIGH_TICKS;
         }
         if (rider instanceof ServerPlayer serverRider) {

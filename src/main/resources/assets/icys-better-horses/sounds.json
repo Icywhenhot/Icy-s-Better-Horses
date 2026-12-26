@@ -36,16 +36,31 @@
   "horse_neigh": {
     "subtitle": "subtitles.icys-better-horses.horse_neigh",
     "sounds": [
-      "icys-better-horses:horse/neigh1",
+      {
+        "name": "icys-better-horses:horse/neigh1",
+        "volume": 0.5
+      },
       "icys-better-horses:horse/neigh2",
       "icys-better-horses:horse/neigh3",
-      "icys-better-horses:horse/neigh4"
+      "icys-better-horses:horse/neigh4",
+      "icys-better-horses:horse/neigh5",
+      "icys-better-horses:horse/neigh6",
+      "icys-better-horses:horse/neigh7",
+      {
+        "name": "icys-better-horses:horse/neigh8",
+        "volume": 0.65
+      },
+      "icys-better-horses:horse/neigh9"
     ]
   },
   "horse_snort": {
     "subtitle": "subtitles.icys-better-horses.horse_snort",
     "sounds": [
-      "icys-better-horses:horse/snort1"
+      "icys-better-horses:horse/snort1",
+      "icys-better-horses:horse/snort2",
+      "icys-better-horses:horse/snort3",
+      "icys-better-horses:horse/snort4",
+      "icys-better-horses:horse/snort5"
     ]
   },
   "horse_charge_thud": {
@@ -53,6 +68,175 @@
     "sounds": [
       "icys-better-horses:horse/charge_thud1",
       "icys-better-horses:horse/charge_thud2"
+    ]
+  },
+  "horse_stomp": {
+    "subtitle": "subtitles.icys-better-horses.horse_stomp",
+    "sounds": [
+      "icys-better-horses:horse/stomp1",
+      "icys-better-horses:horse/stomp2"
+    ]
+  },
+  "donkey_snort": {
+    "subtitle": "subtitles.icys-better-horses.donkey_snort",
+    "sounds": [
+      "icys-better-horses:donkey/snort1",
+      "icys-better-horses:donkey/snort2",
+      "icys-better-horses:donkey/snort3",
+      "icys-better-horses:donkey/snort4"
+    ]
+  },
+  "horse_nicker": {
+    "subtitle": "subtitles.icys-better-horses.horse_nicker",
+    "sounds": [
+      "icys-better-horses:horse/nicker1",
+      "icys-better-horses:horse/nicker2",
+      "icys-better-horses:horse/nicker3",
+      "icys-better-horses:horse/nicker4"
+    ]
+  },
+  "horse_squeal": {
+    "subtitle": "subtitles.icys-better-horses.horse_squeal",
+    "sounds": [
+      "icys-better-horses:horse/squeal"
+    ]
+  },
+  "horse_graze": {
+    "subtitle": "subtitles.icys-better-horses.horse_graze",
+    "sounds": [
+      "icys-better-horses:horse/graze1",
+      "icys-better-horses:horse/graze2",
+      "icys-better-horses:horse/graze3",
+      "icys-better-horses:horse/graze4"
+    ]
+  },
+  "donkey_bray": {
+    "subtitle": "subtitles.icys-better-horses.donkey_bray",
+    "sounds": [
+      {
+        "name": "icys-better-horses:donkey/bray1",
+        "weight": 4
+      },
+      {
+        "name": "icys-better-horses:donkey/bray2",
+        "weight": 4
+      },
+      {
+        "name": "icys-better-horses:donkey/bray3",
+        "weight": 4
+      },
+      {
+        "name": "icys-better-horses:donkey/bray4",
+        "weight": 4
+      },
+      {
+        "name": "icys-better-horses:donkey/bray5",
+        "weight": 4
+      },
+      {
+        "name": "icys-better-horses:donkey/bray_full",
+        "weight": 1
+      }
+    ]
+  },
+  "donkey_foal": {
+    "subtitle": "subtitles.icys-better-horses.donkey_foal",
+    "sounds": [
+      "icys-better-horses:donkey/foal"
+    ]
+  },
+  "donkey_angry": {
+    "subtitle": "subtitles.icys-better-horses.donkey_angry",
+    "sounds": [
+      "icys-better-horses:donkey/angry"
+    ]
+  },
+  "mule_call": {
+    "subtitle": "subtitles.icys-better-horses.mule_call",
+    "sounds": [
+      "icys-better-horses:mule/call1",
+      "icys-better-horses:mule/call2"
+    ]
+  },
+  "zombie_horse_snort": {
+    "subtitle": "subtitles.icys-better-horses.zombie_horse_snort",
+    "sounds": [
+      "icys-better-horses:undead/zombie_snort"
+    ]
+  },
+  "skeleton_horse_snort": {
+    "subtitle": "subtitles.icys-better-horses.skeleton_horse_snort",
+    "sounds": [
+      "icys-better-horses:undead/skeleton_snort"
+    ]
+  },
+  "drowned_horse_snort": {
+    "subtitle": "subtitles.icys-better-horses.drowned_horse_snort",
+    "sounds": [
+      "icys-better-horses:undead/drowned_snort"
+    ]
+  },
+  "hoof_soft": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "icys-better-horses:hoof/soft1",
+      "icys-better-horses:hoof/soft2",
+      "icys-better-horses:hoof/soft3",
+      "icys-better-horses:hoof/soft4",
+      "icys-better-horses:hoof/soft5",
+      "icys-better-horses:hoof/soft6",
+      "icys-better-horses:hoof/soft7",
+      "icys-better-horses:hoof/soft8"
+    ]
+  },
+  "hoof_hard": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "icys-better-horses:hoof/hard1",
+      "icys-better-horses:hoof/hard2",
+      "icys-better-horses:hoof/hard3",
+      "icys-better-horses:hoof/hard4",
+      "icys-better-horses:hoof/hard5",
+      "icys-better-horses:hoof/hard6",
+      "icys-better-horses:hoof/hard7",
+      "icys-better-horses:hoof/hard8"
+    ]
+  },
+  "hoof_soft_walk": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "icys-better-horses:hoof/soft_walk1",
+      "icys-better-horses:hoof/soft_walk2",
+      "icys-better-horses:hoof/soft_walk3",
+      "icys-better-horses:hoof/soft_walk4",
+      "icys-better-horses:hoof/soft_walk5",
+      "icys-better-horses:hoof/soft_walk6"
+    ]
+  },
+  "hoof_hard_walk": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "icys-better-horses:hoof/hard_walk1",
+      "icys-better-horses:hoof/hard_walk2",
+      "icys-better-horses:hoof/hard_walk3",
+      "icys-better-horses:hoof/hard_walk4",
+      "icys-better-horses:hoof/hard_walk5",
+      "icys-better-horses:hoof/hard_walk6"
+    ]
+  },
+  "mule_angry": {
+    "subtitle": "subtitles.icys-better-horses.mule_angry",
+    "sounds": [
+      "icys-better-horses:donkey/angry"
+    ]
+  },
+  "mule_snort": {
+    "subtitle": "subtitles.icys-better-horses.mule_snort",
+    "sounds": [
+      "icys-better-horses:donkey/snort1",
+      "icys-better-horses:donkey/snort2",
+      "icys-better-horses:donkey/snort3",
+      "icys-better-horses:donkey/snort4"
     ]
   }
 }

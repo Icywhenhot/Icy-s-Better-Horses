@@ -1,6 +1,7 @@
 package icy.betterhorses.net.entity;
 
 import icy.betterhorses.net.BhHorseBackup;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -9,6 +10,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.nbt.CompoundTag;
 import icy.betterhorses.net.BhBreedData;
 import icy.betterhorses.net.IHorseData;
@@ -170,6 +172,10 @@ public abstract class BhBreedHorse extends Horse implements BhBreedEntity {
             }
         }
         bhSetCoat(this.random.nextBoolean() ? coatA : coatB);
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState block) {
     }
 
     @Override

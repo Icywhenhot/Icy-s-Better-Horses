@@ -2,6 +2,6 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "icys-better-horses:item/cowboy_hat_icon",
-    "layer1": "icys-better-horses:item/cowboy_hat_icon_overlay"
+    "layer1": "icys-better-horses:item/cowboy_hat_icon"
   }
 }

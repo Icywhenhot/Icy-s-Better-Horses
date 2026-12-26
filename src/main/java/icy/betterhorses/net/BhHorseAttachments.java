@@ -1,5 +1,6 @@
 package icy.betterhorses.net;
 
+import icy.betterhorses.net.feature.Greeting;
 import icy.betterhorses.net.registry.BhContent;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.component.DataComponentType;
@@ -53,6 +54,8 @@ public final class BhHorseAttachments {
     public static final AttachmentType<Integer> PERK = integer(0);
     public static final AttachmentType<Integer> CHARGE = integer(BhSurge.HIDDEN);
     public static final AttachmentType<Integer> BEG = integer(0);
+    public static final AttachmentType<Greeting> GREETING = synced(() -> Greeting.NONE,
+            BhHorseAttachments::writeGreeting, BhHorseAttachments::readGreeting);
     public static final AttachmentType<ItemStack> BANNER = synced(() -> ItemStack.EMPTY,
             BhHorseAttachments::writeBanner, BhHorseAttachments::readBanner);
 
@@ -92,6 +95,7 @@ public final class BhHorseAttachments {
         register(event, "perk", PERK);
         register(event, "charge", CHARGE);
         register(event, "beg", BEG);
+        register(event, "greeting", GREETING);
         register(event, "banner", BANNER);
     }
 
@@ -100,6 +104,18 @@ public final class BhHorseAttachments {
                 NeoForgeRegistries.Keys.ATTACHMENT_TYPES,
                 ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, path),
                 () -> type);
+    }
+
+    private static void writeGreeting(RegistryFriendlyByteBuf buffer, Greeting greeting) {
+        buffer.writeByte(greeting.clip());
+        if (greeting.clip() < 0) return;
+        buffer.writeVarLong(greeting.since());
+        buffer.writeVec3(greeting.spot());
+    }
+
+    private static Greeting readGreeting(RegistryFriendlyByteBuf buffer) {
+        int clip = buffer.readByte();
+        return clip < 0 ? Greeting.NONE : new Greeting(clip, buffer.readVarLong(), buffer.readVec3());
     }
 
     private static void writeBanner(RegistryFriendlyByteBuf buffer, ItemStack stack) {

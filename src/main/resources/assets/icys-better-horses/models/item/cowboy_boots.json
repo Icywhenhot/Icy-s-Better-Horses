@@ -2,6 +2,14 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "icys-better-horses:item/cowboy_boots",
-    "layer1": "icys-better-horses:item/cowboy_boots_overlay"
-  }
+    "layer1": "icys-better-horses:item/cowboy_boots"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "icys-better-horses:dyed": 1
+      },
+      "model": "icys-better-horses:item/cowboy_boots_dyed"
+    }
+  ]
 }

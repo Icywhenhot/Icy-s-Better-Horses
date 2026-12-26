@@ -55,6 +55,7 @@ import icy.betterhorses.net.client.StagecoachCarry;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.DyedItemColor;
 import icy.betterhorses.net.client.BhHandbookPreview;
 import icy.betterhorses.net.client.BhHandbookNotes;
@@ -144,11 +145,17 @@ public class IcysBetterHorsesClient {
         modEventBus.addListener(this::registerItemColors);
         modEventBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) -> {
             event.register(HatIcons.COWBOY_HAT);
+            event.register(HatIcons.COWBOY_HAT_DYED);
             event.register(HatIcons.SOMBRERO);
         });
-        modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() ->
-                ItemProperties.register(ModItems.PONCHO, ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "poncho_color"),
-                        (stack, level, entity, seed) -> stack.getOrDefault(ModItems.PONCHO_COLOR, DyeColor.RED).getId() / 16.0F)));
+        modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() -> {
+            ItemProperties.register(ModItems.PONCHO, ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "poncho_color"),
+                    (stack, level, entity, seed) -> stack.getOrDefault(ModItems.PONCHO_COLOR, DyeColor.RED).getId() / 16.0F);
+            for (Item item : new Item[]{ModItems.CHAPS, ModItems.COWBOY_BOOTS}) {
+                ItemProperties.register(item, ResourceLocation.fromNamespaceAndPath(IcysBetterHorses.RESOURCE_NAMESPACE, "dyed"),
+                        (stack, level, entity, seed) -> stack.has(DataComponents.DYED_COLOR) ? 1.0F : 0.0F);
+            }
+        }));
         modEventBus.addListener(this::registerReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onItemTooltip);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
@@ -515,6 +522,7 @@ public class IcysBetterHorsesClient {
         StagecoachCarry.tick(client);
         HorseStabilizerSoundController.tick(client);
         if (client.player == null || client.level == null) return;
+        icy.betterhorses.net.client.render.HoofBeats.tick(client);
 
         boolean callClicked = false;
         while (CALL_KEY.consumeClick()) {

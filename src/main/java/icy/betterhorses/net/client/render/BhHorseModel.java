@@ -4,6 +4,7 @@ import icy.betterhorses.net.BhBreedData;
 import icy.betterhorses.net.BhGears;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.entity.BhBreedHorse;
+import icy.betterhorses.net.feature.Greeting;
 import icy.betterhorses.net.registry.BhContent;
 import icy.betterhorses.net.entity.FriesianHorse;
 import icy.betterhorses.net.entity.IcelandicHorse;
@@ -12,6 +13,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.joml.Matrix3f;
+import org.joml.Vector3f;
+
 import java.util.List;
 import java.util.Map;
 
@@ -128,6 +132,20 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
                 : new ModelPart(List.of(), Map.of());
     }
 
+    private static Vector3f measureMuzzle(ModelPart snout) {
+        final Vector3f tip = new Vector3f(0.0F, 0.0F, Float.MAX_VALUE);
+        snout.visit(new PoseStack(), (pose, path, index, cube) -> {
+            if (path.isEmpty() && cube.minZ < tip.z) {
+                tip.set((cube.minX + cube.maxX) * 0.5F, (cube.minY + cube.maxY) * 0.5F, cube.minZ);
+            }
+        });
+        if (tip.z == Float.MAX_VALUE) {
+            return new Vector3f(0.0F, 0.0F, -10.0F);
+        }
+        final Rest r = Rest.of(snout);
+        return new Matrix3f().rotationZYX(r.zRot(), r.yRot(), r.xRot()).transform(tip).add(r.x(), r.y(), r.z());
+    }
+
     private static float measureSnoutReach(ModelPart snout, float snoutZ, float fallback) {
         final float[] minZ = {Float.MAX_VALUE};
         snout.visit(new PoseStack(), (pose, path, index, cube) -> {
@@ -226,7 +244,7 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
         this.frameScale = this.legLever[0] / 12.0F;
         this.jumpRig = new BhJumpRig(this.frameScale, measureBottom(this.body, 5.0F),
                 this.bodyRest, this.neckRest, this.headRest, this.leftEarRest, this.rightEarRest,
-                this.tailRest, this.legRest, this.legLever);
+                this.tailRest, this.legRest, this.legLever, measureMuzzle(this.snout));
 
         final float snoutReach = measureSnoutReach(this.snout, this.snoutRest.z(), 10.0F);
         final float grazeDrop = GRAZE_DROP_PIXELS * this.frameScale;
@@ -338,7 +356,13 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
     @Override
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount,
                           float ageInTicks, float netHeadYaw, float headPitch) {
-        BhHorseRenderState state = BhHorseRenderState.forEntity(BhHorseRenderState.renderId(entity.getId()));
+        setupState(sense(entity, BhHorseRenderState.renderId(entity.getId()), limbSwing, limbSwingAmount,
+                ageInTicks, netHeadYaw, headPitch, partialTick));
+    }
+
+    static BhHorseRenderState sense(BhBreedHorse entity, int id, float limbSwing, float limbSwingAmount,
+                                    float ageInTicks, float netHeadYaw, float headPitch, float partialTick) {
+        BhHorseRenderState state = BhHorseRenderState.forEntity(id);
         state.ageInTicks = ageInTicks;
         state.walkAnimationPos = limbSwing;
         state.walkAnimationSpeed = limbSwingAmount;
@@ -361,7 +385,7 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
         state.riddenHeadDrop = bhHeadDrop(entity);
         state.commandedToStay = IHorseData.of(entity).bh_getCommand().equals(BhContent.COMMAND_STAY.getKey());
         state.begTilt = IHorseData.of(entity).bh_getBegTilt(partialTick);
-        state.entityId = BhHorseRenderState.renderId(entity.getId());
+        state.entityId = id;
         if (entity instanceof IcelandicHorse) {
             state.gaitedBlend = 1.0F;
             IHorseData data = IHorseData.of(entity);
@@ -370,7 +394,7 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
                     : (data.bh_isOwned() && data.bh_getCommand().equals(BhContent.COMMAND_FOLLOW.getKey()) ? 1.0F : 0.0F);
         }
         BhEquineGait.advanceFor(entity, state);
-        setupState(state);
+        return state;
     }
 
     void setupState(BhHorseRenderState state) {
@@ -977,6 +1001,10 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
             leg.x = rest.x() - legLever[i] * Mth.sin(lateral) + rearLateral;
         }
 
+        if (state.greetWeight > 0.0F && state.greetClip >= 0 && BhJumpClips.socialReady()) {
+            greet(state);
+        }
+
         float clipPitch = 0.0F;
         final float w = state.jumpWeight;
         if (w > 0.0F && BhJumpClips.ready()) {
@@ -1029,7 +1057,84 @@ public abstract class BhHorseModel<T extends BhBreedHorse> extends EntityModel<T
         savePose(state);
     }
 
+    private static final float TOUCHING_AT = 2.0F;
+    private static final float[] REACH_UNTIL = {3.95F, 2.55F, 3.5F};
+    private static final float[] TURN_UNTIL = {4.0F, 4.6F, 4.2F};
+
+    private static float ease(float t, float from, float to) {
+        final float u = Mth.clamp((t - from) / (to - from), 0.0F, 1.0F);
+        return u * u * (3.0F - 2.0F * u);
+    }
+
+    private void greet(BhHorseRenderState state) {
+        final float w = state.greetWeight;
+        final int clip = state.greetClip;
+        final float t = state.greetTime;
+        final float[] o = jumpRig.out;
+        if (clip == Greeting.SNORT) {
+            BhJumpClips.sample(BhJumpClips.SOCIAL + clip, t, clipPose);
+            BhJumpClips.sample(BhJumpClips.SOCIAL + clip, 0.0F, clipFrom);
+            for (int i = 0; i < clipPose.length; i++) {
+                clipPose[i] -= clipFrom[i];
+            }
+            jumpRig.solve(clipPose, 1.0F);
+            lean(body, bodyRest, o, BhJumpClips.BODY, w);
+            lean(neck, neckRest, o, BhJumpClips.NECK, w);
+            lean(head, headRest, o, BhJumpClips.HEAD, w);
+            lean(leftEar, leftEarRest, o, BhJumpClips.LEFT_EAR, w);
+            lean(rightEar, rightEarRest, o, BhJumpClips.RIGHT_EAR, w);
+            lean(tail, tailRest, o, BhJumpClips.TAIL, w);
+            return;
+        }
+        if (state.greetAimed) {
+            BhJumpClips.sample(BhJumpClips.SOCIAL, TOUCHING_AT, clipPose);
+            jumpRig.aim(clipPose, state.greetX, state.greetY, state.greetZ, state.greetBend);
+        }
+        BhJumpClips.sample(BhJumpClips.SOCIAL + clip, t, clipPose);
+        jumpRig.solve(clipPose, 1.0F);
+        final float reach = ease(t, 0.55F, 1.15F) * (1.0F - ease(t, REACH_UNTIL[clip], REACH_UNTIL[clip] + 0.4F));
+        final float turn = ease(t, 0.15F, 1.15F) * (1.0F - ease(t, TURN_UNTIL[clip], TURN_UNTIL[clip] + 1.2F));
+        final int n = BhJumpClips.NECK * 6;
+        final int h = BhJumpClips.HEAD * 6;
+        final float headTurn = BhJumpRig.headTurn(state.greetBend) * turn;
+        o[n + BhJumpRig.YROT] += BhJumpRig.neckTurn(state.greetBend) * turn;
+        o[h + BhJumpRig.YROT] += headTurn;
+        o[n + BhJumpRig.XROT] += state.greetBend[1] * reach;
+        o[h + BhJumpRig.XROT] += state.greetBend[2] * reach;
+        settle(body, o, BhJumpClips.BODY, w);
+        settle(neck, o, BhJumpClips.NECK, w);
+        settle(head, o, BhJumpClips.HEAD, w);
+        settle(leftEar, o, BhJumpClips.LEFT_EAR, w);
+        settle(rightEar, o, BhJumpClips.RIGHT_EAR, w);
+        settle(tail, o, BhJumpClips.TAIL, w);
+        for (int i = 0; i < legs.length; i++) {
+            settle(legs[i], o, BhJumpClips.FRONT_LEFT + i, w);
+        }
+        maneTip.yRot += (maneTipRest.yRot() - headTurn - maneTip.yRot) * w;
+        maneTip.x += (maneTipRest.x() - headTurn * 3.0F - maneTip.x) * w;
+    }
+
     private static final float SADDLE_BODY_Y = -5.0F;
+
+    private static void lean(ModelPart part, Rest rest, float[] pose, int bone, float k) {
+        final int at = bone * 6;
+        part.x += (pose[at + BhJumpRig.X] - rest.x()) * k;
+        part.y += (pose[at + BhJumpRig.Y] - rest.y()) * k;
+        part.z += (pose[at + BhJumpRig.Z] - rest.z()) * k;
+        part.xRot += (pose[at + BhJumpRig.XROT] - rest.xRot()) * k;
+        part.yRot += (pose[at + BhJumpRig.YROT] - rest.yRot()) * k;
+        part.zRot += (pose[at + BhJumpRig.ZROT] - rest.zRot()) * k;
+    }
+
+    private static void settle(ModelPart part, float[] pose, int bone, float k) {
+        final int at = bone * 6;
+        part.x += (pose[at + BhJumpRig.X] - part.x) * k;
+        part.y += (pose[at + BhJumpRig.Y] - part.y) * k;
+        part.z += (pose[at + BhJumpRig.Z] - part.z) * k;
+        part.xRot += (pose[at + BhJumpRig.XROT] - part.xRot) * k;
+        part.yRot += (pose[at + BhJumpRig.YROT] - part.yRot) * k;
+        part.zRot += (pose[at + BhJumpRig.ZROT] - part.zRot) * k;
+    }
 
     private static void blend(ModelPart part, Rest rest, float[] pose, int bone, float k) {
         final int at = bone * 6;
