@@ -1,7 +1,6 @@
 package icy.betterhorses.net;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundSource;
 
 import icy.betterhorses.net.entity.HorseCartEntity;
 import icy.betterhorses.net.network.HorseRosterEntry;
@@ -229,8 +228,7 @@ public final class HorseManagement {
         }
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, horse.getX(), horse.getY(1.0D), horse.getZ(),
                 40, 0.6D, 0.8D, 0.6D, 0.3D);
-        level.playSound(null, horse.getX(), horse.getY(), horse.getZ(),
-                ModSounds.HORSE_NEIGH, SoundSource.NEUTRAL, 1.0F, 1.0F);
+        BhVoice.neigh(horse, 1.0F, 1.0F);
         IcysBetterHorses.LOGGER.info("[revive] {} brought horse {} back for {} levels (generation {})",
                 player.getName().getString(), horseId, free ? 0 : cost, generation);
         return Outcome.OK;

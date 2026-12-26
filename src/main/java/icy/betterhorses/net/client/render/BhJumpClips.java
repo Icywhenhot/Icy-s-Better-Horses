@@ -38,12 +38,17 @@ public final class BhJumpClips {
     static final int BONES = 10;
     static final int POSE_SIZE = BONES * 6;
 
+    static final int SOCIAL = 5;
+
     private static final String[] CLIP_NAMES = {"hold", "takeoff", "rise", "apex", "fall"};
+    private static final String[] SOCIAL_NAMES = {"greet", "stomp", "startle", "snort"};
     private static final String[] BONE_NAMES = {"body2", "neck", "head", "left_ear", "right_ear", "tail",
             "front_left_leg", "front_right_leg", "back_left_leg", "back_right_leg"};
 
     private static final Identifier FILE =
             Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "clips/horse_jump.json");
+    private static final Identifier SOCIAL_FILE =
+            Identifier.fromNamespaceAndPath(IcysBetterHorses.MOD_ID, "clips/horse_social.json");
 
     private static final byte LINEAR = 0;
     private static final byte SMOOTH = 1;
@@ -52,6 +57,7 @@ public final class BhJumpClips {
     private static final float[] PITCH = new float[3];
 
     private static Clip[] clips;
+    private static Clip[] social;
     private static float crouchEnd = 0.20833F;
     private static float apexAt = 0.3F;
 
@@ -94,6 +100,10 @@ public final class BhJumpClips {
         return clips != null;
     }
 
+    static boolean socialReady() {
+        return social != null;
+    }
+
     static float crouchEnd() {
         return crouchEnd;
     }
@@ -107,11 +117,12 @@ public final class BhJumpClips {
     }
 
     static void sample(int clip, float time, float[] out) {
-        if (clips == null) {
+        Clip[] from = clip >= SOCIAL ? social : clips;
+        if (from == null) {
             Arrays.fill(out, 0.0F);
             return;
         }
-        Clip c = clips[clip];
+        Clip c = from[clip >= SOCIAL ? clip - SOCIAL : clip];
         float t = c.loop && c.length > 0.0F ? time % c.length : time;
         if (t < 0.0F) {
             t += c.length;
@@ -193,6 +204,37 @@ public final class BhJumpClips {
     }
 
     private static void load(ResourceManager manager) {
+        loadJump(manager);
+        loadSocial(manager);
+    }
+
+    private static void loadSocial(ResourceManager manager) {
+        social = null;
+        Optional<Resource> res = manager.getResource(SOCIAL_FILE);
+        if (res.isEmpty()) {
+            IcysBetterHorses.LOGGER.warn("[social] {} missing, greeting clips disabled", SOCIAL_FILE);
+            return;
+        }
+        try (Reader reader = res.get().openAsReader()) {
+            social = parseAll(JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("clips"), SOCIAL_NAMES);
+        } catch (Exception e) {
+            IcysBetterHorses.LOGGER.warn("[social] could not read {}", SOCIAL_FILE, e);
+        }
+    }
+
+    private static Clip[] parseAll(JsonObject all, String[] names) {
+        Clip[] parsed = new Clip[names.length];
+        for (int i = 0; i < names.length; i++) {
+            JsonObject obj = all.getAsJsonObject(names[i]);
+            if (obj == null) {
+                throw new IllegalStateException("no " + names[i] + " clip");
+            }
+            parsed[i] = parse(obj);
+        }
+        return parsed;
+    }
+
+    private static void loadJump(ResourceManager manager) {
         Optional<Resource> res = manager.getResource(FILE);
         if (res.isEmpty()) {
             clips = null;
@@ -202,14 +244,7 @@ public final class BhJumpClips {
         try (Reader reader = res.get().openAsReader()) {
             JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
             JsonObject all = root.getAsJsonObject("clips");
-            Clip[] parsed = new Clip[CLIP_NAMES.length];
-            for (int i = 0; i < CLIP_NAMES.length; i++) {
-                JsonObject obj = all.getAsJsonObject(CLIP_NAMES[i]);
-                if (obj == null) {
-                    throw new IllegalStateException("no " + CLIP_NAMES[i] + " clip");
-                }
-                parsed[i] = parse(obj);
-            }
+            Clip[] parsed = parseAll(all, CLIP_NAMES);
             crouchEnd = root.has("crouch_end") ? root.get("crouch_end").getAsFloat() : 0.20833F;
             apexAt = root.has("apex_at") ? root.get("apex_at").getAsFloat() : parsed[APEX].length * 0.6F;
             clips = parsed;

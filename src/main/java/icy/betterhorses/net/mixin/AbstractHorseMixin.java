@@ -32,6 +32,7 @@ import icy.betterhorses.net.BhHorseInteraction;
 import icy.betterhorses.net.BhHorseStorage;
 import icy.betterhorses.net.BhHorseTraits;
 import icy.betterhorses.net.BhVanillaHorseSwap;
+import icy.betterhorses.net.BhVoice;
 import icy.betterhorses.net.BhHorseSteering;
 import icy.betterhorses.net.BhBreedData;
 import icy.betterhorses.net.registry.BhBreeds;
@@ -51,7 +52,9 @@ import icy.betterhorses.net.feature.breed.Ironclad;
 import icy.betterhorses.net.feature.HorseCombat;
 import icy.betterhorses.net.feature.FrostHooves;
 import icy.betterhorses.net.feature.CowboyOutfit;
+import icy.betterhorses.net.feature.Greeting;
 import icy.betterhorses.net.feature.Herd;
+import icy.betterhorses.net.feature.Social;
 import icy.betterhorses.net.feature.HoofEnchants;
 import icy.betterhorses.net.feature.HorseFeature;
 import icy.betterhorses.net.api.HorseFeaturesEvent;
@@ -91,6 +94,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
@@ -144,6 +148,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 
 @Mixin(AbstractHorse.class)
 public abstract class AbstractHorseMixin extends Animal implements IHorseData, IHorseAbilityHost {
+    @Unique private static final EntityDataAccessor<String> bh_DATA_GREETING = SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.STRING);
     @Unique private static final EntityDataAccessor<Integer> bh_DATA_BEG = SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.INT);
     @Unique private static final EntityDataAccessor<ItemStack> bh_DATA_BANNER = SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.ITEM_STACK);
 
@@ -158,6 +163,9 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Shadow
     protected abstract void doPlayerRide(Player player);
+
+    @Shadow
+    protected abstract SoundEvent getAngrySound();
 
     @Shadow
     private void eating() {
@@ -337,6 +345,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.STRING);
     @Unique private int bh_channel;
     @Unique private final Bonding bh_bonding = new Bonding();
+    @Unique private final Social bh_social = new Social();
     @Unique private boolean bh_feedingTreat;
 
     @Unique
@@ -364,6 +373,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
             bh_abilities,
             bh_bonding,
             Herd::tick,
+            bh_social,
             };
             if (bh_ours()) {
                 HorseFeaturesEvent event = new HorseFeaturesEvent((AbstractHorse) (Object) this);
@@ -862,6 +872,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     private void bh_defineSynchedData(SynchedEntityData.Builder builder, CallbackInfo ci) {
         builder.define(BH_TREAT, "");
         builder.define(bh_DATA_BEG, 0);
+        builder.define(bh_DATA_GREETING, "");
         builder.define(bh_DATA_BANNER, ItemStack.EMPTY);
         builder.define(BH_BOND_SYNCED, 0);
         builder.define(BH_STABILIZER_STATE_SYNCED, HorseStabilizerState.CLOSED.ordinal());
@@ -1211,6 +1222,26 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     }
 
     @Override
+    public @Nullable SoundEvent bh_getAngrySound() {
+        return this.getAngrySound();
+    }
+
+    @Override
+    public Social bh_social() {
+        return this.bh_social;
+    }
+
+    @Override
+    public Greeting bh_getGreeting() {
+        return Greeting.unpack(((AbstractHorse) (Object) this).getEntityData().get(bh_DATA_GREETING));
+    }
+
+    @Override
+    public void bh_setGreeting(Greeting greeting) {
+        ((AbstractHorse) (Object) this).getEntityData().set(bh_DATA_GREETING, greeting.pack());
+    }
+
+    @Override
     public int bh_getBegSide() {
         return ((AbstractHorse) (Object) this).getEntityData().get(bh_DATA_BEG);
     }
@@ -1447,7 +1478,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
 
     @Unique
     private boolean bh_mayGraze(AbstractHorse horse) {
-        if (horse.isVehicle() || horse.tickCount < this.bh_grazeBlockedUntilTick
+        if (horse.isVehicle() || horse.tickCount < this.bh_grazeBlockedUntilTick || this.bh_social.meeting() != null
                 || this.bh_herd != null && this.bh_herd.moving()) {
             return false;
         }
@@ -1687,7 +1718,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         if (self.level().isClientSide() || !BhConfig.horseExclusivityEnabled()) return;
         if (this.bh_maySaddleUp(player.getUUID())) return;
         if (BhHorseInteraction.riderMayLeadPillion(self, this)) return;
-        self.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
+        BhVoice.angry(self, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(Component.translatable(this.bh_getBreed().noun("message.icys-better-horses.not_owner")));
         }
@@ -1927,6 +1958,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
         goalSelector.addGoal(3, new HorseWanderBoundsGoal(self));
         goalSelector.addGoal(4, new icy.betterhorses.net.feature.breed.FieldHand.TendGoal(self));
         goalSelector.addGoal(4, new icy.betterhorses.net.feature.breed.MiniatureCompanion.FetchGoal(self));
+        goalSelector.addGoal(4, new icy.betterhorses.net.goal.GreetGoal(self));
         goalSelector.addGoal(5, new HorseBegGoal(self));
         goalSelector.addGoal(5, new HerdGoal(self, false));
         goalSelector.addGoal(3, new HerdGoal(self, true));
@@ -2128,7 +2160,7 @@ public abstract class AbstractHorseMixin extends Animal implements IHorseData, I
     private void bh_noRearInMidair(CallbackInfo ci) {
         if (!bh_ours()) return;
         AbstractHorse self = (AbstractHorse) (Object) this;
-        if (!self.onGround()
+        if (!self.onGround() || this.bh_social.meeting() != null
                 || this.bh_herd != null && this.bh_herd.moving()
                 || (self.hurtTime > 0
                     && ArchetypePerks.suppressesRear(BhBreedData.of(this.bh_getBreedKey()).archetype()))) {

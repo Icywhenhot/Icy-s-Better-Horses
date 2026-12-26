@@ -4,7 +4,7 @@ import icy.betterhorses.net.tuning.Tune;
 import icy.betterhorses.net.BhSurge;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.IHorseData;
-import icy.betterhorses.net.ModSounds;
+import icy.betterhorses.net.BhVoice;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -110,8 +110,7 @@ public final class Intimidation implements BreedAbility {
         }
         BhSurge.pulse(data, 0);
         horse.getLookControl().setLookAt(at, 45.0F, 45.0F);
-        horse.level().playSound(null, horse.getX(), horse.getY(), horse.getZ(),
-                ModSounds.HORSE_ANGRY_SNORT, horse.getSoundSource(), 0.8F, 0.8F);
+        BhVoice.warn(horse, 0.8F, 0.8F);
         if (mayStomp(horse)) {
             data.bh_setStompTicks(STOMP_TICKS);
         }

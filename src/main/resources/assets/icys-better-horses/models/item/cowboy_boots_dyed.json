@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "icys-better-horses:item/cowboy_boots_dyed",
+    "layer1": "icys-better-horses:item/cowboy_boots_overlay"
+  }
+}

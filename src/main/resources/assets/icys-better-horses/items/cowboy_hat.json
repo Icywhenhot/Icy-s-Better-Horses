@@ -6,14 +6,23 @@
       {
         "when": "gui",
         "model": {
-          "type": "minecraft:model",
-          "model": "icys-better-horses:item/cowboy_hat_icon",
-          "tints": [
-            {
-              "type": "minecraft:dye",
-              "default": -12571359
-            }
-          ]
+          "type": "minecraft:condition",
+          "property": "minecraft:has_component",
+          "component": "minecraft:dyed_color",
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "icys-better-horses:item/cowboy_hat_icon_dyed",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -12571359
+              }
+            ]
+          },
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "icys-better-horses:item/cowboy_hat_icon"
+          }
         }
       }
     ],

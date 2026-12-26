@@ -129,4 +129,13 @@ public class BhHorseRenderState extends EquineRenderState {
     public float pivotPhase;
     public float pivotDir;
     public float backWeight;
+
+    public int greetClip = -1;
+    public float greetTime;
+    public float greetWeight;
+    public boolean greetAimed;
+    public float greetX;
+    public float greetY;
+    public float greetZ;
+    float[] greetBend = new float[3];
 }

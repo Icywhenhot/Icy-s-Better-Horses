@@ -421,6 +421,7 @@ public class IcysBetterHorsesClient implements ClientModInitializer {
     private void onClientTick(Minecraft client) {
         HorseStabilizerSoundController.tick(client);
         if (client.player == null || client.level == null) return;
+        icy.betterhorses.net.client.render.HoofBeats.tick(client);
 
         boolean callClicked = false;
         while (CALL_KEY.consumeClick()) {

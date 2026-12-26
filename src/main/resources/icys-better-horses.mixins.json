@@ -3,6 +3,7 @@
 	"package": "icy.betterhorses.net.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"MobAccessor",
 		"ServerLevelEntitiesAccessor",
 		"EntitySectionsAccessor",
 		"CoachRespawnMixin",

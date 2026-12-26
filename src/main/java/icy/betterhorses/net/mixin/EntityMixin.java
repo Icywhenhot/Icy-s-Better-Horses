@@ -1,7 +1,7 @@
 package icy.betterhorses.net.mixin;
 
+import icy.betterhorses.net.BhVoice;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import icy.betterhorses.net.BhConfig;
@@ -199,7 +199,7 @@ public abstract class EntityMixin {
             return;
         }
 
-        horse.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
+        BhVoice.angry(horse, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(Component.translatable(cartHitched
                     ? "message.icys-better-horses.saddle_cart_attached"

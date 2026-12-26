@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "icys-better-horses:item/chaps",
-    "layer1": "icys-better-horses:item/chaps_overlay"
+    "layer0": "icys-better-horses:item/chaps"
   }
 }

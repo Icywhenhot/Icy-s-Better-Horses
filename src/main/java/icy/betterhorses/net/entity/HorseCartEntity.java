@@ -1,5 +1,6 @@
 package icy.betterhorses.net.entity;
 
+import icy.betterhorses.net.BhVoice;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.monster.Monster;
@@ -2473,7 +2474,7 @@ public final class HorseCartEntity extends Entity {
             return true;
         }
 
-        boundHorse.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
+        BhVoice.angry(boundHorse, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(
                     Component.translatable("message.icys-better-horses.not_inventory_owner"));

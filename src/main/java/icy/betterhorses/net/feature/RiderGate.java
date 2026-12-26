@@ -1,8 +1,8 @@
 package icy.betterhorses.net.feature;
 
 import icy.betterhorses.net.BhConfig;
+import icy.betterhorses.net.BhVoice;
 import icy.betterhorses.net.IHorseData;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
@@ -46,7 +46,7 @@ public final class RiderGate implements HorseFeature {
         if (data.bh_maySaddleUp(primary.getUUID())) {
             return;
         }
-        horse.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
+        BhVoice.angry(horse, 1.0F);
         for (Entity passenger : new ArrayList<>(passengers)) {
             passenger.stopRiding();
         }

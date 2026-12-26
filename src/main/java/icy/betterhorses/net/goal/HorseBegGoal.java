@@ -1,6 +1,7 @@
 package icy.betterhorses.net.goal;
 
 import icy.betterhorses.net.BhHorseKind;
+import icy.betterhorses.net.BhVoice;
 import icy.betterhorses.net.IHorseData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.server.level.ServerLevel;
@@ -43,6 +44,7 @@ public class HorseBegGoal extends Goal {
     @Override
     public void start() {
         IHorseData.of(horse).bh_setBegSide(horse.getRandom().nextBoolean() ? 1 : -1);
+        if (horse.getRandom().nextInt(3) == 0) BhVoice.nicker(horse, 0.6F);
         lookTime = adjustedTickDelay(60 + horse.getRandom().nextInt(80));
     }
 
@@ -71,7 +73,7 @@ public class HorseBegGoal extends Goal {
             return false;
         }
         IHorseData data = IHorseData.of(horse);
-        return data.bh_getSpookTicks() <= 0 && data.bh_getCombatTarget() == null;
+        return data.bh_getSpookTicks() <= 0 && data.bh_social().meeting() == null && data.bh_getCombatTarget() == null;
     }
 
     private boolean holdingTreat(Player p) {

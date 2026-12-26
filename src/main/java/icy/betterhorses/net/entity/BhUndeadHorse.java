@@ -1,5 +1,6 @@
 package icy.betterhorses.net.entity;
 
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.effect.MobEffects;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.BhBreedData;
@@ -153,6 +154,16 @@ public class BhUndeadHorse extends BhBreedHorse {
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return skeleton ? SoundEvents.SKELETON_HORSE_HURT : SoundEvents.ZOMBIE_HORSE_HURT;
+    }
+
+    @Override
+    protected SoundEvent getAngrySound() {
+        return getAmbientSound();
+    }
+
+    @Override
+    protected @Nullable SoundEvent getEatingSound() {
+        return null;
     }
 
     @Override

@@ -71,7 +71,7 @@ public final class BhHorseInteraction {
         data.bh_setGelded(true);
         held.hurtAndBreak(1, player, hand);
         horse.level().playSound(null, horse, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
-        horse.playSound(SoundEvents.HORSE_ANGRY, 0.8F, 1.0F);
+        BhVoice.angry(horse, 0.8F);
         player.sendSystemMessage(Component.translatable(MSG + "done", horse.getDisplayName(),
                 GenderType.displayName(data.bh_getGender(), true)));
         return InteractionResult.CONSUME;
@@ -99,7 +99,7 @@ public final class BhHorseInteraction {
             return InteractionResult.SUCCESS;
         }
         if (BhConfig.horseExclusivityEnabled() && !data.bh_mayHandle(player.getUUID())) {
-            horse.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
+            BhVoice.angry(horse, 1.0F);
             if (player instanceof ServerPlayer serverPlayer) {
                 serverPlayer.sendSystemMessage(
                         Component.translatable(data.bh_getBreed().noun("message.icys-better-horses.not_inventory_owner")));
@@ -120,7 +120,7 @@ public final class BhHorseInteraction {
         if (data.bh_mayHandle(player.getUUID())) {
             return false;
         }
-        horse.playSound(SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
+        BhVoice.angry(horse, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(
                     Component.translatable(data.bh_getBreed().noun("message.icys-better-horses.not_inventory_owner")));

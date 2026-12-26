@@ -4,7 +4,7 @@ import icy.betterhorses.net.tuning.Tune;
 import icy.betterhorses.net.BhSurge;
 import icy.betterhorses.net.BhAbility;
 import icy.betterhorses.net.IHorseData;
-import icy.betterhorses.net.ModSounds;
+import icy.betterhorses.net.BhVoice;
 import icy.betterhorses.net.entity.BhBreedAbilities;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -60,8 +60,7 @@ public final class WildInstincts implements BreedAbility {
         }
 
         alertCooldown = ALERT_COOLDOWN.ticks();
-        horse.level().playSound(null, horse.getX(), horse.getY(), horse.getZ(),
-                ModSounds.HORSE_ANGRY_SNORT, horse.getSoundSource(), 1.0F, 1.0F);
+        BhVoice.warn(horse, 1.0F, 1.0F);
 
         for (LivingEntity hostile : hostiles) {
             hostile.addEffect(new net.minecraft.world.effect.MobEffectInstance(

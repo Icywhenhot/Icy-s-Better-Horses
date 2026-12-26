@@ -4,6 +4,7 @@ import icy.betterhorses.net.BhGears;
 import icy.betterhorses.net.HorseStabilizerState;
 import icy.betterhorses.net.IHorseData;
 import icy.betterhorses.net.client.BhClientCaches;
+import icy.betterhorses.net.feature.Greeting;
 import icy.betterhorses.net.feature.Stabilizer;
 import net.minecraft.util.Mth;
 import net.minecraft.client.Minecraft;
@@ -15,6 +16,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -220,6 +222,18 @@ public final class BhEquineGait {
 
     private boolean jumpSeeded;
 
+    private static final float GREET_IN_PER_SECOND = 1.0F / 0.4F;
+    private static final float GREET_OUT_PER_SECOND = 1.0F / 0.45F;
+    private static final float GREET_PULL_BACK = 1.1F;
+
+    private final HoofBeats hooves = new HoofBeats();
+    private long greetSince = Long.MIN_VALUE;
+    private int greetClip = -1;
+    private float greetTime;
+    private float greetRamp;
+    private final float[] greetBend = new float[3];
+    private float lastStep;
+
     BhEquineGait(int entityId) {
         this.entityId = entityId;
         this.random01 = Math.abs(entityId * 0.6180339887F % 1.0F);
@@ -270,6 +284,59 @@ public final class BhEquineGait {
         BhEquineGait gait = ACTIVE.computeIfAbsent(state.entityId, key -> new BhEquineGait(entity.getId()));
         gait.sense(entity, state);
         gait.advance(state, state.ageInTicks);
+        if (entity instanceof AbstractHorse horse) {
+            gait.hooves.follow(horse, state);
+            gait.advanceGreeting(horse, IHorseData.of(horse).bh_getGreeting(), state);
+        }
+    }
+
+    private void advanceGreeting(AbstractHorse horse, Greeting greeting, BhHorseRenderState state) {
+        final float partial = state.ageInTicks - horse.tickCount;
+        final boolean on = greeting.clip() >= 0 && BhJumpClips.socialReady() && !state.isRidden
+                && state.moveWeight < 0.5F && state.jumpWeight <= 0.0F && state.rearWeight <= 0.0F;
+        if (on) {
+            final float now = (horse.level().getGameTime() - greeting.since() + partial) / 20.0F;
+            if (greeting.since() != greetSince || greeting.clip() != greetClip) {
+                if (greetRamp > 0.0F && greetClip >= 0) {
+                    greetRamp = Math.max(0.0F, greetRamp - GREET_OUT_PER_SECOND * lastStep);
+                    greetTime += lastStep;
+                    publishGreeting(state, false);
+                    return;
+                }
+                greetSince = greeting.since();
+                greetClip = greeting.clip();
+                greetTime = now;
+                Arrays.fill(greetBend, 0.0F);
+            }
+            final float off = now - greetTime - lastStep;
+            greetTime += lastStep + (Math.abs(off) > 2.0F ? off : off * Math.min(1.0F, lastStep * 3.0F));
+        } else {
+            greetTime += lastStep;
+        }
+        greetRamp = Mth.clamp(greetRamp + (on ? GREET_IN_PER_SECOND : -GREET_OUT_PER_SECOND) * lastStep, 0.0F, 1.0F);
+
+        final boolean aimed = on && greeting.touching() && state.entityId == horse.getId();
+        if (aimed) {
+            final Vec3 at = horse.getPosition(partial);
+            final float yaw = Mth.rotLerp(partial, horse.yBodyRotO, horse.yBodyRot) * Mth.DEG_TO_RAD;
+            final double dx = greeting.spot().x - at.x;
+            final double dz = greeting.spot().z - at.z;
+            final float ahead = (float) (dz * Mth.cos(yaw) - dx * Mth.sin(yaw)) * 16.0F;
+            final float left = (float) (dx * Mth.cos(yaw) + dz * Mth.sin(yaw)) * 16.0F;
+            final float far = Math.max(1.0F, Mth.sqrt(ahead * ahead + left * left));
+            state.greetX = left * (1.0F - GREET_PULL_BACK / far);
+            state.greetY = 24.0F - (float) (greeting.spot().y - at.y) * 16.0F;
+            state.greetZ = -ahead * (1.0F - GREET_PULL_BACK / far);
+        }
+        publishGreeting(state, aimed);
+    }
+
+    private void publishGreeting(BhHorseRenderState state, boolean aimed) {
+        state.greetClip = greetClip;
+        state.greetTime = greetTime;
+        state.greetWeight = greetRamp * greetRamp * (3.0F - 2.0F * greetRamp);
+        state.greetAimed = aimed;
+        state.greetBend = greetBend;
     }
 
     private void sense(Entity entity, BhHorseRenderState state) {
@@ -359,6 +426,7 @@ public final class BhEquineGait {
             deltaSeconds = Mth.clamp((ageInTicks - lastAgeInTicks) / 20.0F, 0.0F, 0.25F);
         }
         lastAgeInTicks = ageInTicks;
+        lastStep = deltaSeconds;
 
         final float phase = state.phaseOffset;
         final float limbSpeed = Mth.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
